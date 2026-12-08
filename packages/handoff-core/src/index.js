@@ -11,3 +11,5 @@ export {
   hashText,
   packageHash,
 } from "./canonical/index.js";
+export { redact, scannerVersion } from "./redact/index.js";
+export { assertEvidenceDigests } from "./evidence/index.js";

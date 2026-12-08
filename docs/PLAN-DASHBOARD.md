@@ -4,8 +4,8 @@
 
 - 阶段：**P1**
 - 状态：**active**
-- 完成：**14/35**
-- 下一动作：implement P1-EVIDENCE redaction and evidence validation
+- 完成：**15/35**
+- 下一动作：implement P1-RENDER deterministic six-section output
 - 计划估算：**52.5–75 AI 小时**；人工：**2.5–3.5h**
 - 关键路径：**43.5–62h**
 - 可开始任务：无
