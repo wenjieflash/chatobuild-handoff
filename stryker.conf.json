@@ -9,10 +9,7 @@
     "packages/handoff-core/src/**/*.js",
     "!packages/handoff-core/src/quality-fixtures/**"
   ],
-  "reporters": [
-    "clear-text",
-    "json"
-  ],
+  "reporters": ["clear-text", "json"],
   "coverageAnalysis": "off",
   "thresholds": {
     "high": 80,
