@@ -1,6 +1,6 @@
 # DSH 会话交接 — 检查点与子会话提示 v1
 
-> **状态**：规范性协议草案，落实 [DESIGN.md](../../DESIGN.md) §4.6、§6.3、§7.3、§7.4，并与 [canonicalization.md](./canonicalization.md)、[content.schema.json](./content.schema.json)、[journal.schema.json](./journal.schema.json) 对齐
+> **状态**：规范性协议草案，落实 [DESIGN.md](../../docs/DESIGN.md) §4.6、§6.3、§7.3、§7.4，并与 [canonicalization.md](./canonicalization.md)、[content.schema.json](./content.schema.json)、[journal.schema.json](./journal.schema.json) 对齐
 > **适用面**：`CheckpointInjector`、seed 构造、`CONTINUE_AUTHORIZED`、子会话提示、恢复核对
 > **日期**：2026-12-08
 > **关联**：[remote.md](./remote.md) §6.2、[renderer.md](./renderer.md)、[source-fingerprint.md](./source-fingerprint.md)

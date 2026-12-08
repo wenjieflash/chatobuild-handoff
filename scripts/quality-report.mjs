@@ -8,6 +8,16 @@ const root = process.cwd();
 const reportPath = path.join(root, "quality-report.json");
 const coveragePath = path.join(root, "coverage", "coverage-summary.json");
 const mutationPath = path.join(root, "reports", "mutation", "mutation.json");
+const eslintPath = path.join(root, "reports", "eslint.json");
+const architecturePath = path.join(root, "reports", "architecture.json");
+const duplicationPath = path.join(
+  root,
+  "reports",
+  "jscpd",
+  "jscpd-report.json",
+);
+const qualityConfigPath = path.join(root, "quality", "config.json");
+const knipPath = path.join(root, "reports", "knip.json");
 const waiverPath = path.join(root, "quality", "waivers.yaml");
 
 /**
@@ -23,6 +33,105 @@ async function optionalJson(file) {
   } catch {
     return null;
   }
+}
+
+/**
+ * Summarize ESLint JSON without publishing source text.
+ *
+ * @param {unknown} report ESLint JSON array.
+ * @returns {Record<string, number> | null} Error/file/complexity counts.
+ */
+function summarizeEslint(report) {
+  if (!Array.isArray(report)) {
+    return null;
+  }
+  const messages = report.flatMap((entry) =>
+    typeof entry === "object" && entry !== null && Array.isArray(entry.messages)
+      ? entry.messages
+      : [],
+  );
+  return {
+    files: report.length,
+    errors: report.reduce(
+      (sum, entry) => sum + (Number(entry.errorCount) || 0),
+      0,
+    ),
+    warnings: report.reduce(
+      (sum, entry) => sum + (Number(entry.warningCount) || 0),
+      0,
+    ),
+    complexityViolations: messages.filter(
+      (message) =>
+        message.ruleId === "complexity" ||
+        message.ruleId === "sonarjs/cognitive-complexity",
+    ).length,
+  };
+}
+
+/**
+ * Summarize dependency-cruiser output.
+ *
+ * @param {Record<string, unknown> | null} report Dependency-cruiser JSON.
+ * @returns {Record<string, number> | null} Violation and module counts.
+ */
+function summarizeArchitecture(report) {
+  if (
+    report === null ||
+    typeof report.summary !== "object" ||
+    report.summary === null
+  ) {
+    return null;
+  }
+  const summary = /** @type {Record<string, number>} */ (report.summary);
+  return {
+    violations: Number(summary.violations) || 0,
+    modules: Number(summary.totalCruised) || 0,
+    dependencies: Number(summary.totalDependenciesCruised) || 0,
+  };
+}
+
+/**
+ * Summarize jscpd output.
+ *
+ * @param {Record<string, unknown> | null} report jscpd report.
+ * @returns {Record<string, number> | null} Duplicate counts.
+ */
+function summarizeDuplication(report) {
+  if (
+    report === null ||
+    typeof report.statistics !== "object" ||
+    report.statistics === null
+  ) {
+    return null;
+  }
+  const statistics = /** @type {Record<string, unknown>} */ (report.statistics);
+  const total = /** @type {Record<string, number>} */ (statistics.total ?? {});
+  return {
+    clones: Number(total.clones) || 0,
+    percentage: Number(total.percentage) || 0,
+    lines: Number(total.lines) || 0,
+  };
+}
+
+/**
+ * Summarize knip JSON without publishing source text.
+ *
+ * @param {unknown} report knip JSON.
+ * @returns {Record<string, number> | null} Issue counts.
+ */
+function summarizeKnip(report) {
+  if (report === null || typeof report !== "object" || Array.isArray(report)) {
+    return null;
+  }
+  const record = /** @type {Record<string, unknown>} */ (report);
+  /** @type {Record<string, number>} */
+  const counts = {};
+  for (const [key, value] of Object.entries(record)) {
+    if (Array.isArray(value)) {
+      counts[key] = value.length;
+    }
+  }
+  return counts;
 }
 
 /**
@@ -105,6 +214,11 @@ async function main() {
   );
   const coverage = await optionalJson(coveragePath);
   const mutation = await optionalJson(mutationPath);
+  const eslint = await optionalJson(eslintPath);
+  const architecture = await optionalJson(architecturePath);
+  const duplication = await optionalJson(duplicationPath);
+  const tierConfig = await optionalJson(qualityConfigPath);
+  const knip = await optionalJson(knipPath);
   const waiverText = await readFile(waiverPath, "utf8");
   const waivers = YAML.parse(waiverText);
   const report = {
@@ -113,8 +227,13 @@ async function main() {
     generatedAt: new Date().toISOString(),
     toolVersions: pkg.devDependencies,
     coverage: coverage === null ? null : coverage.total,
+    eslint: summarizeEslint(eslint),
+    architecture: summarizeArchitecture(architecture),
+    duplication: summarizeDuplication(duplication),
+    deadCode: summarizeKnip(knip),
     mutation: summarizeMutation(mutation),
     waivers: Array.isArray(waivers) ? waivers : [],
+    tierConfig,
     notes: "Run `pnpm quality` first; mutation is a release-time gate.",
   };
   await writeFile(reportPath, `${JSON.stringify(report, null, 2)}\n`, "utf8");

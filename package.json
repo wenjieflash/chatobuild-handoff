@@ -19,10 +19,11 @@
     "coverage": "c8 --reporter=text --reporter=json-summary --check-coverage --lines 95 --functions 95 --branches 90 node --test",
     "mutation": "stryker run",
     "waivers": "node scripts/check-waivers.mjs",
-    "quality": "pnpm lint && pnpm typecheck && pnpm architecture && pnpm deadcode && pnpm duplication && pnpm format:check && pnpm coverage && pnpm waivers",
+    "quality": "pnpm lint && pnpm typecheck && pnpm architecture && pnpm deadcode && pnpm duplication && pnpm format:check && pnpm coverage && pnpm waivers && pnpm quality:collect",
     "quality:report": "node scripts/quality-report.mjs",
     "quality:selftest": "node scripts/quality-selftest.mjs",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "quality:collect": "node scripts/collect-quality.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

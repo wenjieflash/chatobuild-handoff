@@ -1,6 +1,6 @@
 # DSH 会话交接 — Host Remote 协议 v1
 
-> **状态**：规范性协议草案，与 [DESIGN.md](../../DESIGN.md) §3.3 / §5.3 / §7 对齐，并复用 [canonicalization.md](./canonicalization.md) 与 [journal.schema.json](./journal.schema.json)
+> **状态**：规范性协议草案，与 [DESIGN.md](../../docs/DESIGN.md) §3.3 / §5.3 / §7 对齐，并复用 [canonicalization.md](./canonicalization.md) 与 [journal.schema.json](./journal.schema.json)
 > **适用面**：DSH 插件自有 Host Remote 服务、Client 卡片、CLI 命令入口
 > **日期**：2026-12-08
 > **依赖**：[errors.md](./errors.md)、[checkpoint.md](./checkpoint.md)、[renderer.md](./renderer.md)、[source-fingerprint.md](./source-fingerprint.md)

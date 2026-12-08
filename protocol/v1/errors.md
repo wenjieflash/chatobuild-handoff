@@ -1,6 +1,6 @@
 # DSH 会话交接 — 统一错误码 v1
 
-> **状态**：规范性协议草案，覆盖 [DESIGN.md](../../DESIGN.md) §8 全部错误并补齐自动化路径所需错误
+> **状态**：规范性协议草案，覆盖 [DESIGN.md](../../docs/DESIGN.md) §8 全部错误并补齐自动化路径所需错误
 > **适用面**：Host Remote 错误信封、Client 阻断/警告、CLI 退出码、locale 文案、公开 fixtures
 > **日期**：2026-12-08
 > **关联**：[remote.md](./remote.md) §2.4、[checkpoint.md](./checkpoint.md)、[renderer.md](./renderer.md)、[source-fingerprint.md](./source-fingerprint.md)

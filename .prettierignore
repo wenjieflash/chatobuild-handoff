@@ -3,3 +3,8 @@ coverage/
 reports/
 pnpm-lock.yaml
 quality-report.json
+docs/DESIGN.md
+docs/EXECUTION_PLAN.md
+docs/OPERATIONS.md
+docs/PRODUCT_CONTRACT.md
+docs/UX_SPEC.md

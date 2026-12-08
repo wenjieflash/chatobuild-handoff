@@ -1,6 +1,6 @@
 # Product Contract
 
-> **状态**：P0 初稿；本文是代码仓库内的公开安全摘要，完整产品契约由 Chatobuild 内部设计基线维护。
+> **状态**：公开安全摘要；完整契约见 [PRODUCT_CONTRACT.md](./PRODUCT_CONTRACT.md)。
 > **原则**：不能验证的价值声明不得写成承诺。
 
 ## 1. 用户

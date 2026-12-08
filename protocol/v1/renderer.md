@@ -1,6 +1,6 @@
 # DSH 会话交接 — `handoff.md` 确定性渲染器 v1
 
-> **状态**：规范性协议草案，落实 [DESIGN.md](../../DESIGN.md) §4.5、§4.6、§6.3，并与 [content.schema.json](./content.schema.json)、[evidence.schema.json](./evidence.schema.json)、[canonicalization.md](./canonicalization.md) 对齐
+> **状态**：规范性协议草案，落实 [DESIGN.md](../../docs/DESIGN.md) §4.5、§4.6、§6.3，并与 [content.schema.json](./content.schema.json)、[evidence.schema.json](./evidence.schema.json)、[canonicalization.md](./canonicalization.md) 对齐
 > **适用面**：`handoff-core` renderer、离线 Skill 校验器、golden fixtures、包一致性校验
 > **日期**：2026-12-08
 > **关联**：[checkpoint.md](./checkpoint.md)、[source-fingerprint.md](./source-fingerprint.md)、[remote.md](./remote.md)

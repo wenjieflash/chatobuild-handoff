@@ -1,6 +1,6 @@
 # DSH 会话交接 — 来源指纹与依赖摘要 v1
 
-> **状态**：规范性协议草案，落实 [DESIGN.md](../../DESIGN.md) §5.1–§5.3，并与 [canonicalization.md](./canonicalization.md)、[manifest.schema.json](./manifest.schema.json) 对齐
+> **状态**：规范性协议草案，落实 [DESIGN.md](../../docs/DESIGN.md) §5.1–§5.3，并与 [canonicalization.md](./canonicalization.md)、[manifest.schema.json](./manifest.schema.json) 对齐
 > **适用面**：`SourceSnapshotReader`、`manifest.source.fingerprint` / `source.input`、新鲜度门禁、`SOURCE_ADVANCED` 判定
 > **日期**：2026-12-08
 > **关联**：[README.md](./README.md)、[remote.md](./remote.md)、[errors.md](./errors.md)
