@@ -6,7 +6,7 @@
 |---|---|---|---|
 | G0 | 仓库、License、首发范围 | `P0-SIGNOFF` | 可申请 |
 | G1 | 一次性 DSH 探针授权 | `P2-RELEASE` | 未就绪 |
-| G2P | Portable 真实 dogfood | `P1-CONFORMANCE` | 未就绪 |
+| G2P | Portable 真实 dogfood | `P1-CONFORMANCE` | 可申请 |
 | G3P | 公开 Portable RC | `P2-RELEASE` | 未就绪 |
 | G4P | Skill 安装/审核 | `P2-RELEASE` | 未就绪 |
 | G2A | 自动化真实 dogfood | `A2-DOGFOOD` | 未就绪 |

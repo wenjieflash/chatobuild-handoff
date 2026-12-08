@@ -13,20 +13,20 @@
 
 ## 2. 当前状态
 
-- 完成：**16/35**
-- 进行中：**1**
-- 可立即开始：无
+- 完成：**18/35**
+- 进行中：**0**
+- 可立即开始：`P2-SKILL`
 - 计划总估算：**52.5–75 AI 小时**；人工主动参与：**2.5–3.5 小时**
 - 关键路径：**43.5–62 AI 小时**
-- 当前阶段：**P1**；active
-- 下一动作：implement P1-PACKAGE immutable package writer/verifier
+- 当前阶段：**P1-complete**；passed (P1 core; awaiting G2P)
+- 下一动作：request G2P Portable dogfood authorization
 
 | Phase | 目标 | 完成 | AI 估算 | 人工 |
 |---|---|---:|---:|---:|
 | S0 | 规格冻结 | 4/4 | 8–12h | 0–0h |
 | P0 | 产品与追溯 | 4/4 | 3–4h | 0.5–0.5h |
 | Q0 | 质量与 CI 基线 | 4/4 | 5.5–8h | 0–0h |
-| P1 | Portable core | 4/6 | 11–14h | 0–0h |
+| P1 | Portable core | 6/6 | 11–14h | 0–0h |
 | P2 | Skill 与公开 RC | 0/2 | 5–6h | 0–0h |
 | T0 | DSH 运行时探针 | 0/2 | 3–4h | 0–0h |
 | D1 | DSH Preview/Prepare | 0/3 | 4–6h | 0–0h |
@@ -47,7 +47,7 @@ flowchart LR
 |---|---|---:|---|---|
 | G0 | 仓库、License、首发范围 | 是 | `P0-SIGNOFF` | 可申请 |
 | G1 | 一次性 DSH 探针授权 | 是 | `P2-RELEASE` | 未就绪 |
-| G2P | Portable 真实 dogfood | 是 | `P1-CONFORMANCE` | 未就绪 |
+| G2P | Portable 真实 dogfood | 是 | `P1-CONFORMANCE` | 可申请 |
 | G3P | 公开 Portable RC | 是 | `P2-RELEASE` | 未就绪 |
 | G4P | Skill 安装/审核 | 是 | `P2-RELEASE` | 未就绪 |
 | G2A | 自动化真实 dogfood | 是 | `A2-DOGFOOD` | 未就绪 |
@@ -92,8 +92,8 @@ flowchart LR
 | `P1-CANON` JCS/hash/packageHash 生产实现 | ai | 2–2h | — | `P1-VALIDATOR` | **done** | src/canonical；`test-vectors/canonical` |
 | `P1-EVIDENCE` 证据校验与 redaction-v1 | ai | 2–3h | — | `P1-VALIDATOR`, `P1-CANON` | **done** | src/redact, src/protocol/validate-evidence.js；`reports/security` |
 | `P1-RENDER` 六节确定性 renderer 与 golden | ai | 2–2h | — | `P1-EVIDENCE` | **done** | src/render；`reports/render` |
-| `P1-PACKAGE` 不可变包写入与 verify | ai | 2–2h | — | `P1-CANON`, `P1-RENDER` | **active** | src/package；`reports/package` |
-| `P1-CONFORMANCE` 全向量、崩溃/质量基线与 S 级门槛 | joint | 1–2h | — | `P1-VALIDATOR`, `P1-CANON`, `P1-EVIDENCE`, `P1-RENDER`, `P1-PACKAGE` | **planned** | docs/verification/P1.md；`quality-report.json` |
+| `P1-PACKAGE` 不可变包写入与 verify | ai | 2–2h | — | `P1-CANON`, `P1-RENDER` | **done** | src/package；`reports/package` |
+| `P1-CONFORMANCE` 全向量、崩溃/质量基线与 S 级门槛 | joint | 1–2h | — | `P1-VALIDATOR`, `P1-CANON`, `P1-EVIDENCE`, `P1-RENDER`, `P1-PACKAGE` | **done** | docs/verification/P1.md；`quality-report.json` |
 
 ### P2 — Skill 与公开 RC
 

@@ -1,7 +1,7 @@
 version: 1
 project: chatobuild-handoff
-current_stage: P1
-status: active
+current_stage: P1-complete
+status: passed (P1 core; awaiting G2P)
 license: Apache-2.0
 gates:
   G0:
@@ -22,8 +22,9 @@ completed:
   - Q0-CI-execution
   - P0-work-order-evidence
   - P0-product-signoff
-open_items: []
-next_action: implement P1-PACKAGE immutable package writer/verifier
+open_items:
+  - G2P-portable-dogfood
+next_action: request G2P Portable dogfood authorization
 evidence:
   s0_review: docs/work-orders/S0-review.md
 
@@ -44,8 +45,8 @@ tasks:
   P1-CANON: done
   P1-EVIDENCE: done
   P1-RENDER: done
-  P1-PACKAGE: active
-  P1-CONFORMANCE: planned
+  P1-PACKAGE: done
+  P1-CONFORMANCE: done
   P2-SKILL: planned
   P2-RELEASE: planned
   T0-PROBES: planned
