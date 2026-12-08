@@ -41,7 +41,7 @@ expectFailure(
     "--no-ignore",
     "--format",
     "json",
-    "packages/handoff-core/src/quality-fixtures/complex.js",
+    "quality/fixtures/complex.js",
   ],
   "complexity",
 );
@@ -52,7 +52,7 @@ expectFailure(
     "--no-ignore",
     "--format",
     "json",
-    "packages/handoff-core/src/quality-fixtures/empty-catch.js",
+    "quality/fixtures/empty-catch.js",
   ],
   "no-empty",
 );
@@ -63,7 +63,7 @@ expectFailure(
     "--no-ignore",
     "--format",
     "json",
-    "packages/handoff-core/src/quality-fixtures/floating-promise.js",
+    "quality/fixtures/floating-promise.js",
   ],
   "promise/catch-or-return",
 );

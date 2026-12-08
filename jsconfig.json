@@ -18,7 +18,7 @@
   "exclude": [
     "node_modules",
     "quality/selftest",
-    "packages/handoff-core/src/quality-fixtures",
+    "quality/fixtures",
     "test-vectors",
     "eslint.config.js",
     ".dependency-cruiser.cjs"

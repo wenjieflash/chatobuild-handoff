@@ -2,9 +2,18 @@
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "packageManager": "pnpm",
   "testRunner": "command",
-  "commandRunner": { "command": "node --test" },
-  "mutate": ["packages/handoff-core/src/**/*.js"],
-  "reporters": ["clear-text", "progress"],
+  "commandRunner": {
+    "command": "node --test"
+  },
+  "mutate": [
+    "packages/handoff-core/src/**/*.js",
+    "!packages/handoff-core/src/quality-fixtures/**"
+  ],
+  "reporters": ["clear-text", "json"],
   "coverageAnalysis": "off",
-  "thresholds": { "high": 80, "low": 70, "break": 70 }
+  "thresholds": {
+    "high": 80,
+    "low": 70,
+    "break": 70
+  }
 }

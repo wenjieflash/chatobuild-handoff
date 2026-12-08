@@ -36,7 +36,11 @@
       "coverage": { "lines": 85, "branches": 80, "functions": 85 }
     },
     "T": {
-      "paths": ["**/test/**/*.js", "quality/selftest/**/*.js"],
+      "paths": [
+        "**/test/**/*.js",
+        "quality/selftest/**/*.js",
+        "quality/fixtures/**/*.js"
+      ],
       "maxParams": 5,
       "maxStatements": 60,
       "maxFunctionLines": 100,

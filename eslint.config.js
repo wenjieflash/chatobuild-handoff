@@ -45,6 +45,7 @@ export default [
       "test-vectors/**",
       "protocol/**",
       "quality/selftest/**",
+      "quality/fixtures/**",
       "packages/handoff-core/src/quality-fixtures/**",
     ],
   },
@@ -88,7 +89,7 @@ export default [
     },
   },
   {
-    files: ["packages/handoff-core/src/quality-fixtures/**/*.js"],
+    files: ["quality/fixtures/**/*.js"],
     languageOptions: {
       parserOptions: { projectService: false },
     },
