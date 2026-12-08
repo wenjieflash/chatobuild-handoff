@@ -5,10 +5,10 @@
 | Gate | 内容 | 前置任务 | 状态 |
 |---|---|---|---|
 | G0 | 仓库、License、首发范围 | `P0-SIGNOFF` | 可申请 |
-| G1 | 一次性 DSH 探针授权 | `P2-RELEASE` | 未就绪 |
+| G1 | 一次性 DSH 探针授权 | `P2-RELEASE` | 可申请 |
 | G2P | Portable 真实 dogfood | `P1-CONFORMANCE` | 可申请 |
-| G3P | 公开 Portable RC | `P2-RELEASE` | 未就绪 |
-| G4P | Skill 安装/审核 | `P2-RELEASE` | 未就绪 |
+| G3P | 公开 Portable RC | `P2-RELEASE` | 可申请 |
+| G4P | Skill 安装/审核 | `P2-RELEASE` | 可申请 |
 | G2A | 自动化真实 dogfood | `A2-DOGFOOD` | 未就绪 |
 | G3A | 公开自动化 RC | `A2-DOGFOOD` | 未就绪 |
 | G4A | 既有 Skill 兼容核验 | `A2-DOGFOOD` | 未就绪 |

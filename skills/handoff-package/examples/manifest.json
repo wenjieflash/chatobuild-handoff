@@ -1,0 +1,38 @@
+{
+  "formatVersion": 1,
+  "handoffId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "createdAt": "2026-12-09T00:00:00Z",
+  "producer": {
+    "name": "handoff-package",
+    "version": "0.1.0"
+  },
+  "source": {
+    "capturedAt": "2026-12-09T00:00:00Z",
+    "fingerprint": {
+      "algorithm": "jcs-sha256-v1",
+      "value": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "input": {
+      "algorithm": "jcs-sha256-v1",
+      "value": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  },
+  "workspace": {
+    "rootDisplay": ".",
+    "git": {
+      "commit": null,
+      "dirty": null
+    }
+  },
+  "privacy": {
+    "inputRedaction": {
+      "version": 1,
+      "findings": 0
+    },
+    "outputRedaction": {
+      "version": 1,
+      "findings": 0
+    }
+  },
+  "validationProfile": "L0-structural"
+}

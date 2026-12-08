@@ -26,7 +26,9 @@
     "quality:collect": "node scripts/collect-quality.mjs",
     "validate:schemas": "node scripts/validate-schemas.mjs",
     "plan:build": "node scripts/plan.mjs",
-    "plan:check": "node scripts/plan.mjs --check"
+    "plan:check": "node scripts/plan.mjs --check",
+    "skill:build": "node scripts/build-skill.mjs",
+    "release:dry-run": "node scripts/release-dry-run.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

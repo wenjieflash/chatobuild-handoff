@@ -13,13 +13,13 @@
 
 ## 2. 当前状态
 
-- 完成：**18/35**
+- 完成：**20/35**
 - 进行中：**0**
-- 可立即开始：`P2-SKILL`
+- 可立即开始：`T0-PROBES`
 - 计划总估算：**52.5–75 AI 小时**；人工主动参与：**2.5–3.5 小时**
 - 关键路径：**43.5–62 AI 小时**
-- 当前阶段：**P1-complete**；passed (P1 core; awaiting G2P)
-- 下一动作：request G2P Portable dogfood authorization
+- 当前阶段：**P2-local**；local P2 ready; awaiting G2P/G3P
+- 下一动作：G2P dogfood and G3P public RC authorization
 
 | Phase | 目标 | 完成 | AI 估算 | 人工 |
 |---|---|---:|---:|---:|
@@ -27,7 +27,7 @@
 | P0 | 产品与追溯 | 4/4 | 3–4h | 0.5–0.5h |
 | Q0 | 质量与 CI 基线 | 4/4 | 5.5–8h | 0–0h |
 | P1 | Portable core | 6/6 | 11–14h | 0–0h |
-| P2 | Skill 与公开 RC | 0/2 | 5–6h | 0–0h |
+| P2 | Skill 与公开 RC | 2/2 | 5–6h | 0–0h |
 | T0 | DSH 运行时探针 | 0/2 | 3–4h | 0–0h |
 | D1 | DSH Preview/Prepare | 0/3 | 4–6h | 0–0h |
 | A1 | Continue/恢复/Client | 0/6 | 8–14h | 0–0h |
@@ -46,10 +46,10 @@ flowchart LR
 | Gate | 内容 | 人工 | 前置任务 | 当前状态 |
 |---|---|---:|---|---|
 | G0 | 仓库、License、首发范围 | 是 | `P0-SIGNOFF` | 可申请 |
-| G1 | 一次性 DSH 探针授权 | 是 | `P2-RELEASE` | 未就绪 |
+| G1 | 一次性 DSH 探针授权 | 是 | `P2-RELEASE` | 可申请 |
 | G2P | Portable 真实 dogfood | 是 | `P1-CONFORMANCE` | 可申请 |
-| G3P | 公开 Portable RC | 是 | `P2-RELEASE` | 未就绪 |
-| G4P | Skill 安装/审核 | 是 | `P2-RELEASE` | 未就绪 |
+| G3P | 公开 Portable RC | 是 | `P2-RELEASE` | 可申请 |
+| G4P | Skill 安装/审核 | 是 | `P2-RELEASE` | 可申请 |
 | G2A | 自动化真实 dogfood | 是 | `A2-DOGFOOD` | 未就绪 |
 | G3A | 公开自动化 RC | 是 | `A2-DOGFOOD` | 未就绪 |
 | G4A | 既有 Skill 兼容核验 | 是 | `A2-DOGFOOD` | 未就绪 |
@@ -99,8 +99,8 @@ flowchart LR
 
 | 任务 | Owner | 估算 | 依赖 | 状态 | 输出 / 证据 |
 |---|---|---:|---|---|---|
-| `P2-SKILL` 自包含 handoff-package Skill | ai | 2–3h | — | `P1-CONFORMANCE` | **planned** | skills/handoff-package；`reports/skill` |
-| `P2-RELEASE` 公开 RC、Skill 安装、哈希归档 | joint | 3–3h | — | `P2-SKILL` | **planned** | docs/verification/release.md；`docs/verification/release.md` |
+| `P2-SKILL` 自包含 handoff-package Skill | ai | 2–3h | — | `P1-CONFORMANCE` | **done** | skills/handoff-package；`reports/skill` |
+| `P2-RELEASE` 公开 RC、Skill 安装、哈希归档 | joint | 3–3h | — | `P2-SKILL` | **done** | docs/verification/release.md；`docs/verification/release.md` |
 
 ### T0 — DSH 运行时探针
 

@@ -8,3 +8,5 @@ quality-report.json
 .DS_Store
 docs/handoff/
 .stryker-tmp/
+
+build/

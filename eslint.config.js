@@ -47,6 +47,7 @@ export default [
       "**/node_modules/**",
       "coverage/**",
       ".stryker-tmp/**",
+      "build/**",
       "reports/**",
       "test-vectors/**",
       "protocol/**",
@@ -114,6 +115,18 @@ export default [
       "max-lines": "off",
       "max-lines-per-function": "off",
       "max-statements": "off",
+      "jsdoc/require-jsdoc": "off",
+    },
+  },
+  {
+    files: ["test/skill/**/*.js", "test/release/**/*.js", "skills/**/*.mjs"],
+    languageOptions: {
+      parserOptions: { projectService: false },
+    },
+    rules: {
+      "@typescript-eslint/no-floating-promises": "off",
+      "@typescript-eslint/no-misused-promises": "off",
+      "@typescript-eslint/await-thenable": "off",
       "jsdoc/require-jsdoc": "off",
     },
   },

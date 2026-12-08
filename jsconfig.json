@@ -14,13 +14,14 @@
     "skipLibCheck": true,
     "maxNodeModuleJsDepth": 0
   },
-  "include": ["packages/**/*.js", "scripts/**/*.mjs"],
+  "include": ["packages/**/*.js", "scripts/**/*.mjs", "test/**/*.js"],
   "exclude": [
     "node_modules",
     "quality/selftest",
     "quality/fixtures",
     "test-vectors",
     "eslint.config.js",
-    ".dependency-cruiser.cjs"
+    ".dependency-cruiser.cjs",
+    "build"
   ]
 }
