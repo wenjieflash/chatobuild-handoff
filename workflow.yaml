@@ -23,7 +23,7 @@ completed:
   - P0-work-order-evidence
   - P0-product-signoff
 open_items: []
-next_action: implement P1-CANON against canonical vectors
+next_action: implement P1-EVIDENCE redaction and evidence validation
 evidence:
   s0_review: docs/work-orders/S0-review.md
 
@@ -41,8 +41,8 @@ tasks:
   Q0-SCHEMA: done
   Q0-EVIDENCE: done
   P1-VALIDATOR: done
-  P1-CANON: active
-  P1-EVIDENCE: planned
+  P1-CANON: done
+  P1-EVIDENCE: active
   P1-RENDER: planned
   P1-PACKAGE: planned
   P1-CONFORMANCE: planned
