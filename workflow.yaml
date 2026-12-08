@@ -1,7 +1,7 @@
 version: 1
 project: chatobuild-handoff
 current_stage: pre-P1
-status: partial (branch protection unavailable on private free plan)
+status: passed (local pre-push accepted; remote protection deferred)
 license: Apache-2.0
 gates:
   G0:
@@ -22,8 +22,7 @@ completed:
   - Q0-CI-execution
   - P0-work-order-evidence
   - P0-product-signoff
-open_items:
-  - REPO-branch-protection
-next_action: resolve repository protection or explicitly accept the gap; P1 implementation requires separate authorization
+open_items: []
+next_action: P1 implementation requires separate authorization
 evidence:
   s0_review: ../dsh-session-handoff/docs/work-orders/S0-review.md
