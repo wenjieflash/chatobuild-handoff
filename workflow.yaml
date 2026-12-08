@@ -1,7 +1,7 @@
 version: 1
 project: chatobuild-handoff
-current_stage: Q0-complete
-status: passed
+current_stage: P0-signoff
+status: partial
 license: Apache-2.0
 gates:
   G0:
@@ -21,7 +21,8 @@ completed:
   - Q0-deliberate-violation-selftest
   - Q0-CI-execution
   - P0-work-order-evidence
-open_items: []
-next_action: review Q0 baseline; P1 requires separate authorization
+open_items:
+  - P0-product-signoff
+next_action: obtain explicit product sign-off; P1 requires separate authorization
 evidence:
   s0_review: ../dsh-session-handoff/docs/work-orders/S0-review.md
