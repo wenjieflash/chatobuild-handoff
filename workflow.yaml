@@ -25,4 +25,41 @@ completed:
 open_items: []
 next_action: P1 implementation requires separate authorization
 evidence:
-  s0_review: ../dsh-session-handoff/docs/work-orders/S0-review.md
+  s0_review: docs/work-orders/S0-review.md
+
+tasks:
+  S0-PROTOCOL: done
+  S0-CONTRACTS: done
+  S0-PRODUCTUX: done
+  S0-AUDIT: done
+  P0-REPO: done
+  P0-CONTRACT: done
+  P0-TRACE: done
+  P0-SIGNOFF: done
+  Q0-TOOLCHAIN: done
+  Q0-CI: done
+  Q0-SCHEMA: done
+  Q0-EVIDENCE: done
+  P1-VALIDATOR: planned
+  P1-CANON: planned
+  P1-EVIDENCE: planned
+  P1-RENDER: planned
+  P1-PACKAGE: planned
+  P1-CONFORMANCE: planned
+  P2-SKILL: planned
+  P2-RELEASE: planned
+  T0-PROBES: planned
+  T0-TOPOLOGY: planned
+  D1-PREVIEW: planned
+  D1-PREPARE: planned
+  D1-DOGFOOD: planned
+  A1-JOURNAL: planned
+  A1-CHILD: planned
+  A1-CHECKPOINT: planned
+  A1-CONTINUE: planned
+  A1-CLIENT: planned
+  A1-RECOVERY: planned
+  A2-CRASH: planned
+  A2-DOGFOOD: planned
+  A3-ARTIFACTS: planned
+  A3-PUBLISH: planned

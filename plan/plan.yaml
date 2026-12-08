@@ -1,0 +1,557 @@
+version: 2
+updated: 2026-12-09
+unit: AI-effective-hours
+principles:
+  - Every task has a single observable output and a fail-closed evidence path.
+  - Dependencies are explicit; no task is "done" because a document says so.
+  - Human gates are separate from AI work and cannot be self-approved.
+  - Estimates are ranges; the critical path is computed from the model, not
+    narrated.
+  - External wait, credentials and account-plan limits are excluded from AI
+    hours.
+workstreams:
+  - id: protocol
+    title: 协议与规范
+  - id: core
+    title: Portable core
+  - id: release
+    title: 发布与 Skill
+  - id: dsh
+    title: DSH 适配器
+  - id: client
+    title: Client/UX
+gates:
+  - id: G0
+    title: 仓库、License、首发范围
+    human: true
+    after:
+      - P0-SIGNOFF
+  - id: G1
+    title: 一次性 DSH 探针授权
+    human: true
+    after:
+      - P2-RELEASE
+  - id: G2P
+    title: Portable 真实 dogfood
+    human: true
+    after:
+      - P1-CONFORMANCE
+  - id: G3P
+    title: 公开 Portable RC
+    human: true
+    after:
+      - P2-RELEASE
+  - id: G4P
+    title: Skill 安装/审核
+    human: true
+    after:
+      - P2-RELEASE
+  - id: G2A
+    title: 自动化真实 dogfood
+    human: true
+    after:
+      - A2-DOGFOOD
+  - id: G3A
+    title: 公开自动化 RC
+    human: true
+    after:
+      - A2-DOGFOOD
+  - id: G4A
+    title: 既有 Skill 兼容核验
+    human: true
+    after:
+      - A2-DOGFOOD
+  - id: G5
+    title: npm/索引/发布授权
+    human: true
+    after:
+      - A3-ARTIFACTS
+tasks:
+  - id: S0-PROTOCOL
+    phase: S0
+    stream: protocol
+    title: 冻结协议 schema/canonicalization/向量
+    depends_on: []
+    owner: ai
+    estimate:
+      - 3
+      - 4
+    outputs:
+      - protocol/v1
+      - test-vectors
+    evidence: reports/schema.json
+  - id: S0-CONTRACTS
+    phase: S0
+    stream: protocol
+    title: 冻结 Remote/error/journal/checkpoint/renderer/redaction
+    depends_on: []
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - protocol/v1
+    evidence: docs/verification/Q0.md
+  - id: S0-PRODUCTUX
+    phase: S0
+    stream: client
+    title: 冻结产品/UX/运维/质量契约
+    depends_on: []
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - docs/PRODUCT_CONTRACT.md
+      - docs/UX_SPEC.md
+      - docs/OPERATIONS.md
+      - CODE_QUALITY.md
+    evidence: docs/product-signoff.md
+  - id: S0-AUDIT
+    phase: S0
+    stream: protocol
+    title: 独立一致性与门禁审查
+    depends_on:
+      - S0-PROTOCOL
+      - S0-CONTRACTS
+      - S0-PRODUCTUX
+    owner: joint
+    estimate:
+      - 1
+      - 2
+    outputs:
+      - docs/work-orders/S0-review.md
+    evidence: docs/work-orders/S0-review.md
+  - id: P0-REPO
+    phase: P0
+    stream: release
+    title: 本地仓库、Apache-2.0、CI 骨架
+    depends_on:
+      - S0-AUDIT
+    owner: ai
+    estimate:
+      - 1
+      - 2
+    outputs:
+      - LICENSE
+      - .github
+      - package.json
+    evidence: .github/workflows/ci.yml
+  - id: P0-CONTRACT
+    phase: P0
+    stream: protocol
+    title: 产品契约与 Non-goals 定稿
+    depends_on:
+      - S0-PRODUCTUX
+    owner: joint
+    estimate:
+      - 1
+      - 1
+    outputs:
+      - docs/PRODUCT_CONTRACT.md
+    evidence: docs/product-signoff.md
+  - id: P0-TRACE
+    phase: P0
+    stream: protocol
+    title: 需求 ID 追溯与状态模型
+    depends_on:
+      - P0-REPO
+      - P0-CONTRACT
+    owner: ai
+    estimate:
+      - 1
+      - 1
+    outputs:
+      - docs/TRACEABILITY.md
+      - workflow.yaml
+    evidence: docs/TRACEABILITY.md
+  - id: P0-SIGNOFF
+    phase: P0
+    stream: protocol
+    title: 用户产品签核
+    depends_on:
+      - P0-CONTRACT
+    owner: human
+    estimate:
+      - 0
+      - 0
+    outputs:
+      - docs/product-signoff.md
+    evidence: docs/product-signoff.md
+    human_estimate:
+      - 0.5
+      - 0.5
+  - id: Q0-TOOLCHAIN
+    phase: Q0
+    stream: core
+    title: ESLint/tsc/架构/死码/重复/覆盖率/变异工具链
+    depends_on:
+      - P0-REPO
+    owner: ai
+    estimate:
+      - 3
+      - 4
+    outputs:
+      - eslint.config.js
+      - quality/
+    evidence: reports/eslint.json
+  - id: Q0-CI
+    phase: Q0
+    stream: core
+    title: Node 22/24 CI 与本地防护
+    depends_on:
+      - Q0-TOOLCHAIN
+    owner: ai
+    estimate:
+      - 1
+      - 2
+    outputs:
+      - .github/workflows/ci.yml
+      - .githooks
+    evidence: docs/verification/Q0.md
+  - id: Q0-SCHEMA
+    phase: Q0
+    stream: protocol
+    title: schema 向量校验接入 CI
+    depends_on:
+      - Q0-TOOLCHAIN
+      - S0-PROTOCOL
+    owner: ai
+    estimate:
+      - 1
+      - 1
+    outputs:
+      - scripts/validate-schemas.mjs
+    evidence: reports/schema.json
+  - id: Q0-EVIDENCE
+    phase: Q0
+    stream: core
+    title: 质量报告与故意违规 selftest
+    depends_on:
+      - Q0-CI
+      - Q0-SCHEMA
+    owner: ai
+    estimate:
+      - 0.5
+      - 1
+    outputs:
+      - quality-report.json
+      - scripts/quality-selftest.mjs
+    evidence: docs/verification/Q0.md
+  - id: P1-VALIDATOR
+    phase: P1
+    stream: core
+    title: content/evidence/manifest/committed validator
+    depends_on:
+      - Q0-EVIDENCE
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - src/protocol
+    evidence: reports/schema.json
+  - id: P1-CANON
+    phase: P1
+    stream: core
+    title: JCS/hash/packageHash 生产实现
+    depends_on:
+      - P1-VALIDATOR
+    owner: ai
+    estimate:
+      - 2
+      - 2
+    outputs:
+      - src/canonical
+    evidence: test-vectors/canonical
+  - id: P1-EVIDENCE
+    phase: P1
+    stream: core
+    title: 证据校验与 redaction-v1
+    depends_on:
+      - P1-VALIDATOR
+      - P1-CANON
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - src/redact
+      - src/protocol/validate-evidence.js
+    evidence: reports/security
+  - id: P1-RENDER
+    phase: P1
+    stream: core
+    title: 六节确定性 renderer 与 golden
+    depends_on:
+      - P1-EVIDENCE
+    owner: ai
+    estimate:
+      - 2
+      - 2
+    outputs:
+      - src/render
+    evidence: reports/render
+  - id: P1-PACKAGE
+    phase: P1
+    stream: core
+    title: 不可变包写入与 verify
+    depends_on:
+      - P1-CANON
+      - P1-RENDER
+    owner: ai
+    estimate:
+      - 2
+      - 2
+    outputs:
+      - src/package
+    evidence: reports/package
+  - id: P1-CONFORMANCE
+    phase: P1
+    stream: core
+    title: 全向量、崩溃/质量基线与 S 级门槛
+    depends_on:
+      - P1-VALIDATOR
+      - P1-CANON
+      - P1-EVIDENCE
+      - P1-RENDER
+      - P1-PACKAGE
+    owner: joint
+    estimate:
+      - 1
+      - 2
+    outputs:
+      - docs/verification/P1.md
+    evidence: quality-report.json
+  - id: P2-SKILL
+    phase: P2
+    stream: release
+    title: 自包含 handoff-package Skill
+    depends_on:
+      - P1-CONFORMANCE
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - skills/handoff-package
+    evidence: reports/skill
+  - id: P2-RELEASE
+    phase: P2
+    stream: release
+    title: 公开 RC、Skill 安装、哈希归档
+    depends_on:
+      - P2-SKILL
+    owner: joint
+    estimate:
+      - 3
+      - 3
+    outputs:
+      - docs/verification/release.md
+    evidence: docs/verification/release.md
+  - id: T0-PROBES
+    phase: T0
+    stream: dsh
+    title: DSH Remote/seed/policy/flush 探针
+    depends_on:
+      - P2-RELEASE
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - docs/verification/T0.md
+    evidence: docs/verification/T0.md
+  - id: T0-TOPOLOGY
+    phase: T0
+    stream: dsh
+    title: 一次性 profile/failpoint 测试拓扑
+    depends_on:
+      - T0-PROBES
+    owner: ai
+    estimate:
+      - 1
+      - 1
+    outputs:
+      - test/integration
+    evidence: docs/verification/T0.md
+  - id: D1-PREVIEW
+    phase: D1
+    stream: dsh
+    title: 就绪快照与 Preview
+    depends_on:
+      - T0-TOPOLOGY
+    owner: ai
+    estimate:
+      - 1
+      - 2
+    outputs:
+      - plugins/dsh-session-handoff
+    evidence: docs/verification/D1.md
+  - id: D1-PREPARE
+    phase: D1
+    stream: dsh
+    title: Prepare 适配与不可变包写入
+    depends_on:
+      - T0-TOPOLOGY
+      - P1-CONFORMANCE
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - plugins/dsh-session-handoff
+    evidence: docs/verification/D1.md
+  - id: D1-DOGFOOD
+    phase: D1
+    stream: dsh
+    title: DSH Prepare 个人可用 dogfood
+    depends_on:
+      - D1-PREVIEW
+      - D1-PREPARE
+    owner: joint
+    estimate:
+      - 1
+      - 1
+    outputs:
+      - docs/verification/D1.md
+    evidence: docs/verification/D1.md
+  - id: A1-JOURNAL
+    phase: A1
+    stream: dsh
+    title: journal/reducer/lease/fencing
+    depends_on:
+      - D1-DOGFOOD
+    owner: ai
+    estimate:
+      - 1
+      - 2
+    outputs:
+      - src/journal
+    evidence: reports/recovery
+  - id: A1-CHILD
+    phase: A1
+    stream: dsh
+    title: seeded child create
+    depends_on:
+      - A1-JOURNAL
+      - T0-PROBES
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - src/child
+    evidence: reports/child
+  - id: A1-CHECKPOINT
+    phase: A1
+    stream: dsh
+    title: checkpoint/prompt 摘要与写入
+    depends_on:
+      - A1-CHILD
+    owner: ai
+    estimate:
+      - 1
+      - 2
+    outputs:
+      - src/checkpoint
+    evidence: reports/checkpoint
+  - id: A1-CONTINUE
+    phase: A1
+    stream: dsh
+    title: Continue 线性化点与恢复
+    depends_on:
+      - A1-CHECKPOINT
+    owner: ai
+    estimate:
+      - 1
+      - 2
+    outputs:
+      - src/continue
+    evidence: reports/recovery
+  - id: A1-CLIENT
+    phase: A1
+    stream: client
+    title: Client 卡片、审核、a11y
+    depends_on:
+      - A1-CONTINUE
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - plugins/dsh-session-handoff/client.js
+    evidence: reports/ux
+  - id: A1-RECOVERY
+    phase: A1
+    stream: dsh
+    title: outcome-unknown 核对与 abandon
+    depends_on:
+      - A1-JOURNAL
+      - A1-CONTINUE
+    owner: ai
+    estimate:
+      - 1
+      - 2
+    outputs:
+      - src/recovery
+    evidence: reports/recovery
+  - id: A2-CRASH
+    phase: A2
+    stream: dsh
+    title: 真实崩溃、升级、回滚矩阵
+    depends_on:
+      - A1-RECOVERY
+      - A1-CLIENT
+    owner: joint
+    estimate:
+      - 3
+      - 4
+    outputs:
+      - docs/verification/A2.md
+    evidence: docs/verification/A2.md
+  - id: A2-DOGFOOD
+    phase: A2
+    stream: dsh
+    title: 自动化 dogfood 与验收
+    depends_on:
+      - A2-CRASH
+    owner: human
+    estimate:
+      - 0
+      - 0
+    outputs:
+      - docs/verification/A2.md
+    evidence: docs/verification/A2.md
+    human_estimate:
+      - 1
+      - 2
+  - id: A3-ARTIFACTS
+    phase: A3
+    stream: release
+    title: tarball/身份/SBOM/索引
+    depends_on:
+      - A2-DOGFOOD
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - docs/verification/release.md
+    evidence: docs/verification/release.md
+  - id: A3-PUBLISH
+    phase: A3
+    stream: release
+    title: 最终发布与干净 profile Discover
+    depends_on:
+      - A3-ARTIFACTS
+    owner: human
+    estimate:
+      - 0
+      - 0
+    outputs:
+      - docs/verification/A3.md
+    evidence: docs/verification/A3.md
+    human_estimate:
+      - 1
+      - 1
