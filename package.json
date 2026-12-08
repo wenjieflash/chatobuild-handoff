@@ -19,16 +19,18 @@
     "coverage": "c8 --reporter=text --reporter=json-summary --check-coverage --lines 95 --functions 95 --branches 90 node --test",
     "mutation": "stryker run",
     "waivers": "node scripts/check-waivers.mjs",
-    "quality": "pnpm lint && pnpm typecheck && pnpm architecture && pnpm deadcode && pnpm duplication && pnpm format:check && pnpm coverage && pnpm waivers && pnpm quality:collect",
+    "quality": "pnpm lint && pnpm typecheck && pnpm architecture && pnpm deadcode && pnpm duplication && pnpm format:check && pnpm coverage && pnpm waivers && pnpm validate:schemas && pnpm quality:collect",
     "quality:report": "node scripts/quality-report.mjs",
     "quality:selftest": "node scripts/quality-selftest.mjs",
     "format:check": "prettier --check .",
-    "quality:collect": "node scripts/collect-quality.mjs"
+    "quality:collect": "node scripts/collect-quality.mjs",
+    "validate:schemas": "node scripts/validate-schemas.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@stryker-mutator/core": "10.1.1",
     "@types/node": "26.6.11",
+    "ajv": "8.20.0",
     "c8": "12.0.0",
     "dependency-cruiser": "18.9.0",
     "eslint": "10.16.0",

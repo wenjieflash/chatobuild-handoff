@@ -18,6 +18,7 @@ const duplicationPath = path.join(
 );
 const qualityConfigPath = path.join(root, "quality", "config.json");
 const knipPath = path.join(root, "reports", "knip.json");
+const schemaPath = path.join(root, "reports", "schema.json");
 const waiverPath = path.join(root, "quality", "waivers.yaml");
 
 /**
@@ -219,6 +220,7 @@ async function main() {
   const duplication = await optionalJson(duplicationPath);
   const tierConfig = await optionalJson(qualityConfigPath);
   const knip = await optionalJson(knipPath);
+  const schemas = await optionalJson(schemaPath);
   const waiverText = await readFile(waiverPath, "utf8");
   const waivers = YAML.parse(waiverText);
   const report = {
@@ -231,6 +233,7 @@ async function main() {
     architecture: summarizeArchitecture(architecture),
     duplication: summarizeDuplication(duplication),
     deadCode: summarizeKnip(knip),
+    schemas,
     mutation: summarizeMutation(mutation),
     waivers: Array.isArray(waivers) ? waivers : [],
     tierConfig,
