@@ -2,13 +2,13 @@
 
 > 自动生成。来源：`plan/plan.yaml` + `workflow.yaml`。
 
-- 阶段：**pre-P1**
-- 状态：**passed (local pre-push accepted; remote protection deferred)**
-- 完成：**12/35**
-- 下一动作：P1 implementation requires separate authorization
+- 阶段：**P1**
+- 状态：**active**
+- 完成：**13/35**
+- 下一动作：implement P1-CANON against canonical vectors
 - 计划估算：**52.5–75 AI 小时**；人工：**2.5–3.5h**
 - 关键路径：**43.5–62h**
-- 可开始任务：`P1-VALIDATOR`
+- 可开始任务：无
 
 ## 门禁
 

@@ -13,20 +13,20 @@
 
 ## 2. 当前状态
 
-- 完成：**12/35**
-- 进行中：**0**
-- 可立即开始：`P1-VALIDATOR`
+- 完成：**13/35**
+- 进行中：**1**
+- 可立即开始：无
 - 计划总估算：**52.5–75 AI 小时**；人工主动参与：**2.5–3.5 小时**
 - 关键路径：**43.5–62 AI 小时**
-- 当前阶段：**pre-P1**；passed (local pre-push accepted; remote protection deferred)
-- 下一动作：P1 implementation requires separate authorization
+- 当前阶段：**P1**；active
+- 下一动作：implement P1-CANON against canonical vectors
 
 | Phase | 目标 | 完成 | AI 估算 | 人工 |
 |---|---|---:|---:|---:|
 | S0 | 规格冻结 | 4/4 | 8–12h | 0–0h |
 | P0 | 产品与追溯 | 4/4 | 3–4h | 0.5–0.5h |
 | Q0 | 质量与 CI 基线 | 4/4 | 5.5–8h | 0–0h |
-| P1 | Portable core | 0/6 | 11–14h | 0–0h |
+| P1 | Portable core | 1/6 | 11–14h | 0–0h |
 | P2 | Skill 与公开 RC | 0/2 | 5–6h | 0–0h |
 | T0 | DSH 运行时探针 | 0/2 | 3–4h | 0–0h |
 | D1 | DSH Preview/Prepare | 0/3 | 4–6h | 0–0h |
@@ -88,8 +88,8 @@ flowchart LR
 
 | 任务 | Owner | 估算 | 依赖 | 状态 | 输出 / 证据 |
 |---|---|---:|---|---|---|
-| `P1-VALIDATOR` content/evidence/manifest/committed validator | ai | 2–3h | — | `Q0-EVIDENCE` | **planned** | src/protocol；`reports/schema.json` |
-| `P1-CANON` JCS/hash/packageHash 生产实现 | ai | 2–2h | — | `P1-VALIDATOR` | **planned** | src/canonical；`test-vectors/canonical` |
+| `P1-VALIDATOR` content/evidence/manifest/committed validator | ai | 2–3h | — | `Q0-EVIDENCE` | **done** | src/protocol；`reports/schema.json` |
+| `P1-CANON` JCS/hash/packageHash 生产实现 | ai | 2–2h | — | `P1-VALIDATOR` | **active** | src/canonical；`test-vectors/canonical` |
 | `P1-EVIDENCE` 证据校验与 redaction-v1 | ai | 2–3h | — | `P1-VALIDATOR`, `P1-CANON` | **planned** | src/redact, src/protocol/validate-evidence.js；`reports/security` |
 | `P1-RENDER` 六节确定性 renderer 与 golden | ai | 2–2h | — | `P1-EVIDENCE` | **planned** | src/render；`reports/render` |
 | `P1-PACKAGE` 不可变包写入与 verify | ai | 2–2h | — | `P1-CANON`, `P1-RENDER` | **planned** | src/package；`reports/package` |

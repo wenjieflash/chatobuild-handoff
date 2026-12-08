@@ -1,7 +1,7 @@
 version: 1
 project: chatobuild-handoff
-current_stage: pre-P1
-status: passed (local pre-push accepted; remote protection deferred)
+current_stage: P1
+status: active
 license: Apache-2.0
 gates:
   G0:
@@ -23,7 +23,7 @@ completed:
   - P0-work-order-evidence
   - P0-product-signoff
 open_items: []
-next_action: P1 implementation requires separate authorization
+next_action: implement P1-CANON against canonical vectors
 evidence:
   s0_review: docs/work-orders/S0-review.md
 
@@ -40,8 +40,8 @@ tasks:
   Q0-CI: done
   Q0-SCHEMA: done
   Q0-EVIDENCE: done
-  P1-VALIDATOR: planned
-  P1-CANON: planned
+  P1-VALIDATOR: done
+  P1-CANON: active
   P1-EVIDENCE: planned
   P1-RENDER: planned
   P1-PACKAGE: planned
