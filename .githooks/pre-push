@@ -1,0 +1,14 @@
+#!/bin/sh
+# Local guard: direct pushes to main are blocked unless explicitly overridden.
+# This is not a substitute for GitHub branch protection.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main)
+      if [ "${ALLOW_MAIN_PUSH:-0}" != "1" ]; then
+        echo "BLOCKED: direct push to main. Open a PR or set ALLOW_MAIN_PUSH=1 for an authorized exception." >&2
+        exit 1
+      fi
+      ;;
+  esac
+done
+exit 0
