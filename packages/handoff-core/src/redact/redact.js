@@ -28,7 +28,7 @@ const patterns = [
   {
     name: "env-assignment",
     expression:
-      /\b[A-Z][A-Z0-9_]*(?:TOKEN|KEY|SECRET|PASSWORD|PASS|CREDENTIAL)[A-Z0-9_]*\s*=\s*[^\s"'`]+/g,
+      /\b(?:[A-Z][A-Z0-9_]*(?:TOKEN|KEY|SECRET|PASSWORD|PASS|CREDENTIAL)[A-Z0-9_]*|PASSWORD|PASS|SECRET|TOKEN)\s*=\s*[^\s"'`]+/g,
   },
   {
     name: "absolute-path",

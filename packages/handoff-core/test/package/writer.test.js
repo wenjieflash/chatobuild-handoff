@@ -169,3 +169,32 @@ await test("rejects non-canonical package bytes on verify", async () => {
   });
   await rm(path.dirname(directory), { recursive: true, force: true });
 });
+
+await test("missing package hash artifact fails closed", async () => {
+  const { packageHash } = await import("../../src/canonical/index.js");
+  assert.throws(() => packageHash({}), { code: "CANONICALIZATION_FAILED" });
+});
+
+await test("tampered committed identity fails verification", async () => {
+  const directory = path.join(
+    await mkdtemp(path.join(tmpdir(), "handoff-test-")),
+    "handoff",
+  );
+  const content = await read("content/valid-01.json");
+  const evidence = await read("evidence/valid-01.json");
+  await writePackage({
+    directory,
+    content,
+    evidence,
+    manifest: manifestBase(content.handoffId),
+    validator: createSchemaValidator(schemaDir),
+  });
+  const committedPath = path.join(directory, "COMMITTED.json");
+  const committed = JSON.parse(await readFile(committedPath, "utf8"));
+  committed.manifestSha256 = `sha256:${"0".repeat(64)}`;
+  await writeFile(committedPath, JSON.stringify(committed));
+  await assert.rejects(() => verifyPackage(directory), {
+    code: "PACKAGE_HASH_MISMATCH",
+  });
+  await rm(path.dirname(directory), { recursive: true, force: true });
+});

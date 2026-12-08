@@ -53,3 +53,51 @@ await test("exposes scanner version and rejects oversized input", () => {
     code: "CANONICALIZATION_FAILED",
   });
 });
+
+await test("emits exact markers and findings per class", () => {
+  /** @type {Array<[string, string, string]>} */
+  const cases = [
+    ["Authorization: Bearer abc", "[REDACTED:cookie-auth]", "cookie-auth"],
+    ["API_TOKEN=secret123", "[REDACTED:env-assignment]", "env-assignment"],
+    [
+      "-----BEGIN PRIVATE KEY-----\nMIIBVw\n-----END PRIVATE KEY-----",
+      "[REDACTED:private-key]",
+      "private-key",
+    ],
+    ["/Users/alice/private", "[REDACTED:absolute-path]", "absolute-path"],
+    [
+      "gaia_ABCDEFGHIJKLMNOPQRSTUVWX1234567890",
+      "[REDACTED:high-entropy]",
+      "high-entropy",
+    ],
+    ["sk-live-1234567890abcdef", "[REDACTED:credential]", "credential"],
+  ];
+  for (const [input, output, name] of cases) {
+    assert.deepEqual(redact(input), {
+      value: output,
+      findings: { [name]: 1 },
+      total: 1,
+    });
+  }
+  assert.deepEqual(redact({ message: "API_TOKEN=secret123", ok: true }), {
+    value: { message: "[REDACTED:env-assignment]", ok: true },
+    findings: { "env-assignment": 1 },
+    total: 1,
+  });
+});
+
+await test("covers provider tokens and env/path variants", () => {
+  const cases = [
+    ["xoxb-1234567890abcdef", "credential"],
+    ["github_pat_1234567890abcdef", "credential"],
+    ["ghp_1234567890abcdef", "credential"],
+    ["PASSWORD=letmein", "env-assignment"],
+    ["SECRET_KEY=abc123", "env-assignment"],
+    ["C:\\Users\\alice\\secret", "absolute-path"],
+  ];
+  for (const [input, name] of cases) {
+    const result = redact(input);
+    assert.equal(result.value, `[REDACTED:${name}]`, input);
+    assert.equal(result.total, 1, input);
+  }
+});

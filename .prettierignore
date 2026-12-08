@@ -12,3 +12,5 @@ docs/EXECUTION_PLAN.md
 docs/PLAN-DASHBOARD.md
 docs/GATES.md
 docs/ROADMAP.md
+
+packages/handoff-core/test/render/golden/*.md

@@ -46,6 +46,7 @@ export default [
     ignores: [
       "**/node_modules/**",
       "coverage/**",
+      ".stryker-tmp/**",
       "reports/**",
       "test-vectors/**",
       "protocol/**",

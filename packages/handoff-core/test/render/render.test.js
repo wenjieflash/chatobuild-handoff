@@ -69,3 +69,65 @@ await test("template locale fallback is deterministic", () => {
   assert.equal(templateLocale("zh-Hant"), "en");
   assert.equal(templateLocale("fr-FR"), "en");
 });
+
+await test("matches byte-level golden output", () => {
+  for (const name of ["valid-01", "valid-02"]) {
+    const output = renderHandoff({
+      content: vector(`content/${name}.json`),
+      evidence: vector(`evidence/${name}.json`),
+      createdAt: "2026-12-09T00:00:00Z",
+    });
+    const golden = readFileSync(
+      new URL(`./golden/${name}.md`, import.meta.url),
+      "utf8",
+    );
+    assert.equal(output, golden, name);
+  }
+});
+
+await test("quote fences grow beyond embedded backticks", () => {
+  const evidence = vector("evidence/valid-01.json");
+  evidence.evidence[0].quote = "before ````` after";
+  const output = renderHandoff({
+    content: vector("content/valid-01.json"),
+    evidence,
+    createdAt: "2026-12-09T00:00:00Z",
+  });
+  assert.match(output, /``````text\nbefore ````` after\n``````/);
+});
+
+await test("missing required section fails closed", () => {
+  const content = vector("content/valid-01.json");
+  delete content.sections["constraints"];
+  assert.throws(
+    () =>
+      renderHandoff({
+        content,
+        evidence: vector("evidence/valid-01.json"),
+        createdAt: "2026-12-09T00:00:00Z",
+      }),
+    /missing section: constraints/,
+  );
+});
+
+await test("omits rationale or question when absent", () => {
+  const content = vector("content/valid-01.json");
+  const claims =
+    /** @type {Array<{ status: string, rationale?: string, question?: string }>} */ (
+      content.claims
+    );
+  const inferred = claims.find((claim) => claim.status === "inferred");
+  const unverified = claims.find((claim) => claim.status === "unverified");
+  assert.ok(inferred);
+  assert.ok(unverified);
+  delete inferred.rationale;
+  delete unverified.question;
+  const output = renderHandoff({
+    content,
+    evidence: vector("evidence/valid-01.json"),
+    createdAt: "2026-12-09T00:00:00Z",
+  });
+  assert.equal(output.includes("（理由："), false);
+  assert.equal(output.includes("（待确认："), false);
+  assert.equal((output.match(/^## /gm) ?? []).length, 6);
+});

@@ -78,3 +78,11 @@ await test("canonicalizer escapes strings and orders keys by UTF-16 units", () =
     "sha256:ae4b3280e56e2faf83f414a6e3dabe9d5fbe18976544c05fed121accb85b53fc",
   );
 });
+
+await test("escapes all JSON control characters", () => {
+  assert.equal(
+    canonicalize({ s: '\b\t\n\f\r\u001f"\\' }),
+    '{"s":"\\b\\t\\n\\f\\r\\u001f\\"\\\\"}',
+  );
+  assert.equal(canonicalize({ s: "\u007f" }), '{"s":"\u007f"}');
+});

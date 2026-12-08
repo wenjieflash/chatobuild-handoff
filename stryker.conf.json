@@ -3,7 +3,7 @@
   "packageManager": "pnpm",
   "testRunner": "command",
   "commandRunner": {
-    "command": "sh -c 'pwd; node --test packages/handoff-core/test/render/render.test.js; echo TEST_EXIT=$?; exit 1'"
+    "command": "node --test packages/handoff-core/test/all.test.js"
   },
   "mutate": [
     "packages/handoff-core/src/**/*.js",
