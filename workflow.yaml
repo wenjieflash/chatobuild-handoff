@@ -1,7 +1,7 @@
 version: 1
 project: chatobuild-handoff
-current_stage: Q0-partial
-status: partial
+current_stage: Q0-complete
+status: passed
 license: Apache-2.0
 gates:
   G0:
@@ -10,7 +10,8 @@ gates:
       repository: chatobuild-handoff
       path: /Users/zuowenjie/Projects/chatobuild-handoff
       license: Apache-2.0
-      visibility: local-only
+      visibility: private-remote
+      remote: https://github.com/wenjieflash/chatobuild-handoff
       npm_publish: not-authorized
       dsh_install: not-authorized
 completed:
@@ -18,9 +19,9 @@ completed:
   - P0-scaffold
   - Q0-quality-toolchain-green
   - Q0-deliberate-violation-selftest
-  - P0-work-order-evidence
-open_items:
   - Q0-CI-execution
-next_action: close Q0 CI evidence; P1 requires separate authorization
+  - P0-work-order-evidence
+open_items: []
+next_action: review Q0 baseline; P1 requires separate authorization
 evidence:
   s0_review: ../dsh-session-handoff/docs/work-orders/S0-review.md
