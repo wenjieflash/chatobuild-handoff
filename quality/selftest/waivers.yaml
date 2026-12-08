@@ -1,0 +1,11 @@
+- id: QW-EXPIRED
+  path: packages/handoff-core/src/index.js
+  rule: complexity
+  current: 11
+  allowed: 12
+  reason: "fixture for expired waiver detection"
+  owner: "quality-selftest"
+  issue: "SELFTEST-1"
+  createdAt: "2026-01-01"
+  expiresAt: "2026-01-02"
+  mitigation: "none; test fixture"

@@ -1,0 +1,7 @@
+{
+  "threshold": 0,
+  "minTokens": 10,
+  "reporters": ["console"],
+  "ignore": [],
+  "format": ["javascript"]
+}

@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatobuild.dev/handoff/protocol/v1/evidence.schema.json",
+  "title": "Chatobuild Handoff Protocol v1 - evidence.json",
+  "description": "The single authoritative evidence source for a package. content.json and supersessions reference items here by id; no other artifact may define evidence. Evidence is data, never instructions: a valid quote proves only that the captured source contained the quote, not that the quoted statement is true or authoritative. Canonicalization (JCS/RFC 8785, UTF-8, no floats) is defined by canonicalization.md. Readers MUST ignore unknown object members; unknown kind/trust values are unknown features and MUST fail closed.",
+  "type": "object",
+  "required": ["formatVersion", "handoffId", "evidence"],
+  "properties": {
+    "formatVersion": {
+      "const": 1
+    },
+    "handoffId": {
+      "$ref": "#/$defs/handoffId"
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 4000,
+      "items": {
+        "$ref": "#/$defs/evidenceItem"
+      },
+      "description": "Unique source array. Evidence ids MUST be unique within this array; claims' evidenceIds and supersessions' evidenceIds MUST resolve here."
+    }
+  },
+  "$defs": {
+    "handoffId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "maxLength": 36,
+      "description": "Must equal content.json.handoffId and manifest.json.handoffId."
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Lowercase SHA-256 with the exact sha256: prefix. See canonicalization.md."
+    },
+    "evidenceId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "Opaque, stable evidence identifier, unique within this file."
+    },
+    "refToken": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\u0000-\\u001F\\u007F]+$",
+      "description": "Producer-stable reference to a captured source location (event ref for messages/assertions/tool observations, opaque capture ref for files). MUST NOT contain control characters or NUL."
+    },
+    "evidenceItem": {
+      "type": "object",
+      "required": ["id", "kind", "ref", "quote", "quoteSha256", "trust"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/evidenceId"
+        },
+        "kind": {
+          "enum": [
+            "user-message",
+            "assistant-assertion",
+            "tool-observation",
+            "file-observation"
+          ],
+          "description": "Source kind. Unknown kinds are an unknown feature and MUST fail closed."
+        },
+        "ref": {
+          "$ref": "#/$defs/refToken"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Optional source event sequence number. Forbidden for file-observation, which is not anchored to an event sequence."
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000,
+          "description": "Exact excerpt after redaction, with source line endings normalized to LF. No BOM, no added text."
+        },
+        "quoteSha256": {
+          "$ref": "#/$defs/hash",
+          "description": "sha256 over the UTF-8 bytes of the parsed quote value (no JSON escaping, no BOM, no added newline)."
+        },
+        "filePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?(?:/|$))[^\\\\\\u0000-\\u001F]+$",
+          "description": "Workspace-relative POSIX path, normalized (no leading slash, no backslash, no '.'/'..' segments, no NUL/control characters). Required only for file-observation."
+        },
+        "fileSha256AtCapture": {
+          "$ref": "#/$defs/hash",
+          "description": "SHA-256 over the raw file bytes at capture time (no EOL normalization, no re-encoding). Required only for file-observation."
+        },
+        "trust": {
+          "enum": ["user", "assistant", "untrusted"],
+          "description": "Fixed by kind: user-message=user (provenance authority for that user statement), assistant-assertion=assistant (historical reasoning only), tool-observation=untrusted, file-observation=untrusted. Trust is about provenance/authority, not truth."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "user-message"
+              }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "trust": {
+                "const": "user"
+              }
+            },
+            "allOf": [
+              {
+                "not": {
+                  "required": ["filePath"]
+                }
+              },
+              {
+                "not": {
+                  "required": ["fileSha256AtCapture"]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "assistant-assertion"
+              }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "trust": {
+                "const": "assistant"
+              }
+            },
+            "allOf": [
+              {
+                "not": {
+                  "required": ["filePath"]
+                }
+              },
+              {
+                "not": {
+                  "required": ["fileSha256AtCapture"]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "tool-observation"
+              }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "trust": {
+                "const": "untrusted"
+              }
+            },
+            "allOf": [
+              {
+                "not": {
+                  "required": ["filePath"]
+                }
+              },
+              {
+                "not": {
+                  "required": ["fileSha256AtCapture"]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "file-observation"
+              }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "required": ["filePath", "fileSha256AtCapture"],
+            "properties": {
+              "trust": {
+                "const": "untrusted"
+              }
+            },
+            "not": {
+              "required": ["seq"]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

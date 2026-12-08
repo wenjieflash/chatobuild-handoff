@@ -1,0 +1,17 @@
+{
+  "name": "@chatobuild/handoff-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Protocol, canonicalization, validation and rendering core for handoff packages",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0 || >=26.0.0"
+  }
+}

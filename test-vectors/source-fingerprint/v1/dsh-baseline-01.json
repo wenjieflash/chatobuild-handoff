@@ -1,0 +1,115 @@
+{
+  "name": "dsh-baseline-01",
+  "profile": "chatobuild.handoff.source.dsh/v1",
+  "algorithm": "jcs-sha256-v1",
+  "descriptor": {
+    "profile": "chatobuild.handoff.source.dsh/v1",
+    "surface": [
+      {
+        "ordinal": 0,
+        "kind": "message",
+        "role": "user",
+        "contentSha256": "sha256:b2eccd07403064463f37d96b8991d8c6b17db1f35f3558259506ddffb05a1291",
+        "tool": null,
+        "summary": null
+      },
+      {
+        "ordinal": 1,
+        "kind": "message",
+        "role": "assistant",
+        "contentSha256": "sha256:d65b4723b059c7b4709b90133bcd6771377a3c2fa80d2773d41e58643f19fcdc",
+        "tool": null,
+        "summary": null
+      }
+    ],
+    "inbox": {
+      "nextTurn": [],
+      "nextStep": []
+    },
+    "pending": {
+      "questions": [],
+      "approvals": []
+    },
+    "goal": {
+      "present": false,
+      "objectiveSha256": null,
+      "status": null
+    },
+    "todos": [],
+    "plan": {
+      "present": false,
+      "steps": []
+    },
+    "cwd": {
+      "path": "/w/example",
+      "relation": "workspace-root"
+    },
+    "workspaceRoot": "/w/example",
+    "model": {
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "routeId": "default"
+    },
+    "agentPreset": {
+      "id": "desk",
+      "revision": "rev-7",
+      "compositionDigest": "sha256:7fab3099f318b39a8bbb9a5667bf4abaced4e3adeb99dc4db92f9232ff8e42fb"
+    },
+    "permission": {
+      "sandboxMode": "workspace-write",
+      "approval": "never",
+      "readOnly": false,
+      "preset": {
+        "id": "standard",
+        "revision": "rev-3"
+      },
+      "root": "/w/example",
+      "writeRoots": ["/w/example"],
+      "grants": ["fs.read", "fs.write"]
+    },
+    "dependencyDigest": "sha256:604a98bd5a65cb5bcf5b31aca170a4e73a35428d33a1246615635f689b247f40"
+  },
+  "dependencies": [
+    {
+      "path": "docs/PROTOCOL.md",
+      "entryType": "file",
+      "exists": true,
+      "size": 28,
+      "contentSha256": "sha256:b2cbc17e3265bd15e8789d695bfca97302a9dafa54cb93020d16b27b52d5b52c",
+      "symlinkTarget": null,
+      "quoteSpans": [
+        {
+          "quoteSha256": "sha256:9e0d4b7547b1eea95c1598315796294923f40e828aaa1bb4e84c109b36e34b13",
+          "startByte": 12,
+          "endByte": 24
+        }
+      ]
+    },
+    {
+      "path": "src/handoff/renderer.js",
+      "entryType": "file",
+      "exists": true,
+      "size": 34,
+      "contentSha256": "sha256:da5cfbe19d5969e3fbf29a8803a695d0d9e214e5e37be82fc1011cdfde350c97",
+      "symlinkTarget": null,
+      "quoteSpans": [
+        {
+          "quoteSha256": "sha256:760e9d984a72a25e983ddf74718431ea45ed0f50cb2150f1608df648ebcc594f",
+          "startByte": 0,
+          "endByte": 19
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "sourceFingerprint": "sha256:5b44e8cb293d50ee9916f14fdc8b283de7a0436055c7b41157eb45e4653dd2b4",
+    "dependencyDigest": "sha256:604a98bd5a65cb5bcf5b31aca170a4e73a35428d33a1246615635f689b247f40",
+    "componentDigests": {
+      "surface": "sha256:13a0c6974c5d88a6b965d9e3c08f92c75b8c3fd703be19c7810449be27b40895",
+      "cwd": "sha256:70a1997b36cfb0de34692bb0ce080555024fb12be8707b7fb75f7bcd031dd489",
+      "model": "sha256:2115e21945c4a8bdc99f6f1c7c3ca120cf66086c3178b3d383c006434fbbab3b",
+      "permission": "sha256:7bc84ac3884cd4e00a434adfa3022519e5779bd190162c1c980e3b1689e07fc7"
+    }
+  },
+  "notes": "DSH baseline: one user message and one assistant message; empty inbox/pending/goal/todos/plan. surface content hashes are sha256 over UTF-8('chatobuild.handoff.surface-content/v1\\n' + text); texts are '请完成交接协议 v1 的来源指纹与依赖摘要。' and '已对齐 evidence.json 与 JCS 规范化。'. compositionDigest is sha256 over UTF-8('chatobuild.handoff.composition/v1\\n' + JCS(composition object)). dependencyDigest covers the two files in wrapper.dependencies."
+}

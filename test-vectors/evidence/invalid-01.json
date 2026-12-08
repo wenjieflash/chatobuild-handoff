@@ -1,0 +1,24 @@
+{
+  "formatVersion": 1,
+  "handoffId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  "evidence": [
+    {
+      "id": "ev-user-3",
+      "kind": "user-message",
+      "ref": "session/evt/5",
+      "seq": 5,
+      "quote": "Write schemas first, then add vectors.",
+      "quoteSha256": "sha256:07c4c3d5eec19d71264e6a3f1f7a357470eb0f921f0d9122d348ecd3d8d116b7",
+      "trust": "user"
+    },
+    {
+      "id": "ev-tool-2",
+      "kind": "tool-observation",
+      "ref": "tool/run/2",
+      "seq": 2,
+      "quote": "python3 -m json.tool: OK",
+      "quoteSha256": "sha256:74f579db125ba7fa0ed23ebfe565b5a60bf9ccdba8062182478aa4b640832372",
+      "trust": "user"
+    }
+  ]
+}

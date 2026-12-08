@@ -1,0 +1,57 @@
+{
+  "formatVersion": 1,
+  "handoffId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  "language": "en",
+  "title": "Minimal content example",
+  "sections": {
+    "goal-state": {
+      "body": "Write the protocol schemas first.",
+      "claimIds": ["claim-1"]
+    },
+    "decisions": {
+      "body": "",
+      "claimIds": []
+    },
+    "superseded": {
+      "body": "",
+      "claimIds": []
+    },
+    "code-state": {
+      "body": "",
+      "claimIds": []
+    },
+    "next-actions": {
+      "body": "",
+      "claimIds": ["claim-2"]
+    },
+    "constraints": {
+      "body": "",
+      "claimIds": []
+    }
+  },
+  "claims": [
+    {
+      "id": "claim-1",
+      "status": "observed",
+      "text": "User asked to write schemas before test vectors.",
+      "section": "goal-state",
+      "evidenceIds": []
+    },
+    {
+      "id": "claim-2",
+      "status": "unverified",
+      "text": "The exact vector count is not fixed yet.",
+      "section": "next-actions",
+      "evidenceIds": [],
+      "question": "Should there be more than three canonical manifest vectors?"
+    }
+  ],
+  "supersessions": [],
+  "limits": {
+    "maxClaims": 50,
+    "maxClaimsPerSection": 20,
+    "maxClaimTextLength": 2000,
+    "maxEvidenceIdsPerClaim": 8,
+    "maxSupersessions": 10
+  }
+}

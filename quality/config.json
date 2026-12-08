@@ -1,0 +1,46 @@
+{
+  "tiers": {
+    "S": {
+      "paths": ["packages/handoff-core/src/**/*.js"],
+      "maxComplexity": 10,
+      "maxCognitiveComplexity": 15,
+      "maxDepth": 3,
+      "maxParams": 4,
+      "maxStatements": 35,
+      "maxFunctionLines": 60,
+      "maxFileLines": 450,
+      "coverage": { "lines": 95, "branches": 90, "functions": 95 },
+      "mutation": 80
+    },
+    "A": {
+      "paths": ["plugins/**/*.js", "scripts/**/*.mjs"],
+      "maxComplexity": 12,
+      "maxCognitiveComplexity": 18,
+      "maxDepth": 4,
+      "maxParams": 4,
+      "maxStatements": 45,
+      "maxFunctionLines": 80,
+      "maxFileLines": 550,
+      "coverage": { "lines": 90, "branches": 85, "functions": 90 },
+      "mutation": 70
+    },
+    "U": {
+      "paths": ["plugins/**/client.js"],
+      "maxComplexity": 10,
+      "maxCognitiveComplexity": 15,
+      "maxDepth": 3,
+      "maxParams": 4,
+      "maxStatements": 35,
+      "maxFunctionLines": 60,
+      "maxFileLines": 350,
+      "coverage": { "lines": 85, "branches": 80, "functions": 85 }
+    },
+    "T": {
+      "paths": ["**/test/**/*.js", "quality/selftest/**/*.js"],
+      "maxParams": 5,
+      "maxStatements": 60,
+      "maxFunctionLines": 100,
+      "maxFileLines": 800
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "workspaces": {
+    ".": {
+      "project": ["scripts/**/*.mjs", "*.js"]
+    },
+    "packages/handoff-core": {
+      "project": ["src/**/*.js", "test/**/*.js"]
+    }
+  },
+  "ignore": ["**/quality-fixtures/**"],
+  "ignoreDependencies": ["@stryker-mutator/command-runner"]
+}

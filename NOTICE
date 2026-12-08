@@ -1,0 +1,9 @@
+Chatobuild Session Handoff
+Copyright 2026 Chatobuild
+
+This product includes software developed by Chatobuild.
+
+The protocol specification, schemas and test vectors in this repository are
+original work unless a file states otherwise. Third-party development
+dependencies are listed in pnpm-lock.yaml and their licenses are governed by
+their respective copyright holders.

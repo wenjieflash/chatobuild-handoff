@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "handoffId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "evidence": [
+    {
+      "id": "ev-user-1",
+      "kind": "user-message",
+      "ref": "session/evt/12",
+      "seq": 12,
+      "quote": "请创建协议 v1 schema 规格与 test-vectors，且不要修改设计文档。",
+      "quoteSha256": "sha256:9990157baeef967a772d059638be88558ede60b3da8f5ae41d5ebacad3330233",
+      "trust": "user"
+    },
+    {
+      "id": "ev-user-2",
+      "kind": "user-message",
+      "ref": "session/evt/18",
+      "seq": 18,
+      "quote": "Evidence 只保留一份数组，claims 用 id 引用。",
+      "quoteSha256": "sha256:03590ea61271a63e59f39886ab4178024747b371bf3df5e1ef6a43798f42c5c3",
+      "trust": "user"
+    },
+    {
+      "id": "ev-assistant-1",
+      "kind": "assistant-assertion",
+      "ref": "session/evt/20",
+      "seq": 20,
+      "quote": "我建议把 Evidence 直接内嵌在 Claim 里。",
+      "quoteSha256": "sha256:177d31cf5db1af44b1e645edb330e446563781674dc0fb546eb8ed58acbb645b",
+      "trust": "assistant"
+    },
+    {
+      "id": "ev-tool-1",
+      "kind": "tool-observation",
+      "ref": "tool/run/7",
+      "seq": 7,
+      "quote": "node --version\nv25.9.0",
+      "quoteSha256": "sha256:978af764d58ec83ff736b3f387f0633c0c90ff255d67fdd6ef2e0af5a342dcb0",
+      "trust": "untrusted"
+    },
+    {
+      "id": "ev-file-1",
+      "kind": "file-observation",
+      "ref": "capture/file/1",
+      "quote": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}",
+      "quoteSha256": "sha256:042593f8c06f3af13910448e80b07865b66db137c16a125291699564732eac88",
+      "filePath": "protocol/v1/content.schema.json",
+      "fileSha256AtCapture": "sha256:d7cf672015880566564ad822e4e9818dff40a6d02950fd4adb46466c7b97a16c",
+      "trust": "untrusted"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "vector": "manifest-03-unicode-extensions",
+  "description": "Unicode + astral character + max safe integer in extensions; human-authored summary.",
+  "protocolVersion": 1,
+  "input": {
+    "formatVersion": 1,
+    "handoffId": "33333333-3333-4333-8333-333333333333",
+    "createdAt": "2026-03-04T05:06:07Z",
+    "producer": {
+      "name": "handoff-package",
+      "version": "1.2.3"
+    },
+    "source": {
+      "capturedAt": "2026-03-04T05:00:00Z",
+      "fingerprint": {
+        "algorithm": "jcs-sha256-v1",
+        "value": "sha256:cddf5831791cd339b6dfa48d304fc8c3e04479f91cdc16873e4abcf13ff785f2"
+      },
+      "input": {
+        "algorithm": "jcs-sha256-v1",
+        "value": "sha256:aa62510794e95573e62167e4439fa9c2b680be9e14a2b18b662c879f7703dbb0"
+      }
+    },
+    "workspace": {
+      "rootDisplay": ".",
+      "git": {
+        "commit": null,
+        "dirty": null
+      }
+    },
+    "artifacts": [
+      {
+        "path": "content.json",
+        "role": "structured-content",
+        "sha256": "sha256:da1a289bc8fa1d17381bfc6e0a33a1c1de909cc17a0fd4d56574090d0e135a8d"
+      },
+      {
+        "path": "evidence.json",
+        "role": "evidence",
+        "sha256": "sha256:1186589f022f55694dae32f0ed63dafcc7f04efc0a0b8b29fb57229cd129bc98"
+      },
+      {
+        "path": "handoff.md",
+        "role": "human-readable",
+        "sha256": "sha256:652469e3989db5c8ac3769882b4ce34c655bc90691f5230c9361854be044c436"
+      }
+    ],
+    "privacy": {
+      "inputRedaction": {
+        "version": 2,
+        "findings": 0
+      },
+      "outputRedaction": {
+        "version": 1,
+        "findings": 1
+      }
+    },
+    "validationProfile": "L0-structural",
+    "summary": {
+      "mode": "human-authored",
+      "provider": null,
+      "model": null,
+      "inputTokensEstimated": null,
+      "attemptId": null
+    },
+    "extensions": {
+      "com.example.notes": {
+        "text": "包交接 — 会话🚀",
+        "revision": 9007199254740991,
+        "nested": {
+          "z": 1,
+          "a": 2
+        }
+      },
+      "dev.chatobuild.dsh": {
+        "agentPreset": null
+      }
+    }
+  },
+  "sourceDescriptors": {
+    "fingerprint": {
+      "description": "vector-03 fingerprint",
+      "language": "zh-CN",
+      "packageCount": 3
+    },
+    "input": {
+      "description": "vector-03 input",
+      "material": "人工撰写，无模型输入",
+      "tokens": 0
+    }
+  },
+  "artifactBytes": {
+    "content.json": "{\"formatVersion\":1,\"language\":\"zh-CN\"}",
+    "evidence.json": "{\"formatVersion\":1}",
+    "handoff.md": "# 交接\n\n中文占位内容。\n"
+  },
+  "expected": {
+    "artifactOrder": [
+      "content.json",
+      "evidence.json",
+      "handoff.md",
+      "manifest.json"
+    ],
+    "artifactSha256": {
+      "content.json": "sha256:da1a289bc8fa1d17381bfc6e0a33a1c1de909cc17a0fd4d56574090d0e135a8d",
+      "evidence.json": "sha256:1186589f022f55694dae32f0ed63dafcc7f04efc0a0b8b29fb57229cd129bc98",
+      "handoff.md": "sha256:652469e3989db5c8ac3769882b4ce34c655bc90691f5230c9361854be044c436",
+      "manifest.json": "sha256:630333b7a498f3443c05ccbbfacc71a3a19954f7fdf19d5f82f2c7af6c3a90a1"
+    },
+    "canonicalManifestBytes": "{\"artifacts\":[{\"path\":\"content.json\",\"role\":\"structured-content\",\"sha256\":\"sha256:da1a289bc8fa1d17381bfc6e0a33a1c1de909cc17a0fd4d56574090d0e135a8d\"},{\"path\":\"evidence.json\",\"role\":\"evidence\",\"sha256\":\"sha256:1186589f022f55694dae32f0ed63dafcc7f04efc0a0b8b29fb57229cd129bc98\"},{\"path\":\"handoff.md\",\"role\":\"human-readable\",\"sha256\":\"sha256:652469e3989db5c8ac3769882b4ce34c655bc90691f5230c9361854be044c436\"}],\"createdAt\":\"2026-03-04T05:06:07Z\",\"extensions\":{\"com.example.notes\":{\"nested\":{\"a\":2,\"z\":1},\"revision\":9007199254740991,\"text\":\"包交接 — 会话🚀\"},\"dev.chatobuild.dsh\":{\"agentPreset\":null}},\"formatVersion\":1,\"handoffId\":\"33333333-3333-4333-8333-333333333333\",\"privacy\":{\"inputRedaction\":{\"findings\":0,\"version\":2},\"outputRedaction\":{\"findings\":1,\"version\":1}},\"producer\":{\"name\":\"handoff-package\",\"version\":\"1.2.3\"},\"source\":{\"capturedAt\":\"2026-03-04T05:00:00Z\",\"fingerprint\":{\"algorithm\":\"jcs-sha256-v1\",\"value\":\"sha256:cddf5831791cd339b6dfa48d304fc8c3e04479f91cdc16873e4abcf13ff785f2\"},\"input\":{\"algorithm\":\"jcs-sha256-v1\",\"value\":\"sha256:aa62510794e95573e62167e4439fa9c2b680be9e14a2b18b662c879f7703dbb0\"}},\"summary\":{\"attemptId\":null,\"inputTokensEstimated\":null,\"mode\":\"human-authored\",\"model\":null,\"provider\":null},\"validationProfile\":\"L0-structural\",\"workspace\":{\"git\":{\"commit\":null,\"dirty\":null},\"rootDisplay\":\".\"}}",
+    "manifestSha256": "sha256:630333b7a498f3443c05ccbbfacc71a3a19954f7fdf19d5f82f2c7af6c3a90a1",
+    "packageHash": "sha256:e1f9c277782421aa27fcb70bab436f429b7fcf14710d481e2512a7329207d580"
+  }
+}

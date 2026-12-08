@@ -1,0 +1,12 @@
+{
+  "threshold": 3,
+  "minTokens": 50,
+  "reporters": ["console"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/test/**",
+    "**/quality/selftest/**",
+    "**/test-vectors/**"
+  ],
+  "format": ["javascript"]
+}

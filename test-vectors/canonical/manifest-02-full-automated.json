@@ -1,0 +1,123 @@
+{
+  "vector": "manifest-02-full-automated",
+  "description": "Full DSH manifest: model-assisted summary, DSH reverse-DNS extension, L1 profile.",
+  "protocolVersion": 1,
+  "input": {
+    "formatVersion": 1,
+    "handoffId": "22222222-2222-4222-8222-222222222222",
+    "createdAt": "2026-02-03T04:05:06Z",
+    "producer": {
+      "name": "@chatobuild/dsh-handoff",
+      "version": "0.2.0-rc.1"
+    },
+    "source": {
+      "capturedAt": "2026-02-03T04:00:00Z",
+      "fingerprint": {
+        "algorithm": "jcs-sha256-v1",
+        "value": "sha256:f107db3219efcc11365d1f25e4209f77697f7ac3976cab493c449078918726d3"
+      },
+      "input": {
+        "algorithm": "jcs-sha256-v1",
+        "value": "sha256:d1b405df293f9cb2d177812ad5d5e61f39dee4b36183f890e69c16de4b9b6748"
+      }
+    },
+    "workspace": {
+      "rootDisplay": ".",
+      "git": {
+        "commit": "0123456789abcdef0123456789abcdef01234567",
+        "dirty": false
+      }
+    },
+    "artifacts": [
+      {
+        "path": "content.json",
+        "role": "structured-content",
+        "sha256": "sha256:64c826c209599a33d974885a16590e37af88a6cbb69a87f62794ffc99e47b596"
+      },
+      {
+        "path": "evidence.json",
+        "role": "evidence",
+        "sha256": "sha256:1186589f022f55694dae32f0ed63dafcc7f04efc0a0b8b29fb57229cd129bc98"
+      },
+      {
+        "path": "handoff.md",
+        "role": "human-readable",
+        "sha256": "sha256:52fd747ba0db8c4d44dc498cb83b512ef33bf518f72f3f96a23d65899ad65be7"
+      }
+    ],
+    "privacy": {
+      "inputRedaction": {
+        "version": 1,
+        "findings": 2
+      },
+      "outputRedaction": {
+        "version": 1,
+        "findings": 1
+      }
+    },
+    "validationProfile": "L1-source-verified",
+    "summary": {
+      "mode": "model-assisted",
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "inputTokensEstimated": 1234,
+      "attemptId": "44444444-4444-4444-8444-444444444444"
+    },
+    "extensions": {
+      "dev.chatobuild.dsh": {
+        "sourceSessionId": "session-01",
+        "capturedThroughSeq": 42,
+        "childSessionId": null,
+        "promptRequestId": null,
+        "agentPreset": "default"
+      }
+    }
+  },
+  "sourceDescriptors": {
+    "fingerprint": {
+      "description": "vector-02 fingerprint",
+      "sourceSessionId": "session-01",
+      "capturedThroughSeq": 42,
+      "inbox": {
+        "nextTurn": [],
+        "nextStep": []
+      },
+      "permissions": {
+        "sandbox": "workspace-write",
+        "approval": "ask"
+      }
+    },
+    "input": {
+      "description": "vector-02 input",
+      "sourceMessages": [
+        {
+          "ref": "session/evt/1",
+          "seq": 1
+        }
+      ],
+      "redactionVersion": 1
+    }
+  },
+  "artifactBytes": {
+    "content.json": "{\"formatVersion\":1,\"handoffId\":\"22222222-2222-4222-8222-222222222222\"}",
+    "evidence.json": "{\"formatVersion\":1}",
+    "handoff.md": "# Handoff\n\nAutomated continuation vector.\n"
+  },
+  "expected": {
+    "artifactOrder": [
+      "content.json",
+      "evidence.json",
+      "handoff.md",
+      "manifest.json"
+    ],
+    "artifactSha256": {
+      "content.json": "sha256:64c826c209599a33d974885a16590e37af88a6cbb69a87f62794ffc99e47b596",
+      "evidence.json": "sha256:1186589f022f55694dae32f0ed63dafcc7f04efc0a0b8b29fb57229cd129bc98",
+      "handoff.md": "sha256:52fd747ba0db8c4d44dc498cb83b512ef33bf518f72f3f96a23d65899ad65be7",
+      "manifest.json": "sha256:493a9c8cddb79b574b89c1b4f595a1ba387faa266263b0d4ea5dbe3fabe62a83"
+    },
+    "canonicalManifestBytes": "{\"artifacts\":[{\"path\":\"content.json\",\"role\":\"structured-content\",\"sha256\":\"sha256:64c826c209599a33d974885a16590e37af88a6cbb69a87f62794ffc99e47b596\"},{\"path\":\"evidence.json\",\"role\":\"evidence\",\"sha256\":\"sha256:1186589f022f55694dae32f0ed63dafcc7f04efc0a0b8b29fb57229cd129bc98\"},{\"path\":\"handoff.md\",\"role\":\"human-readable\",\"sha256\":\"sha256:52fd747ba0db8c4d44dc498cb83b512ef33bf518f72f3f96a23d65899ad65be7\"}],\"createdAt\":\"2026-02-03T04:05:06Z\",\"extensions\":{\"dev.chatobuild.dsh\":{\"agentPreset\":\"default\",\"capturedThroughSeq\":42,\"childSessionId\":null,\"promptRequestId\":null,\"sourceSessionId\":\"session-01\"}},\"formatVersion\":1,\"handoffId\":\"22222222-2222-4222-8222-222222222222\",\"privacy\":{\"inputRedaction\":{\"findings\":2,\"version\":1},\"outputRedaction\":{\"findings\":1,\"version\":1}},\"producer\":{\"name\":\"@chatobuild/dsh-handoff\",\"version\":\"0.2.0-rc.1\"},\"source\":{\"capturedAt\":\"2026-02-03T04:00:00Z\",\"fingerprint\":{\"algorithm\":\"jcs-sha256-v1\",\"value\":\"sha256:f107db3219efcc11365d1f25e4209f77697f7ac3976cab493c449078918726d3\"},\"input\":{\"algorithm\":\"jcs-sha256-v1\",\"value\":\"sha256:d1b405df293f9cb2d177812ad5d5e61f39dee4b36183f890e69c16de4b9b6748\"}},\"summary\":{\"attemptId\":\"44444444-4444-4444-8444-444444444444\",\"inputTokensEstimated\":1234,\"mode\":\"model-assisted\",\"model\":\"deepseek-chat\",\"provider\":\"deepseek\"},\"validationProfile\":\"L1-source-verified\",\"workspace\":{\"git\":{\"commit\":\"0123456789abcdef0123456789abcdef01234567\",\"dirty\":false},\"rootDisplay\":\".\"}}",
+    "manifestSha256": "sha256:493a9c8cddb79b574b89c1b4f595a1ba387faa266263b0d4ea5dbe3fabe62a83",
+    "packageHash": "sha256:28d271a15b4c76c9473cc6f417a7bb6428e966e75d0967bcaba7fcd5b56802e1"
+  }
+}

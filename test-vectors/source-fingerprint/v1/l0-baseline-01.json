@@ -1,0 +1,37 @@
+{
+  "name": "l0-baseline-01",
+  "profile": "chatobuild.handoff.source.l0/v1",
+  "algorithm": "jcs-sha256-v1",
+  "descriptor": {
+    "profile": "chatobuild.handoff.source.l0/v1",
+    "selection": {
+      "ruleId": "conversation-tail-and-pinned",
+      "ruleVersion": 1
+    },
+    "messageSet": [
+      {
+        "role": "user",
+        "ordinal": 0,
+        "contentSha256": "sha256:efe5fa621e82d04b36a8e1ce2ccc24be3b18c1d0f10ae54447b13d81c1827924"
+      },
+      {
+        "role": "assistant",
+        "ordinal": 1,
+        "contentSha256": "sha256:41ee95f8eeb58a9f39e32778f6f8f627bf90bf7f6aae7545b9cd210fecc802bd"
+      }
+    ],
+    "materials": [
+      {
+        "ref": "notes/PROTOCOL.md",
+        "role": "file",
+        "contentSha256": "sha256:cf786994346bed02e2ec19ee50ef7a882f85b4b4851742b7756e389ac11fc099"
+      }
+    ]
+  },
+  "dependencies": [],
+  "expected": {
+    "sourceFingerprint": "sha256:1874daae1b3724df5f6d6962b3755f8990afcdd56f147ea62f64cbaf4697df47",
+    "componentDigests": {}
+  },
+  "notes": "L0 baseline: producer-selected tail with one user and one assistant message plus one file material. surface content hashes use the same domain as DSH; material contentSha256 is sha256 over raw UTF-8 bytes. No DSH-only fields are present; dependencyDigest is omitted."
+}

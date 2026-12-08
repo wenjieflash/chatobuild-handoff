@@ -1,0 +1,190 @@
+{
+  "protocolVersion": 1,
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "schemas": {
+    "content": "../protocol/v1/content.schema.json",
+    "evidence": "../protocol/v1/evidence.schema.json",
+    "manifest": "../protocol/v1/manifest.schema.json",
+    "committed": "../protocol/v1/committed.schema.json",
+    "journal": "../protocol/v1/journal.schema.json"
+  },
+  "vectors": [
+    {
+      "id": "manifest-01-minimal-l0",
+      "file": "canonical/manifest-01-minimal-l0.json",
+      "kind": "canonical-manifest",
+      "expect": "pass"
+    },
+    {
+      "id": "manifest-02-full-automated",
+      "file": "canonical/manifest-02-full-automated.json",
+      "kind": "canonical-manifest",
+      "expect": "pass"
+    },
+    {
+      "id": "manifest-03-unicode-extensions",
+      "file": "canonical/manifest-03-unicode-extensions.json",
+      "kind": "canonical-manifest",
+      "expect": "pass"
+    },
+    {
+      "id": "content-valid-01",
+      "file": "content/valid-01.json",
+      "kind": "schema",
+      "schema": "content",
+      "expect": "pass"
+    },
+    {
+      "id": "content-valid-02",
+      "file": "content/valid-02.json",
+      "kind": "schema",
+      "schema": "content",
+      "expect": "pass"
+    },
+    {
+      "id": "content-invalid-01",
+      "file": "content/invalid-01.json",
+      "kind": "schema",
+      "schema": "content",
+      "expect": "fail"
+    },
+    {
+      "id": "content-invalid-02",
+      "file": "content/invalid-02.json",
+      "kind": "schema",
+      "schema": "content",
+      "expect": "fail"
+    },
+    {
+      "id": "evidence-valid-01",
+      "file": "evidence/valid-01.json",
+      "kind": "schema",
+      "schema": "evidence",
+      "expect": "pass"
+    },
+    {
+      "id": "evidence-valid-02",
+      "file": "evidence/valid-02.json",
+      "kind": "schema",
+      "schema": "evidence",
+      "expect": "pass"
+    },
+    {
+      "id": "evidence-invalid-01",
+      "file": "evidence/invalid-01.json",
+      "kind": "schema",
+      "schema": "evidence",
+      "expect": "fail"
+    },
+    {
+      "id": "evidence-invalid-02",
+      "file": "evidence/invalid-02.json",
+      "kind": "schema",
+      "schema": "evidence",
+      "expect": "fail"
+    },
+    {
+      "id": "source-fingerprint-dsh-baseline-01",
+      "file": "source-fingerprint/v1/dsh-baseline-01.json",
+      "kind": "source-fingerprint",
+      "expect": "pass"
+    },
+    {
+      "id": "source-fingerprint-l0-baseline-01",
+      "file": "source-fingerprint/v1/l0-baseline-01.json",
+      "kind": "source-fingerprint",
+      "expect": "pass"
+    },
+    {
+      "id": "manifest-valid-01",
+      "file": "manifest/valid-01.json",
+      "kind": "schema",
+      "schema": "manifest",
+      "expect": "pass"
+    },
+    {
+      "id": "manifest-valid-02",
+      "file": "manifest/valid-02.json",
+      "kind": "schema",
+      "schema": "manifest",
+      "expect": "pass"
+    },
+    {
+      "id": "manifest-invalid-01",
+      "file": "manifest/invalid-01.json",
+      "kind": "schema",
+      "schema": "manifest",
+      "expect": "fail"
+    },
+    {
+      "id": "manifest-invalid-02",
+      "file": "manifest/invalid-02.json",
+      "kind": "schema",
+      "schema": "manifest",
+      "expect": "fail"
+    },
+    {
+      "id": "committed-valid-01",
+      "file": "committed/valid-01.json",
+      "kind": "schema",
+      "schema": "committed",
+      "expect": "pass"
+    },
+    {
+      "id": "committed-valid-02",
+      "file": "committed/valid-02.json",
+      "kind": "schema",
+      "schema": "committed",
+      "expect": "pass"
+    },
+    {
+      "id": "committed-invalid-01",
+      "file": "committed/invalid-01.json",
+      "kind": "schema",
+      "schema": "committed",
+      "expect": "fail"
+    },
+    {
+      "id": "committed-invalid-02",
+      "file": "committed/invalid-02.json",
+      "kind": "schema",
+      "schema": "committed",
+      "expect": "fail"
+    },
+    {
+      "id": "journal-valid-01",
+      "file": "journal/valid-01.json",
+      "kind": "schema",
+      "schema": "journal",
+      "expect": "pass"
+    },
+    {
+      "id": "journal-valid-02",
+      "file": "journal/valid-02.json",
+      "kind": "schema",
+      "schema": "journal",
+      "expect": "pass"
+    },
+    {
+      "id": "journal-valid-03",
+      "file": "journal/valid-03.json",
+      "kind": "schema",
+      "schema": "journal",
+      "expect": "pass"
+    },
+    {
+      "id": "journal-invalid-01",
+      "file": "journal/invalid-01.json",
+      "kind": "schema",
+      "schema": "journal",
+      "expect": "fail"
+    },
+    {
+      "id": "journal-invalid-02",
+      "file": "journal/invalid-02.json",
+      "kind": "schema",
+      "schema": "journal",
+      "expect": "fail"
+    }
+  ]
+}

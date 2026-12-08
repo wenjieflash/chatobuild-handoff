@@ -1,0 +1,71 @@
+{
+  "formatVersion": 1,
+  "handoffId": "22222222-2222-4222-8222-222222222222",
+  "createdAt": "2026-02-03T04:05:06Z",
+  "producer": {
+    "name": "@chatobuild/dsh-handoff",
+    "version": "0.2.0-rc.1"
+  },
+  "source": {
+    "capturedAt": "2026-02-03T04:00:00Z",
+    "fingerprint": {
+      "algorithm": "jcs-sha256-v1",
+      "value": "sha256:f107db3219efcc11365d1f25e4209f77697f7ac3976cab493c449078918726d3"
+    },
+    "input": {
+      "algorithm": "jcs-sha256-v1",
+      "value": "sha256:d1b405df293f9cb2d177812ad5d5e61f39dee4b36183f890e69c16de4b9b6748"
+    }
+  },
+  "workspace": {
+    "rootDisplay": ".",
+    "git": {
+      "commit": "0123456789abcdef0123456789abcdef01234567",
+      "dirty": false
+    }
+  },
+  "artifacts": [
+    {
+      "path": "content.json",
+      "role": "structured-content",
+      "sha256": "sha256:64c826c209599a33d974885a16590e37af88a6cbb69a87f62794ffc99e47b596"
+    },
+    {
+      "path": "evidence.json",
+      "role": "evidence",
+      "sha256": "sha256:1186589f022f55694dae32f0ed63dafcc7f04efc0a0b8b29fb57229cd129bc98"
+    },
+    {
+      "path": "handoff.md",
+      "role": "human-readable",
+      "sha256": "sha256:52fd747ba0db8c4d44dc498cb83b512ef33bf518f72f3f96a23d65899ad65be7"
+    }
+  ],
+  "privacy": {
+    "inputRedaction": {
+      "version": 1,
+      "findings": 2
+    },
+    "outputRedaction": {
+      "version": 1,
+      "findings": 1
+    }
+  },
+  "validationProfile": "L1-source-verified",
+  "summary": {
+    "mode": "model-assisted",
+    "provider": "deepseek",
+    "model": "deepseek-chat",
+    "inputTokensEstimated": 1234,
+    "attemptId": "44444444-4444-4444-8444-444444444444"
+  },
+  "extensions": {
+    "dev.chatobuild.dsh": {
+      "sourceSessionId": "session-01",
+      "capturedThroughSeq": 42,
+      "childSessionId": null,
+      "promptRequestId": null,
+      "agentPreset": "default"
+    }
+  }
+}

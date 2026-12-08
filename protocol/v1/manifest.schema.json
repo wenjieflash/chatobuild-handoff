@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatobuild.dev/handoff/protocol/v1/manifest.schema.json",
+  "title": "Chatobuild Handoff Protocol v1 - manifest.json",
+  "description": "Package manifest: identity, producer, source capture, workspace observations, artifact hashes, privacy/redaction metadata, validation profile and optional DSH/third-party extensions. The manifest does not list COMMITTED.json and is not part of its own artifact list, but its bytes are covered by packageHash. Canonicalization per canonicalization.md. Readers MUST ignore unknown object members; unknown enum values (including unknown algorithm/profile/role) MUST fail closed.",
+  "type": "object",
+  "required": [
+    "formatVersion",
+    "handoffId",
+    "createdAt",
+    "producer",
+    "source",
+    "workspace",
+    "artifacts",
+    "privacy",
+    "validationProfile"
+  ],
+  "properties": {
+    "formatVersion": {
+      "const": 1
+    },
+    "handoffId": {
+      "$ref": "#/$defs/handoffId"
+    },
+    "createdAt": {
+      "$ref": "#/$defs/timestamp",
+      "description": "Package creation time, RFC 3339 in UTC with Z suffix. Must not be earlier than source.capturedAt."
+    },
+    "producer": {
+      "$ref": "#/$defs/producer"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "workspace": {
+      "$ref": "#/$defs/workspace"
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "const": "structured-content"
+              }
+            },
+            "required": ["role"]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "const": "evidence"
+              }
+            },
+            "required": ["role"]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "const": "human-readable"
+              }
+            },
+            "required": ["role"]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ],
+      "items": {
+        "$ref": "#/$defs/artifact"
+      },
+      "description": "Exactly content.json, evidence.json and handoff.md, one per role. COMMITTED.json MUST NOT appear here. Items SHOULD be listed in ascending path order; packageHash orders by path regardless of array order."
+    },
+    "privacy": {
+      "$ref": "#/$defs/privacy"
+    },
+    "validationProfile": {
+      "enum": ["L0-structural", "L1-source-verified"],
+      "description": "Highest verification profile actually completed when the package was produced. Consumers MAY refuse a package below their required profile. See README.md."
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+$"
+      },
+      "additionalProperties": true,
+      "description": "Optional namespaced extensions. Keys MUST be reverse-DNS (at least two lowercase labels, e.g. dev.chatobuild.dsh). Unknown namespaces MUST be ignored by readers; a malformed key is invalid. Extensions are not part of portable L0 semantics except for verification/labeling, and MUST NOT be required to read or continue a package."
+    }
+  },
+  "$defs": {
+    "handoffId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "maxLength": 36,
+      "description": "Lowercase UUID; identical in content.json, evidence.json, manifest.json and COMMITTED.json."
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Lowercase SHA-256 with the sha256: prefix; see canonicalization.md."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$",
+      "maxLength": 30,
+      "description": "RFC 3339 UTC timestamp with a mandatory Z suffix and no lower-case t/z or numeric offset."
+    },
+    "producer": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 214,
+          "pattern": "^(@[A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+$",
+          "description": "Producer package or tool name, e.g. @chatobuild/handoff-core or handoff-package."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 64,
+          "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+          "description": "Producer semantic version; informational, not the protocol version."
+        }
+      }
+    },
+    "algorithm": {
+      "enum": ["jcs-sha256-v1"],
+      "description": "Digest algorithm identifier for producer-defined canonical objects. jcs-sha256-v1 = sha256 over UTF-8 JCS bytes of the object, no trailing LF."
+    },
+    "source": {
+      "type": "object",
+      "required": ["capturedAt", "fingerprint", "input"],
+      "properties": {
+        "capturedAt": {
+          "$ref": "#/$defs/timestamp",
+          "description": "Time of the immutable source capture that fed this package."
+        },
+        "fingerprint": {
+          "type": "object",
+          "required": ["algorithm", "value"],
+          "properties": {
+            "algorithm": {
+              "$ref": "#/$defs/algorithm"
+            },
+            "value": {
+              "$ref": "#/$defs/hash"
+            }
+          },
+          "description": "Digest of the semantics-relevant source state. For the DSH producer the covered members are exactly DESIGN.md 5.2; other producers declare their own canonical descriptor."
+        },
+        "input": {
+          "type": "object",
+          "required": ["algorithm", "value"],
+          "properties": {
+            "algorithm": {
+              "$ref": "#/$defs/algorithm"
+            },
+            "value": {
+              "$ref": "#/$defs/hash"
+            }
+          },
+          "description": "Digest of the selected, redacted input materials actually sent to the summarizer (or consumed offline)."
+        }
+      }
+    },
+    "workspace": {
+      "type": "object",
+      "required": ["rootDisplay", "git"],
+      "properties": {
+        "rootDisplay": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "Workspace root as displayed to the user (normally '.'), never an authoritative absolute path."
+        },
+        "git": {
+          "type": "object",
+          "required": ["commit", "dirty"],
+          "properties": {
+            "commit": {
+              "type": ["string", "null"],
+              "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+              "description": "HEAD commit hex or null when not a Git repository/unknown. Informational; not a content hash of the worktree."
+            },
+            "dirty": {
+              "type": ["boolean", "null"],
+              "description": "Whether the worktree was dirty at capture, or null when unknown. Informational."
+            }
+          }
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["path", "role", "sha256"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+          "description": "Single path segment inside the package directory; no directory separators."
+        },
+        "role": {
+          "enum": ["structured-content", "evidence", "human-readable"],
+          "description": "Fixed role set. Unknown roles are an unknown feature and MUST fail closed."
+        },
+        "sha256": {
+          "$ref": "#/$defs/hash",
+          "description": "SHA-256 over the exact artifact file bytes (canonical bytes for JSON artifacts; LF-normalized UTF-8 for handoff.md)."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "structured-content"
+              }
+            },
+            "required": ["role"]
+          },
+          "then": {
+            "properties": {
+              "path": {
+                "const": "content.json"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "evidence"
+              }
+            },
+            "required": ["role"]
+          },
+          "then": {
+            "properties": {
+              "path": {
+                "const": "evidence.json"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "human-readable"
+              }
+            },
+            "required": ["role"]
+          },
+          "then": {
+            "properties": {
+              "path": {
+                "const": "handoff.md"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "privacy": {
+      "type": "object",
+      "required": ["inputRedaction", "outputRedaction"],
+      "properties": {
+        "inputRedaction": {
+          "$ref": "#/$defs/redaction"
+        },
+        "outputRedaction": {
+          "$ref": "#/$defs/redaction"
+        }
+      }
+    },
+    "redaction": {
+      "type": "object",
+      "required": ["version", "findings"],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000,
+          "description": "Redaction policy version applied. Unknown policy versions fail closed."
+        },
+        "findings": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000,
+          "description": "Number of redaction findings (informational, already-redacted output only)."
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["mode"],
+      "properties": {
+        "mode": {
+          "enum": ["model-assisted", "offline-agent", "human-authored"]
+        },
+        "provider": {
+          "type": ["string", "null"],
+          "maxLength": 200
+        },
+        "model": {
+          "type": ["string", "null"],
+          "maxLength": 200
+        },
+        "inputTokensEstimated": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "attemptId": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "model-assisted"
+              }
+            },
+            "required": ["mode"]
+          },
+          "then": {
+            "required": [
+              "provider",
+              "model",
+              "inputTokensEstimated",
+              "attemptId"
+            ],
+            "properties": {
+              "provider": {
+                "type": "string",
+                "minLength": 1
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1
+              },
+              "inputTokensEstimated": {
+                "type": "integer"
+              },
+              "attemptId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "description": "Optional. For model-assisted summaries, provider/model/inputTokensEstimated/attemptId MUST be present and non-null. Human/offline producers MAY omit the whole object or set fields null."
+    }
+  }
+}

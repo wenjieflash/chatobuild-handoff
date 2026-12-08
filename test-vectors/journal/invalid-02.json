@@ -1,0 +1,37 @@
+{
+  "journalVersion": 1,
+  "handoffId": "12121212-1212-4212-8212-121212121212",
+  "parentSessionId": "session-parent-zh-02",
+  "operation": "continue",
+  "state": "CONTINUATION_READY",
+  "ids": {
+    "packageHash": "sha256:77763853f890bf0d8349f2d7459cf03023a144b17698ea7a31dceaec0a6e7f2e",
+    "summaryAttemptId": "13131313-1313-4313-8313-131313131313",
+    "childSessionId": "child-session-42",
+    "promptRequestId": "prompt-request-42"
+  },
+  "attempts": [
+    {
+      "attemptId": "14141414-1414-4414-8414-141414141414",
+      "operation": "continue",
+      "approvalDigest": "sha256:13a42ff9f26177cab1d3711fc6810d5084ff393dbb1229ec7f80786bbf7c6d76",
+      "outcome": "succeeded",
+      "fencingToken": 2,
+      "startedAt": "2026-12-08T15:40:00Z",
+      "finishedAt": "2026-12-08T15:40:45Z"
+    }
+  ],
+  "lease": null,
+  "fencingToken": 2,
+  "capturedThroughSeq": 256,
+  "checkpointState": "committed",
+  "checkpointMessageId": "hcp_0123456789abcdef0123456789abcdef",
+  "checkpointDigest": "sha256:5ea619976fb8338f3baba5d3b06869a026f2096f83548c9dd762fc0ac679cd1d",
+  "language": "zh-CN",
+  "lastError": null,
+  "timestamps": {
+    "createdAt": "2026-12-08T15:33:00Z",
+    "updatedAt": "2026-12-08T15:41:02Z"
+  },
+  "promptDigest": null
+}

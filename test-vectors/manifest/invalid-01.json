@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "handoffId": "11111111-1111-4111-8111-111111111111",
+  "createdAt": "2026-01-02T03:04:05Z",
+  "producer": {
+    "name": "@chatobuild/handoff-core",
+    "version": "1.0.0"
+  },
+  "source": {
+    "capturedAt": "2026-01-02T03:00:00Z",
+    "fingerprint": {
+      "algorithm": "jcs-sha256-v1",
+      "value": "sha256:d01483b823fa322ae60f0c3f9debccd2658da20f9d32fd479f40d6adeb08518c"
+    },
+    "input": {
+      "algorithm": "jcs-sha256-v1",
+      "value": "sha256:ca695d19cdedaa16e5973c9a7e2b7fbe96a00a260d77b1e0b6d62300bc4ba8d2"
+    }
+  },
+  "workspace": {
+    "rootDisplay": ".",
+    "git": {
+      "commit": null,
+      "dirty": null
+    }
+  },
+  "artifacts": [
+    {
+      "path": "content.json",
+      "role": "structured-content",
+      "sha256": "sha256:1186589f022f55694dae32f0ed63dafcc7f04efc0a0b8b29fb57229cd129bc98"
+    },
+    {
+      "path": "evidence.json",
+      "role": "evidence",
+      "sha256": "sha256:1186589f022f55694dae32f0ed63dafcc7f04efc0a0b8b29fb57229cd129bc98"
+    },
+    {
+      "path": "handoff.md",
+      "role": "human-readable",
+      "sha256": "sha256:55e69a90b2093f0e4ab51148eb6f72773dcb9d67f3c960051d18ebee19e10850"
+    }
+  ],
+  "privacy": {
+    "inputRedaction": {
+      "version": 1,
+      "findings": 0
+    },
+    "outputRedaction": {
+      "version": 1,
+      "findings": 0
+    }
+  }
+}

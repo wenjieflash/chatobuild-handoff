@@ -1,0 +1,44 @@
+{
+  "journalVersion": 1,
+  "handoffId": "77777777-7777-4777-8777-777777777777",
+  "parentSessionId": "session-parent-zh-01",
+  "operation": "prepare",
+  "state": "RECOVERY_REQUIRED",
+  "ids": {
+    "packageHash": "sha256:cf357d1c25c49b17fc4b8351adbd75c5c8afb5cdf49d91b7afff66167646bc0b",
+    "summaryAttemptId": "88888888-8888-4888-8888-888888888888",
+    "childSessionId": null,
+    "promptRequestId": null
+  },
+  "attempts": [
+    {
+      "attemptId": "99999999-9999-4999-8999-999999999999",
+      "operation": "prepare",
+      "approvalDigest": "sha256:3d9737d10d5a8a06201d1fd737751c12476acfd423057ef284021aae4fd39343",
+      "outcome": "succeeded",
+      "fencingToken": 0,
+      "startedAt": "2026-12-08T15:30:00Z",
+      "finishedAt": "2026-12-08T15:32:10Z"
+    }
+  ],
+  "lease": null,
+  "fencingToken": 0,
+  "capturedThroughSeq": 128,
+  "checkpointState": null,
+  "checkpointMessageId": null,
+  "checkpointDigest": null,
+  "promptDigest": null,
+  "language": "zh-CN",
+  "lastError": {
+    "code": "SUMMARY_TIMEOUT",
+    "message": "summary request exceeded its deadline",
+    "retryable": true,
+    "retryClass": "only-recover",
+    "occurredAt": "2026-12-08T15:32:00Z",
+    "stage": "PACKAGE_WRITING"
+  },
+  "timestamps": {
+    "createdAt": "2026-12-08T15:29:58Z",
+    "updatedAt": "2026-12-08T15:32:10Z"
+  }
+}

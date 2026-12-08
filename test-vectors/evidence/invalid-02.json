@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "handoffId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  "evidence": [
+    {
+      "id": "ev-file-9",
+      "kind": "file-observation",
+      "ref": "capture/file/9",
+      "seq": 9,
+      "quote": "captured excerpt",
+      "quoteSha256": "sha256:29e7f8a485259cdb28a9d28a6d74b6d8bc7cad73a9442029aa613b6bca235cf2",
+      "trust": "untrusted"
+    }
+  ]
+}
