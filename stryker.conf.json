@@ -3,7 +3,7 @@
   "packageManager": "pnpm",
   "testRunner": "command",
   "commandRunner": {
-    "command": "node --test packages/handoff-core/test/smoke.test.js packages/handoff-core/test/protocol/validator.test.js packages/handoff-core/test/canonical/canonical.test.js packages/handoff-core/test/security/redaction.test.js packages/handoff-core/test/security/evidence.test.js packages/handoff-core/test/render/render.test.js packages/handoff-core/test/package/writer.test.js packages/handoff-core/test/conformance/package.test.js"
+    "command": "node --test packages/handoff-core/test/all.test.js"
   },
   "mutate": [
     "packages/handoff-core/src/**/*.js",
