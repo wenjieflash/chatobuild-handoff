@@ -25,6 +25,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm quality
+      - run: pnpm mutation
       - run: pnpm quality:report
       - run: pnpm quality:selftest
       - run: python3 test-vectors/verify_canonical.py

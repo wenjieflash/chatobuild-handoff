@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import js from "@eslint/js";
 import globals from "globals";
 import jsdoc from "eslint-plugin-jsdoc";
@@ -5,19 +6,23 @@ import promise from "eslint-plugin-promise";
 import sonarjs from "eslint-plugin-sonarjs";
 import tseslint from "typescript-eslint";
 
+const require = createRequire(import.meta.url);
+const qualityConfig = require("./quality/config.json");
+const sTier = qualityConfig.tiers.S;
+
 export const coreQualityRules = {
-  complexity: ["error", 10],
-  "sonarjs/cognitive-complexity": ["error", 15],
-  "max-depth": ["error", 3],
-  "max-params": ["error", 4],
-  "max-statements": ["error", 35],
+  complexity: ["error", sTier.maxComplexity],
+  "sonarjs/cognitive-complexity": ["error", sTier.maxCognitiveComplexity],
+  "max-depth": ["error", sTier.maxDepth],
+  "max-params": ["error", sTier.maxParams],
+  "max-statements": ["error", sTier.maxStatements],
   "max-lines-per-function": [
     "error",
-    { max: 60, skipBlankLines: true, skipComments: true },
+    { max: sTier.maxFunctionLines, skipBlankLines: true, skipComments: true },
   ],
   "max-lines": [
     "error",
-    { max: 450, skipBlankLines: true, skipComments: true },
+    { max: sTier.maxFileLines, skipBlankLines: true, skipComments: true },
   ],
   "@typescript-eslint/no-explicit-any": "error",
   "@typescript-eslint/ban-ts-comment": "error",
