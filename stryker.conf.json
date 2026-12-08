@@ -3,13 +3,16 @@
   "packageManager": "pnpm",
   "testRunner": "command",
   "commandRunner": {
-    "command": "node --test"
+    "command": "node --test packages/handoff-core/test/*.test.js packages/handoff-core/test/*/*.test.js"
   },
   "mutate": [
     "packages/handoff-core/src/**/*.js",
     "!packages/handoff-core/src/quality-fixtures/**"
   ],
-  "reporters": ["clear-text", "json"],
+  "reporters": [
+    "clear-text",
+    "json"
+  ],
   "coverageAnalysis": "off",
   "thresholds": {
     "high": 80,
