@@ -2,7 +2,7 @@
 
 可信、不可变、可人工审核的会话交接包，以及 DSH 的续接适配器。
 
-> **状态**：本地 P0/Q0 脚手架；Q0 质量门禁已通过，GitHub Actions Node 22/24 均通过；未安装、未发布、无远程仓库。
+> **状态**：Portable v0.1.0 RC；P1 Portable core 与 P2 离线 Skill 已完成，G2P 5/5 通过；GitHub Actions Node 22/24 均通过。**尚未发布 npm、skills.sh 或 DSH 插件。**
 > **License**：Apache-2.0（见 [LICENSE](./LICENSE)）
 
 ## 目标
@@ -20,11 +20,26 @@
 ```text
 protocol/v1/        协议规范与 JSON Schema
 test-vectors/       合成固定向量与离线校验器
-packages/handoff-core/  核心包（Q0 仅有版本骨架）
-docs/               产品契约、Work Order、追溯矩阵
+packages/handoff-core/  Portable core：校验、规范化、脱敏、渲染、不可变包
+docs/               产品契约、Work Order、追溯矩阵与验证记录
+skills/handoff-package/  自包含离线 Skill（author / validate）
 quality/            Tier 配置与 waiver
 scripts/            质量门禁、报告与 selftest
 CODE_QUALITY.md     代码质量契约
+```
+
+## 快速开始
+
+```bash
+pnpm install --frozen-lockfile
+pnpm skill:build
+node build/skill/handoff-package/bin/handoff-package.mjs author \
+  --content skills/handoff-package/examples/content.json \
+  --evidence skills/handoff-package/examples/evidence.json \
+  --manifest skills/handoff-package/examples/manifest.json \
+  --out /tmp/my-handoff
+node build/skill/handoff-package/bin/handoff-package.mjs validate /tmp/my-handoff
+pnpm release:dry-run
 ```
 
 ## 本地开发
@@ -49,7 +64,7 @@ python3 test-vectors/verify_canonical.py
 python3 test-vectors/source-fingerprint/verify.py
 ```
 
-Schema 校验需要仓库内的实现或开发依赖；P1 将提供 `validate-protocol`，在此之前使用测试环境的 JSON Schema 2020-12 校验器。
+`pnpm quality` 会执行 schema 校验；`pnpm validate:schemas` 可直接验证 21 个 schema 向量和 3 个 canonical manifest。
 
 ## 安全边界
 
@@ -58,10 +73,10 @@ Schema 校验需要仓库内的实现或开发依赖；P1 将提供 `validate-pr
 - 自动 Continue 必须基于 `L1-source-verified` 包；
 - 导入/发布包按潜在敏感数据处理，不自动提交或上传。
 
-## 不包含
+## 当前不包含
 
 - npm 发布、skills.sh 索引、DSH 市场索引；
 - DSH profile 安装或自动导航；
 - 真实对话记录或私有凭据。
 
-这些需要后续独立门禁（G3/G5）和明确授权。
+Portable v0.1.0 RC 只发布源码、离线 Skill、协议和可验证 release 产物；这些后续能力需要 G4P/G5 独立授权。
