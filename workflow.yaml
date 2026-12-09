@@ -10,10 +10,19 @@ gates:
       repository: chatobuild-handoff
       path: /Users/zuowenjie/Projects/chatobuild-handoff
       license: Apache-2.0
-      visibility: private-remote
+      visibility: public
       remote: https://github.com/wenjieflash/chatobuild-handoff
       npm_publish: not-authorized
       dsh_install: not-authorized
+  G2P:
+    status: passed
+    evidence: docs/verification/g2p-01.md, docs/verification/g2p-02-05.md
+  G3P:
+    status: passed
+    evidence: docs/verification/release.md
+  G4P:
+    status: pending
+    evidence: pending-human-authorization
 completed:
   - S0-specification
   - P0-scaffold
