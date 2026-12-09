@@ -7,7 +7,6 @@ import {
   readdir,
   rm,
   stat,
-  utimes,
   writeFile,
 } from "node:fs/promises";
 import path from "node:path";
@@ -21,7 +20,6 @@ const output = path.resolve(
 );
 const skill = path.join(output, "handoff-package");
 const version = "0.1.0";
-const epoch = new Date(0);
 
 /**
  * List files recursively in stable order.
@@ -61,24 +59,20 @@ async function hashFile(file) {
 }
 
 /**
- * Pack the Skill tree with fixed mtimes and no gzip timestamp.
+ * Pack the Skill tree with fixed metadata and no gzip timestamp.
  *
  * @param {string} skillDir Skill root.
  * @param {string} target Tarball path.
  * @returns {Promise<void>} Resolves when written.
  */
 async function pack(skillDir, target) {
-  const files = await listFiles(skillDir);
-  for (const relative of files) {
-    await utimes(path.join(skillDir, relative), epoch, epoch);
-  }
-  const quoted = files
-    .map((file) => `'${file.replaceAll("'", "'\\''")}'`)
-    .join(" ");
-  const command = `tar -cf - -C '${skillDir.replaceAll("'", "'\\''")}' ${quoted} | gzip -n > '${target.replaceAll("'", "'\\''")}'`;
-  await run("sh", ["-c", command], {
-    env: { ...process.env, COPYFILE_DISABLE: "1" },
-  });
+  await run(
+    "python3",
+    [path.join(root, "scripts/make-tar.py"), skillDir, target],
+    {
+      env: { ...process.env, COPYFILE_DISABLE: "1" },
+    },
+  );
 }
 
 /**

@@ -4,7 +4,7 @@ Status: prepared for G3P
 
 - Tag: `v0.1.0`
 - Skill tarball: `handoff-package-0.1.0.tar.gz`
-- SHA-256: `fc98b23a852d9d47908aba6b99be76f61090878b50d24e3c249ab47c89a93b84`
+- SHA-256: `279051182b24982cff36ffde202690d3ec63d0432bd91449d7c89b60fa5d08e4`
 - SBOM: `SBOM.json`
 - Checksums: `SHA256SUMS`
 - Install notes: `INSTALL.md`
