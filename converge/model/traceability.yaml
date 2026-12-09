@@ -1,0 +1,44 @@
+version: 1
+requirements:
+  - id: CVG-PROD-01
+    source: model/product.yaml#objectives.0
+    design: docs/FIRST_PRINCIPLES.md
+    workflow: evidence-first-feature
+    quality: S
+    evidence: pending
+  - id: CVG-PROD-02
+    source: model/product.yaml#objectives.1
+    design: docs/WORKFLOW_MODEL.md
+    workflow: all
+    quality: A
+    evidence: pending
+  - id: CVG-QUALITY-01
+    source: model/quality.yaml
+    design: docs/QUALITY_MODEL.md
+    workflow: all
+    quality: S
+    evidence: pending
+  - id: CVG-EXEC-01
+    source: docs/EXECUTION_MODEL.md
+    design: docs/EXECUTION_MODEL.md
+    workflow: evidence-first-feature
+    quality: A
+    evidence: pending
+  - id: CVG-EVID-01
+    source: docs/EVIDENCE_MODEL.md
+    design: docs/EVIDENCE_MODEL.md
+    workflow: all
+    quality: S
+    evidence: pending
+  - id: CVG-REC-01
+    source: docs/RECOVERY_MODEL.md
+    design: docs/RECOVERY_MODEL.md
+    workflow: dsh-runtime-integration
+    quality: S
+    evidence: pending
+  - id: CVG-DSH-01
+    source: model/capabilities.yaml#adapters.dsh
+    design: docs/ADAPTER_MODEL.md
+    workflow: dsh-runtime-integration
+    quality: S
+    evidence: partial-t0

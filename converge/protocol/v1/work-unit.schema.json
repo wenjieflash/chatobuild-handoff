@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatobuild.dev/converge/v1/work-unit.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "workflowId", "definitionDigest", "status", "dependsOn", "qualityProfile", "acceptance", "evidencePlan"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9._-]{2,127}$" },
+    "workflowId": { "type": "string", "minLength": 1 },
+    "definitionDigest": { "$ref": "#/$defs/hash" },
+    "designRefs": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "status": { "enum": ["planned", "ready", "executing", "verifying", "verified", "accepted", "delivered", "blocked", "stale", "recovery-required", "failed-closed"] },
+    "dependsOn": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "conflictsWith": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "allowedChanges": { "type": "array", "items": { "type": "string" } },
+    "qualityProfile": { "enum": ["S", "A", "U", "T"] },
+    "acceptance": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "evidencePlan": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "authorization": { "enum": ["none", "user", "owner", "release"] },
+    "checkpoint": { "enum": ["required", "optional", "none"] }
+  },
+  "$defs": { "hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } }
+}

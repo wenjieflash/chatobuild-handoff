@@ -1,0 +1,88 @@
+version: 1
+updated: 2026-12-09
+unit: AI-effective-hours
+principles:
+  - Every WorkUnit has one observable output and a fail-closed evidence path.
+  - Design changes invalidate dependent evidence before execution resumes.
+  - Executor, verifier and human approver are separate roles.
+  - Host assumptions require capability evidence before use.
+  - Human gates cannot be self-approved.
+workstreams:
+  - { id: audit, title: Handoff reuse audit }
+  - { id: contract, title: Product and quality contract }
+  - { id: protocol, title: Core schemas and invariants }
+  - { id: kernel, title: Offline execution kernel }
+  - { id: workflows, title: Reusable workflow library }
+  - { id: dsh, title: DSH adapter }
+  - { id: conformance, title: Cross-host conformance }
+gates:
+  - { id: G-C0, title: Handoff reuse audit accepted, human: false, after: [C0-AUDIT] }
+  - { id: G-C1, title: Design baseline acceptance, human: true, after: [C1-CONTRACT] }
+  - { id: G-C2, title: Core protocol technical verification, human: false, after: [C2-PROTOCOL] }
+  - { id: G-C3, title: Offline kernel verification, human: false, after: [C3-KERNEL] }
+  - { id: G-C4, title: DSH isolated adapter authorization, human: true, after: [C4-DSH-PREP] }
+  - { id: G-C5, title: Real dogfood, human: true, after: [C5-CONFORMANCE] }
+tasks:
+  - id: C0-AUDIT
+    phase: C0
+    stream: audit
+    title: 全面复盘 Handoff 文档、代码、测试、发布与失败教训
+    depends_on: []
+    owner: ai
+    estimate: [2, 4]
+    outputs: [docs/HANDOFF_REUSE_AUDIT.md]
+    evidence: docs/HANDOFF_REUSE_AUDIT.md
+  - id: C1-CONTRACT
+    phase: C1
+    stream: contract
+    title: Converge 产品、第一性原理、质量、capability baseline
+    depends_on: [C0-AUDIT]
+    owner: ai
+    estimate: [3, 5]
+    outputs: [model/product.yaml, model/quality.yaml, model/capabilities.yaml, docs/generated/DESIGN_INDEX.md]
+    evidence: docs/generated/DESIGN_INDEX.md
+  - id: C2-PROTOCOL
+    phase: C2
+    stream: protocol
+    title: WorkUnit、Evidence、Gate、Recovery、stale schema 与不变式
+    depends_on: [C1-CONTRACT]
+    owner: ai
+    estimate: [3, 5]
+    outputs: [protocol/v1]
+    evidence: reports/converge-protocol.json
+  - id: C3-KERNEL
+    phase: C3
+    stream: kernel
+    title: 离线 DAG、状态机、证据失效和独立 verifier 原型
+    depends_on: [C2-PROTOCOL]
+    owner: ai
+    estimate: [4, 7]
+    outputs: [core]
+    evidence: reports/converge-kernel.json
+  - id: C4-WORKFLOWS
+    phase: C4
+    stream: workflows
+    title: 三条可复用工作流模板与 conformance fixture
+    depends_on: [C3-KERNEL]
+    owner: ai
+    estimate: [3, 5]
+    outputs: [workflows]
+    evidence: reports/workflows.json
+  - id: C4-DSH-PREP
+    phase: C4
+    stream: dsh
+    title: DSH capability adapter 与隔离 read-only/Prepare 边界
+    depends_on: [C3-KERNEL, C4-WORKFLOWS]
+    owner: ai
+    estimate: [3, 6]
+    outputs: [adapters/dsh]
+    evidence: reports/dsh-adapter.json
+  - id: C5-CONFORMANCE
+    phase: C5
+    stream: conformance
+    title: 第二 mock host、质量/恢复/发布 conformance
+    depends_on: [C4-DSH-PREP]
+    owner: joint
+    estimate: [4, 8]
+    outputs: [verification]
+    evidence: reports/conformance.json
