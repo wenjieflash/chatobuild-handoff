@@ -20,10 +20,10 @@ Converge 不负责把 AI 运行得更久，而负责让复杂工作在不确定�
 
 ## 设计文档
 
-- [PRODUCT_CONTRACT.md](docs/PRODUCT_CONTRACT.md)
+- [PRODUCT_CONTRACT.md](model/product.yaml)
 - [FIRST_PRINCIPLES.md](docs/FIRST_PRINCIPLES.md)
-- [QUALITY_MODEL.md](docs/QUALITY_MODEL.md)
-- [WORKFLOW_MODEL.md](docs/WORKFLOW_MODEL.md)
+- [QUALITY_MODEL.md](model/quality.yaml)
+- [WORKFLOW_MODEL.md](model/workflows.yaml)
 - [EXECUTION_MODEL.md](docs/EXECUTION_MODEL.md)
 - [EVIDENCE_MODEL.md](docs/EVIDENCE_MODEL.md)
 - [RECOVERY_MODEL.md](docs/RECOVERY_MODEL.md)
@@ -31,8 +31,8 @@ Converge 不负责把 AI 运行得更久，而负责让复杂工作在不确定�
 - [UX_SPEC.md](docs/UX_SPEC.md)
 - [SECURITY.md](docs/SECURITY.md)
 - [OPERATIONS.md](docs/OPERATIONS.md)
-- [TRACEABILITY.md](docs/TRACEABILITY.md)
-- [PLAN.md](plan/PLAN.md)
+- [TRACEABILITY.md](model/traceability.yaml)
+- [PLAN.md](docs/PLAN.md)
 
 ## 设计纪律
 
