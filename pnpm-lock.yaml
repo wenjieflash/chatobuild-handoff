@@ -64,6 +64,8 @@ importers:
 
   packages/dsh-probe: {}
 
+  packages/dsh-skill-handoff: {}
+
   packages/handoff-core:
     dependencies:
       ajv:

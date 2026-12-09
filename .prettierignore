@@ -18,3 +18,5 @@ packages/handoff-core/test/render/golden/*.md
 build/
 
 .agents/
+
+docs/MILESTONES.md
