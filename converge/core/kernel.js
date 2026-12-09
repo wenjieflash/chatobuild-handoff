@@ -8,25 +8,41 @@ export function validatePlan(plan) {
   const errors = [];
   const ids = new Set(plan.tasks.map((task) => task.id));
   for (const task of plan.tasks) {
-    if (new Set(task.depends_on).size !== task.depends_on.length) errors.push(`${task.id}: duplicate dependency`);
-    for (const dependency of task.depends_on) if (!ids.has(dependency)) errors.push(`${task.id}: unknown dependency ${dependency}`);
-    if (!Object.hasOwn(plan.statuses, task.id)) errors.push(`${task.id}: missing status`);
+    if (new Set(task.depends_on).size !== task.depends_on.length) {
+      errors.push(`${task.id}: duplicate dependency`);
+    }
+    for (const dependency of task.depends_on) {
+      if (!ids.has(dependency)) {
+        errors.push(`${task.id}: unknown dependency ${dependency}`);
+      }
+    }
+    if (!Object.hasOwn(plan.statuses, task.id)) {
+      errors.push(`${task.id}: missing status`);
+    }
   }
   const visiting = new Set();
   const visited = new Set();
-  function visit(id) {
+  function visit(/** @type {string} */ id) {
     if (visiting.has(id)) {
       errors.push(`cycle at ${id}`);
       return;
     }
-    if (visited.has(id)) return;
+    if (visited.has(id)) {
+      return;
+    }
     visiting.add(id);
     const task = plan.tasks.find((item) => item.id === id);
-    for (const dependency of task?.depends_on ?? []) if (ids.has(dependency)) visit(dependency);
+    for (const dependency of task?.depends_on ?? []) {
+      if (ids.has(dependency)) {
+        visit(dependency);
+      }
+    }
     visiting.delete(id);
     visited.add(id);
   }
-  for (const task of plan.tasks) visit(task.id);
+  for (const task of plan.tasks) {
+    visit(task.id);
+  }
   return { valid: errors.length === 0, errors };
 }
 
@@ -38,7 +54,11 @@ export function validatePlan(plan) {
  */
 export function readyWorkUnits(tasks) {
   const statuses = new Map(tasks.map((task) => [task.id, task.status]));
-  return tasks.filter((task) => task.status === "planned" && task.depends_on.every((id) => statuses.get(id) === "verified"));
+  return tasks.filter(
+    (task) =>
+      task.status === "planned" &&
+      task.depends_on.every((id) => statuses.get(id) === "verified"),
+  );
 }
 
 /**
@@ -50,6 +70,13 @@ export function readyWorkUnits(tasks) {
  */
 export function invalidateEvidence(expected, actual) {
   const reasons = [];
-  for (const key of ["commit", "planDigest", "definitionDigest"]) if (expected[key] !== actual[key]) reasons.push(`${key} changed`);
+  for (const key of ["commit", "planDigest", "definitionDigest"]) {
+    const field = /** @type {"commit" | "planDigest" | "definitionDigest"} */ (
+      key
+    );
+    if (expected[field] !== actual[field]) {
+      reasons.push(`${key} changed`);
+    }
+  }
   return { status: reasons.length === 0 ? "verified" : "stale", reasons };
 }

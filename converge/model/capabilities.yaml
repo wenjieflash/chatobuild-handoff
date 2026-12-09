@@ -30,7 +30,8 @@ adapters:
     status: first-host
     verifiedVersion: 0.2.2-rc.5
     verifiedCapabilities: [session.observe]
-    probeRequired: [session.create, session.message, approval.request, filesystem.write]
+    probeRequired:
+      [session.create, session.message, approval.request, filesystem.write]
     limitations:
       - production-profile-forbidden
       - human-gate-not-self-signable

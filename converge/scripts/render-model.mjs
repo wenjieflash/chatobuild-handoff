@@ -3,7 +3,10 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import YAML from "yaml";
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const root = path.resolve(
+  path.dirname(new URL(import.meta.url).pathname),
+  "..",
+);
 const model = path.join(root, "model");
 const out = path.join(root, "docs/generated");
 const check = process.argv.includes("--check");
@@ -22,12 +25,29 @@ async function load(name) {
  * @returns {Promise<string>} Markdown.
  */
 async function renderIndex() {
-  const product = await load("product.yaml");
-  const quality = await load("quality.yaml");
-  const workflows = await load("workflows.yaml");
-  const capabilities = await load("capabilities.yaml");
-  const gates = await load("gates.yaml");
-  const trace = await load("traceability.yaml");
+  const product =
+    /** @type {{ product: Record<string, unknown>, objectives: Array<Record<string, unknown>> }} */ (
+      await load("product.yaml")
+    );
+  const quality =
+    /** @type {{ profiles: Record<string, Record<string, unknown>> }} */ (
+      await load("quality.yaml")
+    );
+  const workflows =
+    /** @type {{ workflows: Array<Record<string, unknown>> }} */ (
+      await load("workflows.yaml")
+    );
+  const capabilities =
+    /** @type {{ capabilities: Array<Record<string, unknown>> }} */ (
+      await load("capabilities.yaml")
+    );
+  const trace =
+    /** @type {{ requirements: Array<Record<string, unknown>> }} */ (
+      await load("traceability.yaml")
+    );
+  const gateModel = /** @type {{ gates: Array<Record<string, unknown>> }} */ (
+    await load("gates.yaml")
+  );
   return `# Converge Generated Design Index
 
 > 自动生成，请勿手改。事实源位于 \`model/*.yaml\`。
@@ -41,7 +61,9 @@ async function renderIndex() {
 
 ## 质量 Profiles
 
-${Object.entries(quality.profiles).map(([id, p]) => `- **${id}**：${p.purpose}`).join("\n")}
+${Object.entries(quality.profiles)
+  .map(([id, p]) => `- **${id}**：${p.purpose}`)
+  .join("\n")}
 
 ## 工作流
 
@@ -53,11 +75,19 @@ ${capabilities.capabilities.map((c) => `- \`${c.id}\`：${c.risk}；验证：${c
 
 ## Gates
 
-${gates.gates.map((g) => `- **${g.id}**（${g.kind}）：${g.requires.join(", ")}`).join("\n")}
+${gateModel.gates.map((g) => `- **${g.id}**（${g.kind}）：${String(g.requires)}`).join("\n")}
 
 ## Traceability
 
-${trace.requirements.map((r) => `- \`${r.id}\` → ${r.workflow} → ${r.quality} → ${r.evidence}`).join("\n")}
+${trace.requirements
+  .map(
+    /**
+     * @param {Record<string, unknown>} r Requirement.
+     * @returns {string} Markdown row.
+     */
+    (r) => `- \`${r.id}\` → ${r.workflow} → ${r.quality} → ${r.evidence}`,
+  )
+  .join("\n")}
 `;
 }
 
@@ -67,12 +97,12 @@ const content = await renderIndex();
 if (check) {
   const current = await readFile(output, "utf8");
   if (current !== content) {
-    console.error(`stale generated view: ${output}`);
+    process.stderr.write(`stale generated view: ${output}\n`);
     process.exitCode = 1;
   } else {
-    console.log("converge generated views OK");
+    process.stdout.write("converge generated views OK\n");
   }
 } else {
   await writeFile(output, content);
-  console.log("converge model rendered");
+  process.stdout.write("converge model rendered\n");
 }

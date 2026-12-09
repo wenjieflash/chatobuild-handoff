@@ -16,11 +16,36 @@ workstreams:
   - { id: dsh, title: DSH adapter }
   - { id: conformance, title: Cross-host conformance }
 gates:
-  - { id: G-C0, title: Handoff reuse audit accepted, human: false, after: [C0-AUDIT] }
-  - { id: G-C1, title: Design baseline acceptance, human: true, after: [C1-CONTRACT] }
-  - { id: G-C2, title: Core protocol technical verification, human: false, after: [C2-PROTOCOL] }
-  - { id: G-C3, title: Offline kernel verification, human: false, after: [C3-KERNEL] }
-  - { id: G-C4, title: DSH isolated adapter authorization, human: true, after: [C4-DSH-PREP] }
+  - {
+      id: G-C0,
+      title: Handoff reuse audit accepted,
+      human: false,
+      after: [C0-AUDIT],
+    }
+  - {
+      id: G-C1,
+      title: Design baseline acceptance,
+      human: true,
+      after: [C1-CONTRACT],
+    }
+  - {
+      id: G-C2,
+      title: Core protocol technical verification,
+      human: false,
+      after: [C2-PROTOCOL],
+    }
+  - {
+      id: G-C3,
+      title: Offline kernel verification,
+      human: false,
+      after: [C3-KERNEL],
+    }
+  - {
+      id: G-C4,
+      title: DSH isolated adapter authorization,
+      human: true,
+      after: [C4-DSH-PREP],
+    }
   - { id: G-C5, title: Real dogfood, human: true, after: [C5-CONFORMANCE] }
 tasks:
   - id: C0-AUDIT
@@ -39,7 +64,13 @@ tasks:
     depends_on: [C0-AUDIT]
     owner: ai
     estimate: [3, 5]
-    outputs: [model/product.yaml, model/quality.yaml, model/capabilities.yaml, docs/generated/DESIGN_INDEX.md]
+    outputs:
+      [
+        model/product.yaml,
+        model/quality.yaml,
+        model/capabilities.yaml,
+        docs/generated/DESIGN_INDEX.md,
+      ]
     evidence: docs/generated/DESIGN_INDEX.md
   - id: C2-PROTOCOL
     phase: C2
