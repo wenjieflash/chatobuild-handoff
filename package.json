@@ -28,7 +28,9 @@
     "plan:build": "node scripts/plan.mjs",
     "plan:check": "node scripts/plan.mjs --check",
     "skill:build": "node scripts/build-skill.mjs",
-    "release:dry-run": "node scripts/release-dry-run.mjs"
+    "release:dry-run": "node scripts/release-dry-run.mjs",
+    "probe:check": "node scripts/probe-readonly.mjs --check-plan docs/probes/G1-T0-plan.md",
+    "release:audit": "node scripts/verify-release.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

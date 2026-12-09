@@ -119,7 +119,12 @@ export default [
     },
   },
   {
-    files: ["test/skill/**/*.js", "test/release/**/*.js", "skills/**/*.mjs"],
+    files: [
+      "test/skill/**/*.js",
+      "test/release/**/*.js",
+      "test/probe/**/*.js",
+      "skills/**/*.mjs",
+    ],
     languageOptions: {
       parserOptions: { projectService: false },
     },
