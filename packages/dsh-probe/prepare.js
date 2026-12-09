@@ -9,10 +9,13 @@ import { prepareHandoff } from "../dsh-handoff/handoff-prepare.js";
  * @param {(steps: Array<Record<string, unknown>>, name: string, run: () => Promise<unknown>) => Promise<void>} step Step helper.
  * @returns {Promise<void>} Resolves after prepare.
  */
-export async function probePrepare(ctx, steps, step) {
-  const session = ctx.sessions.create(`d1-dogfood-${Date.now()}`, {
-    meta: { cwd: process.cwd() },
-  });
+/**
+ * Seed a real repository task transcript.
+ *
+ * @param {{ append: Function }} session Session.
+ * @returns {void}
+ */
+function seedMessages(session) {
   session.append("turn/start", { turn: 1 });
   session.append("step/start", { turn: 1, step: 1 });
   session.append(
@@ -66,6 +69,21 @@ export async function probePrepare(ctx, steps, step) {
     },
     { surfaceOp: "append" },
   );
+}
+
+/**
+ * Probe D1 prepare against a real repository task.
+ *
+ * @param {{ sessions: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @param {(steps: Array<Record<string, unknown>>, name: string, run: () => Promise<unknown>) => Promise<void>} step Step helper.
+ * @returns {Promise<void>} Resolves after prepare.
+ */
+export async function probePrepare(ctx, steps, step) {
+  const session = ctx.sessions.create(`d1-dogfood-${Date.now()}`, {
+    meta: { cwd: process.cwd() },
+  });
+  seedMessages(session);
   await step(steps, "d1.prepare", async () => {
     const result = await prepareHandoff(session, { maxMessages: 10 });
     return result;

@@ -13,11 +13,11 @@
 
 ## 2. 当前状态
 
-- 完成：**22/38**
-- 进行中：**1**
-- 可立即开始：`T0-PROBES`、`P2-SKILLS-SH`
-- 计划总估算：**54.5–79 AI 小时**；人工主动参与：**3.5–5.5 小时**
-- 关键路径：**45.5–66 AI 小时**
+- 完成：**22/44**
+- 进行中：**0**
+- 可立即开始：`T0-PROBES`、`P2-SKILLS-SH`、`D1-HSM`
+- 计划总估算：**66.5–97 AI 小时**；人工主动参与：**3.5–5.5 小时**
+- 关键路径：**55.5–81 AI 小时**
 - 当前阶段：**P2-complete**；G3P passed; public v0.1.0 RC; awaiting G4P authorization
 - 下一动作：request G4P skill install/review authorization
 
@@ -29,7 +29,7 @@
 | P1 | Portable core | 6/6 | 11–14h | 0–0h |
 | P2 | Skill 与公开 RC | 2/3 | 5–6h | 1–2h |
 | T0 | DSH 运行时探针 | 0/2 | 3–4h | 0–0h |
-| D1 | DSH Preview/Prepare | 2/4 | 5–8h | 0–0h |
+| D1 | DSH Preview/Prepare | 2/10 | 17–26h | 0–0h |
 | A1 | Continue/恢复/Client | 0/6 | 8–14h | 0–0h |
 | A2 | 崩溃与真实 dogfood | 0/2 | 3–4h | 1–2h |
 | A3 | 发布身份与最终发布 | 0/3 | 3–5h | 1–1h |
@@ -39,7 +39,7 @@
 | 里程碑 | 状态 | 未完成任务 | 未通过门禁 |
 |---|---|---|---|
 | Portable v0.1 | **pending** | `P2-SKILLS-SH` | `G4P` |
-| DSH Prepare v0.2 | **pending** | `D1-PREVIEW`, `D1-DOGFOOD` | — |
+| DSH Prepare v0.2 | **pending** | `D1-PREVIEW`, `D1-DOGFOOD`, `D1-HSM`, `D1-SOURCES`, `D1-STATE`, `D1-RENDER`, `D1-GOLDEN`, `D1-EVAL` | — |
 | Automated v1 | **pending** | `A1-JOURNAL`, `A1-CHILD`, `A1-CHECKPOINT`, `A1-CONTINUE`, `A1-CLIENT`, `A1-RECOVERY`, `A2-CRASH`, `A2-DOGFOOD`, `A3-ARTIFACTS`, `A3-PUBLISH`, `A3-MARKET` | `G2A`, `G3A`, `G4A`, `G5` |
 
 ## 4. 阶段依赖
@@ -124,8 +124,14 @@ flowchart LR
 |---|---|---:|---|---|---|
 | `D1-PREVIEW` 就绪快照与 Preview | ai | 1–2h | — | `T0-TOPOLOGY` | **planned** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
 | `D1-PREPARE` Prepare 适配与不可变包写入 | ai | 2–3h | — | `T0-TOPOLOGY`, `P1-CONFORMANCE` | **done** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
-| `D1-DOGFOOD` DSH Prepare 个人可用 dogfood | joint | 1–1h | — | `D1-PREVIEW`, `D1-PREPARE`, `D1-PROMPT` | **active** | docs/verification/D1.md；`docs/verification/D1.md` |
+| `D1-DOGFOOD` DSH Prepare 个人可用 dogfood | joint | 1–1h | — | `D1-HSM`, `D1-SOURCES`, `D1-STATE`, `D1-RENDER`, `D1-GOLDEN`, `D1-EVAL` | **planned** | docs/verification/D1.md；`docs/verification/D1.md` |
 | `D1-PROMPT` 固定人工续接提示与审核卡 | ai | 1–2h | — | `D1-PREPARE` | **done** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
+| `D1-HSM` 冻结 Handoff State Model 与阻断规则 | ai | 2–3h | — | `D1-PROMPT` | **planned** | docs/design/HANDOFF_STATE_MODEL.md, protocol/v1/handoff-state.schema.json, test-vectors；`docs/verification/D1.md` |
+| `D1-SOURCES` 实现 git/测试/plan/审批/工具事件来源适配器 | ai | 3–4h | — | `D1-HSM` | **planned** | packages/dsh-handoff/sources；`docs/verification/D1.md` |
+| `D1-STATE` 实现规范化、去重、冲突、过期与 gap report | ai | 2–3h | — | `D1-HSM`, `D1-SOURCES` | **planned** | packages/dsh-handoff/state；`docs/verification/D1.md` |
+| `D1-RENDER` HSM 到六段式、provenance 与审核卡渲染 | ai | 1–2h | — | `D1-STATE` | **planned** | packages/dsh-handoff/render；`docs/verification/D1.md` |
+| `D1-GOLDEN` 建立 HSM golden fixtures 与期望 gap/渲染 | ai | 2–3h | — | `D1-HSM` | **planned** | test/fixtures/hsm；`docs/verification/D1.md` |
+| `D1-EVAL` 实现 blind successor 与交接质量指标 | ai | 2–3h | — | `D1-GOLDEN`, `D1-RENDER` | **planned** | test/eval；`docs/verification/D1.md` |
 
 ### A1 — Continue/恢复/Client
 
@@ -191,6 +197,16 @@ T0-TOPOLOGY (1–1h)
 D1-PREPARE (2–3h)
   ↓
 D1-PROMPT (1–2h)
+  ↓
+D1-HSM (2–3h)
+  ↓
+D1-SOURCES (3–4h)
+  ↓
+D1-STATE (2–3h)
+  ↓
+D1-RENDER (1–2h)
+  ↓
+D1-EVAL (2–3h)
   ↓
 D1-DOGFOOD (1–1h)
   ↓
