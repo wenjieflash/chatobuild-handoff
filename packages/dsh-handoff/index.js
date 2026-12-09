@@ -3,6 +3,8 @@
  * @typedef {{ agent?: { session: PreviewSession } }} PreviewExec
  */
 
+import { continueAgent } from "./continue-runtime.js";
+
 export const name = "dsh-handoff";
 export const inject = ["tools"];
 
@@ -102,11 +104,119 @@ const previewTool = {
 };
 
 /**
+ * Render a Continue result.
+ *
+ * @param {Record<string, unknown>} _args Arguments.
+ * @param {{ stage: string, childSessionId: string }} value Result.
+ * @returns {Array<{ type: string, text: string }>} Render blocks.
+ */
+function renderContinue(_args, value) {
+  return [
+    {
+      type: "text",
+      text: `handoff continue: ${value.stage} (${value.childSessionId})`,
+    },
+  ];
+}
+
+const continueParameters = {
+  handoffId: {
+    type: "string",
+    required: true,
+    description: "Reviewed handoff id.",
+  },
+  packageHash: {
+    type: "string",
+    required: true,
+    description: "Reviewed package hash.",
+  },
+  prompt: {
+    type: "string",
+    required: true,
+    description: "Prompt for the child.",
+  },
+  childSessionId: {
+    type: "string",
+    required: true,
+    description: "Preallocated child session id.",
+  },
+  requestId: {
+    type: "string",
+    required: true,
+    description: "Stable prompt request id.",
+  },
+};
+
+const continueOutput = {
+  schema: {
+    type: "object",
+    additionalProperties: false,
+    required: [
+      "stage",
+      "childSessionId",
+      "checkpointCommitted",
+      "promptAccepted",
+    ],
+    properties: {
+      stage: { type: "string" },
+      childSessionId: { type: "string" },
+      checkpointCommitted: { type: "boolean" },
+      promptAccepted: { type: "boolean" },
+    },
+  },
+  render: renderContinue,
+  presentationMeta: () => ({}),
+};
+
+/**
+ * Build the Continue tool bound to the plugin context.
+ *
+ * @param {Record<string, any>} ctx Context.
+ * @returns {Record<string, unknown>} Tool definition.
+ */
+function createContinueTool(ctx) {
+  return {
+    name: "handoff_continue",
+    description:
+      "Create a governed child session from an approved handoff checkpoint and queue one prompt. Disabled unless the plugin config enables Continue.",
+    parameters: continueParameters,
+    output: continueOutput,
+    /**
+     * @param {{ handoffId: string, packageHash: string, prompt: string, childSessionId: string, requestId: string }} args Arguments.
+     * @param {{ agent?: Record<string, any> }} exec Execution.
+     * @returns {Promise<Record<string, unknown>>} Result.
+     */
+    async execute(args, exec) {
+      if (exec.agent === undefined) {
+        throw new Error("handoff_continue requires a live Agent");
+      }
+      const result = await continueAgent(ctx, exec.agent, {
+        handoffId: args.handoffId,
+        packageHash: args.packageHash,
+        prompt: args.prompt,
+        childSessionId: args.childSessionId,
+        requestId: args.requestId,
+      });
+      return {
+        stage: result.stage,
+        childSessionId: result.childSessionId ?? args.childSessionId,
+        checkpointCommitted: result.checkpointCommitted === true,
+        promptAccepted: result.promptAccepted === true,
+      };
+    },
+  };
+}
+
+/**
  * Apply the read-only Preview tool.
  *
  * @param {{ tools: { register: (definition: Record<string, unknown>) => () => void } }} ctx Context.
+ * @param {{ enableContinue?: boolean }} [config] Plugin config.
  * @returns {void}
  */
-export function apply(ctx) {
+export function apply(ctx, config = {}) {
   ctx.tools.register(previewTool);
+  if (config.enableContinue === true) {
+    ctx.tools.register(createContinueTool(ctx));
+  }
 }

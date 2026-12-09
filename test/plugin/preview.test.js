@@ -141,3 +141,98 @@ await test("preview render is bounded text", () => {
     [{ type: "text", text: "handoff preview: 2 messages / 3 events" }],
   );
 });
+
+await test("continue tool is disabled by default and enabled by config", () => {
+  /** @type {string[]} */
+  const names = [];
+  apply({
+    tools: {
+      /**
+       * @param {Record<string, unknown>} value Definition.
+       * @returns {() => void} Disposer.
+       */
+      register(value) {
+        names.push(String(value.name));
+        return () => {};
+      },
+    },
+  });
+  assert.deepEqual(names, ["handoff_preview"]);
+  names.length = 0;
+  apply(
+    {
+      tools: {
+        /**
+         * @param {Record<string, unknown>} value Definition.
+         * @returns {() => void} Disposer.
+         */
+        register(value) {
+          names.push(String(value.name));
+          return () => {};
+        },
+      },
+    },
+    { enableContinue: true },
+  );
+  assert.deepEqual(names, ["handoff_preview", "handoff_continue"]);
+});
+
+await test("continue tool executes with the runtime core", async () => {
+  /** @type {Record<string, any> | undefined} */
+  let tool;
+  const source = {
+    append() {},
+    snapshotEvents: () => [
+      { type: "turn/start" },
+      { type: "step/start" },
+      { type: "system/message" },
+      { type: "user/message" },
+    ],
+    [Symbol.dispose]: () => {},
+  };
+  const child = { id: "child", header: { cwd: "/tmp" } };
+  const ctx = {
+    tools: {
+      /**
+       * @param {Record<string, unknown>} value Definition.
+       * @returns {() => void} Disposer.
+       */
+      register(value) {
+        if (value.name === "handoff_continue") {
+          tool = /** @type {Record<string, any>} */ (value);
+        }
+        return () => {};
+      },
+    },
+    sessions: { create: () => source, get: () => child },
+    agents: {
+      create: async () => ({
+        agent: { id: "child", session: child },
+        dispose: async () => {},
+      }),
+    },
+    permissionPresets: { current: () => "workspace-write", set: () => {} },
+    sessionController: { prompt: async () => ({ accepted: true }) },
+  };
+  apply(ctx, { enableContinue: true });
+  assert.ok(tool);
+  const parent = {
+    id: "parent",
+    session: { header: { cwd: "/tmp" } },
+    model: {
+      current: () => ({ provider: "deepseek", model: "deepseek-chat" }),
+    },
+  };
+  const result = await tool.execute(
+    {
+      handoffId: "h",
+      packageHash: "p",
+      prompt: "go",
+      childSessionId: "child",
+      requestId: "r",
+    },
+    { agent: parent },
+  );
+  assert.equal(result.stage, "PROMPT_ACCEPTED");
+  assert.match(tool.output.render({}, result)[0].text, /handoff continue/);
+});
