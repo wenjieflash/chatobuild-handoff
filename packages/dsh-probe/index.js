@@ -116,6 +116,64 @@ async function probeAgents(ctx, steps) {
 }
 
 /**
+ * Probe checkpoint seed creation.
+ *
+ * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after probes.
+ */
+async function probeSeed(ctx, steps) {
+  await step(steps, "checkpoint.seed", async () => {
+    const suffix = Date.now();
+    const source = ctx.sessions.create(`seed-source-${suffix}`, {
+      meta: { cwd: "/tmp" },
+    });
+    source.append(
+      "system/message",
+      {
+        turn: 1,
+        step: 1,
+        message: {
+          id: "seed-system",
+          role: "system",
+          source: { kind: "system-prompt" },
+          content: [],
+        },
+      },
+      { surfaceOp: "append" },
+    );
+    source.append(
+      "user/message",
+      {
+        id: "seed-checkpoint",
+        role: "user",
+        source: { kind: "user" },
+        content: [{ type: "text", text: "checkpoint" }],
+      },
+      { surfaceOp: "append" },
+    );
+    const seed = source.snapshotEvents();
+    const handle = await ctx.agents.create({
+      sessionId: `seed-agent-${suffix}`,
+      seed,
+      inheritedEventCount: 0,
+      meta: { cwd: "/tmp", isSeeded: false },
+    });
+    const child = ctx.sessions.get(handle.agent.id);
+    const events = child.snapshotEvents();
+    const result = {
+      seedCount: seed.length,
+      childSeq: child.seq,
+      types: events.map((event) => event.type),
+      first: events[0]?.type,
+      second: events[1]?.type,
+    };
+    await handle.dispose();
+    return result;
+  });
+}
+
+/**
  * Probe cold resume of the previously created agent.
  *
  * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
@@ -149,6 +207,8 @@ async function probe(ctx) {
   const steps = [];
   if (process.env.DSH_PROBE_MODE === "reopen") {
     await probeReopen(ctx, steps);
+  } else if (process.env.DSH_PROBE_MODE === "seed") {
+    await probeSeed(ctx, steps);
   } else {
     await probeSession(ctx, steps);
     await probeAgents(ctx, steps);

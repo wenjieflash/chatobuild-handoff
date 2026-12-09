@@ -40,3 +40,20 @@ agents.resume({ resumeSessionId: "g1-agent-probe" })
 ```
 
 This confirms basic persisted-session resume in the isolated profile. It does not yet prove transaction rollback, lease expiry, or requestId behavior.
+
+## Checkpoint seed
+
+A deterministic two-event seed was created and passed to `agents.create` with `inheritedEventCount: 0` and `meta.isSeeded: false`:
+
+```text
+system/message
+user/message (checkpoint)
+session/end-seed
+permission/preset
+sandbox/mode
+approval/policy
+```
+
+The child session reached seq 6 and preserved `system/message` first, `user/message` second. This confirms the preferred seed ordering path in the isolated profile.
+
+Still unverified: cold reread of the exact seed, rollback after create failure, and requestId/lease behavior.
