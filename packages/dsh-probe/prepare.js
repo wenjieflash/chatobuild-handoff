@@ -44,6 +44,12 @@ export async function probePrepare(ctx, steps, step) {
             type: "text",
             text: "决定新增 milestones 模型，补齐 P2-SKILLS-SH、D1-PROMPT、A3-MARKET。下一步重跑 D1 dogfood。约束：不得自签人工门禁。",
           },
+          {
+            type: "tool-call",
+            id: "d1-read-plan",
+            name: "read",
+            arguments: { file: "plan/plan.yaml" },
+          },
         ],
       },
       stream: [],
