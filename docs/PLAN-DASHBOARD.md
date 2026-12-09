@@ -4,11 +4,11 @@
 
 - 阶段：**P2-complete**
 - 状态：**G3P passed; public v0.1.0 RC; awaiting G4P authorization**
-- 完成：**22/44**
+- 完成：**22/45**
 - 下一动作：request G4P skill install/review authorization
-- 计划估算：**66.5–97 AI 小时**；人工：**3.5–5.5h**
-- 关键路径：**55.5–81h**
-- 可开始任务：`T0-PROBES`、`P2-SKILLS-SH`、`D1-HSM`
+- 计划估算：**68.5–100 AI 小时**；人工：**3.5–5.5h**
+- 关键路径：**57.5–84h**
+- 可开始任务：`T0-PROBES`、`P2-SKILLS-SH`、`D1-CONTRACTS`
 - 里程碑：**portable-v0.1** pending；**dsh-prepare-v0.2** pending；**automated-v1** pending
 
 ## 门禁

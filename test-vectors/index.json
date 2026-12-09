@@ -6,9 +6,25 @@
     "evidence": "../protocol/v1/evidence.schema.json",
     "manifest": "../protocol/v1/manifest.schema.json",
     "committed": "../protocol/v1/committed.schema.json",
-    "journal": "../protocol/v1/journal.schema.json"
+    "journal": "../protocol/v1/journal.schema.json",
+    "handoff-state": "../protocol/v1/handoff-state.schema.json",
+    "review": "../protocol/v1/review.schema.json"
   },
   "vectors": [
+    {
+      "id": "handoff-state-valid-01",
+      "file": "handoff-state/valid-01.json",
+      "kind": "schema",
+      "schema": "handoff-state",
+      "expect": "pass"
+    },
+    {
+      "id": "handoff-state-invalid-01",
+      "file": "handoff-state/invalid-01.json",
+      "kind": "schema",
+      "schema": "handoff-state",
+      "expect": "fail"
+    },
     {
       "id": "manifest-01-minimal-l0",
       "file": "canonical/manifest-01-minimal-l0.json",
@@ -184,6 +200,20 @@
       "file": "journal/invalid-02.json",
       "kind": "schema",
       "schema": "journal",
+      "expect": "fail"
+    },
+    {
+      "id": "review-valid-01",
+      "file": "review/valid-01.json",
+      "kind": "schema",
+      "schema": "review",
+      "expect": "pass"
+    },
+    {
+      "id": "review-invalid-01",
+      "file": "review/invalid-01.json",
+      "kind": "schema",
+      "schema": "review",
       "expect": "fail"
     }
   ]

@@ -15,10 +15,12 @@ const schemaFiles = {
   manifest: "manifest.schema.json",
   committed: "committed.schema.json",
   journal: "journal.schema.json",
+  "handoff-state": "handoff-state.schema.json",
+  review: "review.schema.json",
 };
 
 /**
- * Create a schema validator for the five protocol documents.
+ * Create a schema validator for the protocol documents.
  *
  * @param {string | URL} schemaDirectory Directory containing protocol/v1 schemas.
  * @returns {{ validate: (kind: string, document: unknown) => { valid: boolean, errors: unknown[] } }} Validator.

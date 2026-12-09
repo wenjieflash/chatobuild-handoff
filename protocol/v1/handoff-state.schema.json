@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatobuild.dev/handoff/protocol/v1/handoff-state.schema.json",
+  "title": "Chatobuild DSH Handoff State Model v1",
+  "description": "Internal, source-backed state used by the DSH Prepare pipeline. It is not a portable package document. Cross-record invariants are enforced by assertHandoffState.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "handoffId",
+    "createdAt",
+    "intent",
+    "work",
+    "decisions",
+    "constraints",
+    "openQuestions",
+    "nextActions",
+    "authorization",
+    "provenance"
+  ],
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "handoffId": { "$ref": "#/$defs/handoffId" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "intent": { "$ref": "#/$defs/intent" },
+    "work": { "$ref": "#/$defs/work" },
+    "decisions": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": { "$ref": "#/$defs/decision" }
+    },
+    "constraints": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": { "$ref": "#/$defs/constraint" }
+    },
+    "openQuestions": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": { "$ref": "#/$defs/openQuestion" }
+    },
+    "nextActions": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": { "$ref": "#/$defs/nextAction" }
+    },
+    "authorization": { "$ref": "#/$defs/authorization" },
+    "provenance": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": { "$ref": "#/$defs/provenance" }
+    },
+    "gaps": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": { "$ref": "#/$defs/gap" }
+    }
+  },
+  "$defs": {
+    "handoffId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$" },
+    "nonEmpty": { "type": "string", "minLength": 1, "maxLength": 8000 },
+    "status": {
+      "enum": ["observed", "inferred", "unknown", "conflict", "stale"]
+    },
+    "confidence": { "enum": ["high", "medium", "low"] },
+    "provenanceId": { "$ref": "#/$defs/id" },
+    "statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text",
+        "status",
+        "confidence",
+        "provenanceIds",
+        "observedAt"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "text": { "$ref": "#/$defs/nonEmpty" },
+        "status": { "$ref": "#/$defs/status" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "provenanceIds": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/provenanceId" }
+        },
+        "observedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["goal", "acceptance", "nonGoals"],
+      "properties": {
+        "goal": { "$ref": "#/$defs/statement" },
+        "acceptance": {
+          "type": "array",
+          "maxItems": 100,
+          "items": { "$ref": "#/$defs/statement" }
+        },
+        "nonGoals": {
+          "type": "array",
+          "maxItems": 100,
+          "items": { "$ref": "#/$defs/statement" }
+        }
+      }
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rootDisplay", "commit", "branch", "dirty", "observedAt"],
+      "properties": {
+        "rootDisplay": { "type": "string", "minLength": 1 },
+        "commit": { "type": ["string", "null"], "pattern": "^[0-9a-f]{7,64}$" },
+        "branch": { "type": ["string", "null"], "maxLength": 512 },
+        "dirty": { "type": ["boolean", "null"] },
+        "observedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "path",
+        "kind",
+        "summary",
+        "status",
+        "confidence",
+        "provenanceIds",
+        "observedAt"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "path": { "type": "string", "minLength": 1 },
+        "kind": {
+          "enum": ["added", "modified", "deleted", "renamed", "unknown"]
+        },
+        "summary": { "$ref": "#/$defs/nonEmpty" },
+        "status": { "$ref": "#/$defs/status" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "provenanceIds": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/provenanceId" }
+        },
+        "observedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "command",
+        "exitCode",
+        "passed",
+        "failed",
+        "status",
+        "provenanceIds",
+        "observedAt"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "command": { "$ref": "#/$defs/nonEmpty" },
+        "exitCode": { "type": ["integer", "null"], "minimum": -1 },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "status": { "$ref": "#/$defs/status" },
+        "provenanceIds": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/provenanceId" }
+        },
+        "observedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "work": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "changes", "tests"],
+      "properties": {
+        "repository": { "$ref": "#/$defs/repository" },
+        "changes": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": { "$ref": "#/$defs/change" }
+        },
+        "tests": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": { "$ref": "#/$defs/test" }
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text",
+        "rationale",
+        "alternatives",
+        "status",
+        "supersedes",
+        "decidedBy",
+        "confirmed",
+        "provenanceIds",
+        "observedAt"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "text": { "$ref": "#/$defs/nonEmpty" },
+        "rationale": { "$ref": "#/$defs/nonEmpty" },
+        "alternatives": {
+          "type": "array",
+          "maxItems": 100,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "status": { "enum": ["active", "proposed", "superseded", "rejected"] },
+        "supersedes": {
+          "type": "array",
+          "maxItems": 100,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "decidedBy": { "enum": ["user", "system", "assistant"] },
+        "confirmed": { "type": "boolean" },
+        "provenanceIds": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/provenanceId" }
+        },
+        "observedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text",
+        "authority",
+        "severity",
+        "scope",
+        "provenanceIds"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "text": { "$ref": "#/$defs/nonEmpty" },
+        "authority": { "enum": ["user", "policy", "host", "review"] },
+        "severity": { "enum": ["blocking", "advisory"] },
+        "scope": { "type": "string", "minLength": 1 },
+        "provenanceIds": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/provenanceId" }
+        }
+      }
+    },
+    "openQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "question", "blocking", "owner", "provenanceIds"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "question": { "$ref": "#/$defs/nonEmpty" },
+        "blocking": { "type": "boolean" },
+        "owner": { "type": "string", "minLength": 1 },
+        "provenanceIds": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/provenanceId" }
+        }
+      }
+    },
+    "nextAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "action",
+        "dependsOn",
+        "doneWhen",
+        "status",
+        "provenanceIds"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "action": { "$ref": "#/$defs/nonEmpty" },
+        "dependsOn": {
+          "type": "array",
+          "maxItems": 100,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "doneWhen": { "$ref": "#/$defs/nonEmpty" },
+        "status": { "enum": ["pending", "blocked", "done"] },
+        "provenanceIds": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/provenanceId" }
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reviewedBy",
+        "reviewedAt",
+        "scope",
+        "packageHash"
+      ],
+      "properties": {
+        "status": { "enum": ["pending", "approved", "rejected", "expired"] },
+        "reviewedBy": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "reviewedAt": { "type": ["string", "null"], "format": "date-time" },
+        "scope": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "packageHash": {
+          "type": ["string", "null"],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "ref", "hash", "trust", "observedAt"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": {
+          "enum": [
+            "goal",
+            "plan",
+            "git",
+            "test",
+            "approval",
+            "tool",
+            "text",
+            "review"
+          ]
+        },
+        "ref": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "trust": {
+          "enum": [
+            "user",
+            "policy",
+            "system",
+            "tool",
+            "assistant",
+            "untrusted",
+            "review"
+          ]
+        },
+        "observedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "status", "blocking", "reason"],
+      "properties": {
+        "field": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["missing", "unknown", "conflict", "stale"] },
+        "blocking": { "type": "boolean" },
+        "reason": { "type": "string", "minLength": 1 },
+        "adapter": { "type": "string" }
+      }
+    }
+  }
+}

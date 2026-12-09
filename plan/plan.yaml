@@ -388,6 +388,9 @@ tasks:
     outputs:
       - plugins/dsh-session-handoff
     evidence: docs/verification/D1.md
+    dod:
+      - Tool listed in isolated profile; bounded output; no write/session
+        creation; test passes.
   - id: D1-PREPARE
     phase: D1
     stream: dsh
@@ -402,6 +405,9 @@ tasks:
     outputs:
       - plugins/dsh-session-handoff
     evidence: docs/verification/D1.md
+    dod:
+      - Legacy prototype is explicitly marked legacy and cannot serve as
+        D1-DOGFOOD evidence.
   - id: D1-DOGFOOD
     phase: D1
     stream: dsh
@@ -595,6 +601,9 @@ tasks:
     outputs:
       - plugins/dsh-session-handoff
     evidence: docs/verification/D1.md
+    dod:
+      - Review card binds handoffId/packageHash and states that it is not
+        Continue authorization.
   - id: A3-MARKET
     phase: A3
     stream: release
@@ -613,7 +622,7 @@ tasks:
     stream: dsh
     title: 冻结 Handoff State Model 与阻断规则
     depends_on:
-      - D1-PROMPT
+      - D1-CONTRACTS
     owner: ai
     estimate:
       - 2
@@ -729,6 +738,28 @@ tasks:
         conflicts/stale, blind accuracy."
       - CI uses a deterministic scripted successor; no model dependency for the
         gate.
+  - id: D1-CONTRACTS
+    phase: D1
+    stream: dsh
+    title: 冻结 adapter、包映射、授权、redaction 与迁移契约
+    depends_on:
+      - D1-PROMPT
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - docs/design/D1_CONTRACTS.md
+      - packages/dsh-handoff/contracts.js
+      - protocol/v1/review.schema.json
+    evidence: docs/verification/D1.md
+    dod:
+      - Adapter result/timeout/error contract has executable tests.
+      - HSM artifact path and packageHash/stateHash mapping are explicit.
+      - Review record schema binds handoffId and packageHash and cannot be
+        model-approved.
+      - Redaction covers secrets, paths, headers and injection-looking text.
+      - Legacy/hsm engine migration and default-off rollout are explicit.
 milestones:
   - id: portable-v0.1
     title: Portable v0.1

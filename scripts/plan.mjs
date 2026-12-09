@@ -71,6 +71,14 @@ for (const task of tasks) {
   }
 }
 for (const task of tasks) {
+  if (
+    task.phase === "D1" &&
+    (!Array.isArray(task.dod) || task.dod.length === 0)
+  ) {
+    errors.push(`${task.id}: D1 task requires dod`);
+  }
+}
+for (const task of tasks) {
   for (const dep of task.depends_on) {
     if (!byId.has(dep)) {
       errors.push(`${task.id}: unknown dependency ${dep}`);
