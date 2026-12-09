@@ -2,10 +2,10 @@
 
 > 自动生成。来源：`plan/plan.yaml` + `workflow.yaml`。
 
-- 阶段：**P2-local**
-- 状态：**G2P passed 5/5; awaiting G3P authorization**
+- 阶段：**P2-complete**
+- 状态：**G3P passed; public v0.1.0 RC; awaiting G4P authorization**
 - 完成：**20/35**
-- 下一动作：request G3P public RC authorization
+- 下一动作：request G4P skill install/review authorization
 - 计划估算：**52.5–75 AI 小时**；人工：**2.5–3.5h**
 - 关键路径：**43.5–62h**
 - 可开始任务：`T0-PROBES`

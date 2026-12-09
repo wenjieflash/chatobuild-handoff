@@ -1,8 +1,11 @@
 # Portable v0.1.0 RC
 
-Status: prepared for G3P
+Status: G3P passed (public RC)
 
 - Tag: `v0.1.0`
+- Public URL: https://github.com/wenjieflash/chatobuild-handoff/releases/tag/v0.1.0
+- Repository: public
+- Main protection: force-push/deletion blocked; PR + `quality (22)`/`quality (24)` required
 - Skill tarball: `handoff-package-0.1.0.tar.gz`
 - SHA-256: `279051182b24982cff36ffde202690d3ec63d0432bd91449d7c89b60fa5d08e4`
 - SBOM: `SBOM.json`

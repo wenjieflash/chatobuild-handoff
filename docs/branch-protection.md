@@ -2,29 +2,26 @@
 
 ## 结论
 
-**已接受本地防护，远端服务端保护暂缓。**
+**远端 main 保护已启用。**
 
 - 决策人：wenjieflash
-- 决策日期：2026-12-09
-- 原因：GitHub 私有免费仓库不支持 branch protection / ruleset（API 返回 403）
-- 当前阶段：私有、单人开发
+- 启用时间：2026-12-09（G3P 公开 RC 时）
+- 仓库：`wenjieflash/chatobuild-handoff`，public
 
 ## 已生效
 
+- GitHub branch protection on `main`：
+  - 强制 PR；
+  - 必需检查：`quality (22)`、`quality (24)`；
+  - 禁止 force-push；
+  - 禁止删除分支；
+  - `enforce_admins: true`；
+  - 要求对话解决；
+  - 0 个强制 approve（单人阶段可自行合并 PR）。
 - [`.github/CODEOWNERS`](../.github/CODEOWNERS) 已提交。
-- [`.githooks/pre-push`](../.githooks/pre-push) 已安装：
-  - 默认阻止直接推送 `main`；
-  - 仅 `ALLOW_MAIN_PUSH=1` 可显式例外；
-  - 不替代 GitHub 服务端强制。
-- CI 必需检查：`quality (22)`、`quality (24)`。
+- [`.githooks/pre-push`](../.githooks/pre-push) 仍保留，作为本地纵深防护。
 
-## 明确的风险
+## 备注
 
-- 本地 hook 可被删除或绕过，不能约束其他 clone。
-- 没有服务端 force-push / 分支删除保护。
-- 单人阶段接受；多人协作或公开发布前必须升级为 GitHub Pro 或 public + branch protection。
-
-## 未来关闭方式
-
-1. 升级 GitHub Pro，然后应用 branch protection/ruleset。
-2. 走 G3 公开审查后转 public，再启用保护。
+- 公开 RC 前私有免费仓库无法启用服务端保护，该限制已通过 G3P 转 public 解除。
+- 分支保护不替代 review；单人阶段的 0 approve 是明确接受的风险。
