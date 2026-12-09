@@ -1,3 +1,5 @@
+import { redact } from "../handoff-core/src/redact/index.js";
+
 export const ADAPTER_CONTRACT_VERSION = 1;
 export const ADAPTER_TIMEOUT_MS = 5_000;
 export const ADAPTER_ERROR_CODES = Object.freeze({
@@ -130,4 +132,19 @@ export async function runAdapter(
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * Redact one source snippet before it can enter HSM.
+ *
+ * @param {string} text Source text.
+ * @returns {{ text: string, findings: Record<string, number>, total: number }} Redacted text.
+ */
+export function redactSourceText(text) {
+  const result = redact(text);
+  return {
+    text: String(result.value),
+    findings: result.findings,
+    total: result.total,
+  };
 }

@@ -69,3 +69,14 @@ await test("adapter timeout becomes a structured error", async () => {
   );
   assert.equal(value.errors[0]?.code, ADAPTER_ERROR_CODES.ADAPTER_TIMEOUT);
 });
+
+await test("source redaction removes secret, header and path material", async () => {
+  const { redactSourceText } =
+    await import("../../packages/dsh-handoff/contracts.js");
+  const result = redactSourceText(
+    "Authorization: Bearer abc123\nTOKEN=secret\n/Users/alice/private/file",
+  );
+  assert.ok(result.total >= 3);
+  assert.ok(result.text.includes("[REDACTED:"));
+  assert.ok(!result.text.includes("alice"));
+});
