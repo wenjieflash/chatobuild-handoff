@@ -69,3 +69,10 @@ await test("plan validation catches duplicate dependencies and missing status", 
     true,
   );
 });
+
+await test("state transitions fail closed on invalid edges", async () => {
+  const { transition } = await import("../core/index.js");
+  assert.equal(transition("planned", "ready"), "ready");
+  assert.equal(transition("executing", "recover"), "recovery-required");
+  assert.throws(() => transition("delivered", "start"), /invalid transition/);
+});

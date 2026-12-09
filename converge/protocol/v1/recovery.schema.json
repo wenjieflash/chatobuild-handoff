@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatobuild.dev/converge/v1/recovery.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["unitId", "attemptId", "state", "fencingToken", "createdAt"],
+  "properties": {
+    "unitId": { "type": "string", "minLength": 1 },
+    "attemptId": { "type": "string", "minLength": 1 },
+    "state": {
+      "enum": [
+        "DRAFT",
+        "INTENT",
+        "EFFECT_STARTED",
+        "EFFECT_OUTCOME_UNKNOWN",
+        "RECONCILING",
+        "COMMITTED",
+        "VERIFIED",
+        "ABANDONED",
+        "FAILED",
+        "BLOCKED"
+      ]
+    },
+    "fencingToken": { "type": "string", "minLength": 1 },
+    "approvalDigest": { "$ref": "#/$defs/hash" },
+    "externalIdentity": { "type": "string" },
+    "lastError": { "type": "string" },
+    "createdAt": { "type": "string", "format": "date-time" }
+  },
+  "$defs": { "hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } }
+}

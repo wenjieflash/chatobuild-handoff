@@ -1,1 +1,6 @@
-export { validatePlan, readyWorkUnits, invalidateEvidence } from "./kernel.js";
+export {
+  validatePlan,
+  readyWorkUnits,
+  invalidateEvidence,
+  transition,
+} from "./kernel.js";
