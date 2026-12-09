@@ -22,6 +22,7 @@
     "test-vectors",
     "eslint.config.js",
     ".dependency-cruiser.cjs",
-    "build"
+    "build",
+    "packages/dsh-probe"
   ]
 }

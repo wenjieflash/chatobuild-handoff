@@ -1,0 +1,3 @@
+- insert:
+    - id: handoff-t0-probe
+      name: "@chatobuild/dsh-probe"

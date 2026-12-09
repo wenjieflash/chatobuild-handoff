@@ -1,0 +1,31 @@
+# T0 Transaction Probe
+
+Status: partial live evidence; A1 still blocked
+
+Isolated profile: `/tmp/dsh-g1-home/profiles/g1-test`
+Runtime: DSH `0.2.2-rc.5`, packaged Desktop
+
+## Observed
+
+| Probe                           | Result                                           |
+| ------------------------------- | ------------------------------------------------ |
+| `sessions.create`               | `g1-probe-session`, seq 0, header cwd `/tmp`     |
+| `session.append("turn/start")`  | seq 1, snapshot length 1                         |
+| `sessions.flush(session)`       | `true`                                           |
+| `sessions.fork(session)`        | child `session-1`, inherited 1, seq 3            |
+| `agents.create` with empty seed | live agent `g1-agent-probe`, session seq 4       |
+| duplicate `agents.create`       | rejected: `session "g1-conflict" already exists` |
+
+Probe report: `/tmp/dsh-g1-probe.json` (temporary; not committed).
+No production profile was used.
+
+## Still unverified
+
+- cold reopen of the created agent/session;
+- restart/rollback around `agents.create`;
+- Typert Remote and Client invocation;
+- checkpoint seed ordering and system-header materialization;
+- requestId/lease behavior;
+- permission/model/preset copy.
+
+A1 MUST remain disabled until these are recorded.
