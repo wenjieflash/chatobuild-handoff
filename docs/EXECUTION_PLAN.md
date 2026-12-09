@@ -13,7 +13,7 @@
 
 ## 2. 当前状态
 
-- 完成：**20/38**
+- 完成：**22/38**
 - 进行中：**0**
 - 可立即开始：`T0-PROBES`、`P2-SKILLS-SH`
 - 计划总估算：**54.5–79 AI 小时**；人工主动参与：**3.5–5.5 小时**
@@ -29,7 +29,7 @@
 | P1 | Portable core | 6/6 | 11–14h | 0–0h |
 | P2 | Skill 与公开 RC | 2/3 | 5–6h | 1–2h |
 | T0 | DSH 运行时探针 | 0/2 | 3–4h | 0–0h |
-| D1 | DSH Preview/Prepare | 0/4 | 5–8h | 0–0h |
+| D1 | DSH Preview/Prepare | 2/4 | 5–8h | 0–0h |
 | A1 | Continue/恢复/Client | 0/6 | 8–14h | 0–0h |
 | A2 | 崩溃与真实 dogfood | 0/2 | 3–4h | 1–2h |
 | A3 | 发布身份与最终发布 | 0/3 | 3–5h | 1–1h |
@@ -39,7 +39,7 @@
 | 里程碑 | 状态 | 未完成任务 | 未通过门禁 |
 |---|---|---|---|
 | Portable v0.1 | **pending** | `P2-SKILLS-SH` | `G4P` |
-| DSH Prepare v0.2 | **pending** | `D1-PREVIEW`, `D1-PREPARE`, `D1-DOGFOOD`, `D1-PROMPT` | — |
+| DSH Prepare v0.2 | **pending** | `D1-PREVIEW`, `D1-DOGFOOD` | — |
 | Automated v1 | **pending** | `A1-JOURNAL`, `A1-CHILD`, `A1-CHECKPOINT`, `A1-CONTINUE`, `A1-CLIENT`, `A1-RECOVERY`, `A2-CRASH`, `A2-DOGFOOD`, `A3-ARTIFACTS`, `A3-PUBLISH`, `A3-MARKET` | `G2A`, `G3A`, `G4A`, `G5` |
 
 ## 4. 阶段依赖
@@ -123,9 +123,9 @@ flowchart LR
 | 任务 | Owner | 估算 | 依赖 | 状态 | 输出 / 证据 |
 |---|---|---:|---|---|---|
 | `D1-PREVIEW` 就绪快照与 Preview | ai | 1–2h | — | `T0-TOPOLOGY` | **planned** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
-| `D1-PREPARE` Prepare 适配与不可变包写入 | ai | 2–3h | — | `T0-TOPOLOGY`, `P1-CONFORMANCE` | **planned** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
+| `D1-PREPARE` Prepare 适配与不可变包写入 | ai | 2–3h | — | `T0-TOPOLOGY`, `P1-CONFORMANCE` | **done** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
 | `D1-DOGFOOD` DSH Prepare 个人可用 dogfood | joint | 1–1h | — | `D1-PREVIEW`, `D1-PREPARE`, `D1-PROMPT` | **planned** | docs/verification/D1.md；`docs/verification/D1.md` |
-| `D1-PROMPT` 固定人工续接提示与审核卡 | ai | 1–2h | — | `D1-PREPARE` | **planned** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
+| `D1-PROMPT` 固定人工续接提示与审核卡 | ai | 1–2h | — | `D1-PREPARE` | **done** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
 
 ### A1 — Continue/恢复/Client
 

@@ -4,7 +4,7 @@
 
 - 阶段：**P2-complete**
 - 状态：**G3P passed; public v0.1.0 RC; awaiting G4P authorization**
-- 完成：**20/38**
+- 完成：**22/38**
 - 下一动作：request G4P skill install/review authorization
 - 计划估算：**54.5–79 AI 小时**；人工：**3.5–5.5h**
 - 关键路径：**45.5–66h**
