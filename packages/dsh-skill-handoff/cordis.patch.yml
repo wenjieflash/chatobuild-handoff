@@ -1,0 +1,3 @@
+- insert:
+    - id: handoff-skill-register
+      name: "@chatobuild/dsh-skill-handoff"

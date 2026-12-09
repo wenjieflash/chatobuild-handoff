@@ -26,3 +26,27 @@ office-xlsx
 ## Conclusion
 
 The Skill tree itself validates and runs offline, but the test profile does not discover this root. G4P is NOT passed. No production profile was touched.
+
+## Runtime registration result
+
+After installing the isolated skill-registration bridge and booting with `HANDOFF_SKILL_DIR=/tmp/g4p-skill`:
+
+```text
+skills.list.scoped:
+  handoff-package
+  office
+  office-docx
+  office-pptx
+  office-xlsx
+```
+
+`handoff-package`:
+
+```text
+provider: runtime
+resourceBase: directory /tmp/g4p-skill
+modelInvocable: true
+userInvocable: true
+```
+
+This confirms the isolated Skill installation is discoverable and executable against the built tree. It is NOT a human G4P approval; the review still needs to confirm install ergonomics and content.
