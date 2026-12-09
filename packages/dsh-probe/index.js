@@ -1,4 +1,5 @@
 import { writeFile } from "node:fs/promises";
+import { prepareHandoff } from "../dsh-handoff/handoff-prepare.js";
 
 export const name = "dsh-probe";
 export const inject = [
@@ -488,6 +489,39 @@ async function probeReopen(ctx, steps) {
 }
 
 /**
+ * Probe D1 prepare against a real repository task.
+ *
+ * @param {{ sessions: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after prepare.
+ */
+async function probePrepare(ctx, steps) {
+  const session = ctx.sessions.create(`d1-dogfood-${Date.now()}`, {
+    meta: { cwd: process.cwd() },
+  });
+  session.append(
+    "user/message",
+    {
+      id: `d1-user-${Date.now()}`,
+      role: "user",
+      source: { kind: "user" },
+      content: [
+        {
+          type: "text",
+          text: "把 DESIGN 三里程碑映射到 plan.yaml，补 P2-SKILLS-SH/D1-PROMPT/A3-MARKET，并禁止任务完成即里程碑完成。",
+        },
+      ],
+    },
+    { surfaceOp: "append" },
+  );
+  await step(steps, "d1.prepare", async () => {
+    const result = await prepareHandoff(session, { maxMessages: 10 });
+    return result;
+  });
+  session[Symbol.dispose]?.();
+}
+
+/**
  * Default probe set.
  *
  * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
@@ -511,6 +545,7 @@ const probeModes = {
   "request-id": probeRequestId,
   copy: probeCopy,
   skills: probeSkills,
+  prepare: probePrepare,
 };
 
 /**

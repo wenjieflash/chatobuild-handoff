@@ -14,7 +14,7 @@
 ## 2. 当前状态
 
 - 完成：**22/38**
-- 进行中：**0**
+- 进行中：**1**
 - 可立即开始：`T0-PROBES`、`P2-SKILLS-SH`
 - 计划总估算：**54.5–79 AI 小时**；人工主动参与：**3.5–5.5 小时**
 - 关键路径：**45.5–66 AI 小时**
@@ -124,7 +124,7 @@ flowchart LR
 |---|---|---:|---|---|---|
 | `D1-PREVIEW` 就绪快照与 Preview | ai | 1–2h | — | `T0-TOPOLOGY` | **planned** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
 | `D1-PREPARE` Prepare 适配与不可变包写入 | ai | 2–3h | — | `T0-TOPOLOGY`, `P1-CONFORMANCE` | **done** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
-| `D1-DOGFOOD` DSH Prepare 个人可用 dogfood | joint | 1–1h | — | `D1-PREVIEW`, `D1-PREPARE`, `D1-PROMPT` | **planned** | docs/verification/D1.md；`docs/verification/D1.md` |
+| `D1-DOGFOOD` DSH Prepare 个人可用 dogfood | joint | 1–1h | — | `D1-PREVIEW`, `D1-PREPARE`, `D1-PROMPT` | **active** | docs/verification/D1.md；`docs/verification/D1.md` |
 | `D1-PROMPT` 固定人工续接提示与审核卡 | ai | 1–2h | — | `D1-PREPARE` | **done** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
 
 ### A1 — Continue/恢复/Client
