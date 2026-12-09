@@ -409,6 +409,7 @@ tasks:
     depends_on:
       - D1-PREVIEW
       - D1-PREPARE
+      - D1-PROMPT
     owner: joint
     estimate:
       - 1
@@ -544,7 +545,7 @@ tasks:
     stream: release
     title: 最终发布与干净 profile Discover
     depends_on:
-      - A3-ARTIFACTS
+      - A3-MARKET
     owner: human
     estimate:
       - 0
@@ -555,3 +556,80 @@ tasks:
     human_estimate:
       - 1
       - 1
+  - id: P2-SKILLS-SH
+    phase: P2
+    stream: release
+    title: skills.sh 发布与索引证据
+    depends_on:
+      - P2-RELEASE
+    owner: human
+    estimate:
+      - 0
+      - 0
+    human_estimate:
+      - 1
+      - 2
+    outputs:
+      - docs/verification/skills-sh.md
+    evidence: docs/verification/skills-sh.md
+  - id: D1-PROMPT
+    phase: D1
+    stream: dsh
+    title: 固定人工续接提示与审核卡
+    depends_on:
+      - D1-PREPARE
+    owner: ai
+    estimate:
+      - 1
+      - 2
+    outputs:
+      - plugins/dsh-session-handoff
+    evidence: docs/verification/D1.md
+  - id: A3-MARKET
+    phase: A3
+    stream: release
+    title: 市场/索引 Discover 证据
+    depends_on:
+      - A3-ARTIFACTS
+    owner: ai
+    estimate:
+      - 1
+      - 2
+    outputs:
+      - docs/verification/market.md
+    evidence: docs/verification/market.md
+milestones:
+  - id: portable-v0.1
+    title: Portable v0.1
+    design_ref: docs/DESIGN.md#portable-v01
+    human: true
+    requires_phases:
+      - P1
+      - P2
+    requires_gates:
+      - G2P
+      - G3P
+      - G4P
+    evidence: docs/verification/release.md
+  - id: dsh-prepare-v0.2
+    title: DSH Prepare v0.2
+    design_ref: docs/DESIGN.md#dsh-prepare-v02
+    human: true
+    requires_phases:
+      - D1
+    requires_gates: []
+    evidence: docs/verification/D1.md
+  - id: automated-v1
+    title: Automated v1
+    design_ref: docs/DESIGN.md#automated-v1
+    human: true
+    requires_phases:
+      - A1
+      - A2
+      - A3
+    requires_gates:
+      - G2A
+      - G3A
+      - G4A
+      - G5
+    evidence: docs/verification/A3.md

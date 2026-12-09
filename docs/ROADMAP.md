@@ -10,10 +10,10 @@
 | P1 | Portable core | 11–14h |
 | P2 | Skill 与公开 RC | 5–6h |
 | T0 | DSH 运行时探针 | 3–4h |
-| D1 | DSH Preview/Prepare | 4–6h |
+| D1 | DSH Preview/Prepare | 5–8h |
 | A1 | Continue/恢复/Client | 8–14h |
 | A2 | 崩溃与真实 dogfood | 3–4h |
-| A3 | 发布身份与最终发布 | 2–3h |
+| A3 | 发布身份与最终发布 | 3–5h |
 
 ## 价值顺序
 

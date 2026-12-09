@@ -13,11 +13,11 @@
 
 ## 2. 当前状态
 
-- 完成：**20/35**
+- 完成：**20/38**
 - 进行中：**0**
-- 可立即开始：`T0-PROBES`
-- 计划总估算：**52.5–75 AI 小时**；人工主动参与：**2.5–3.5 小时**
-- 关键路径：**43.5–62 AI 小时**
+- 可立即开始：`T0-PROBES`、`P2-SKILLS-SH`
+- 计划总估算：**54.5–79 AI 小时**；人工主动参与：**3.5–5.5 小时**
+- 关键路径：**45.5–66 AI 小时**
 - 当前阶段：**P2-complete**；G3P passed; public v0.1.0 RC; awaiting G4P authorization
 - 下一动作：request G4P skill install/review authorization
 
@@ -27,21 +27,29 @@
 | P0 | 产品与追溯 | 4/4 | 3–4h | 0.5–0.5h |
 | Q0 | 质量与 CI 基线 | 4/4 | 5.5–8h | 0–0h |
 | P1 | Portable core | 6/6 | 11–14h | 0–0h |
-| P2 | Skill 与公开 RC | 2/2 | 5–6h | 0–0h |
+| P2 | Skill 与公开 RC | 2/3 | 5–6h | 1–2h |
 | T0 | DSH 运行时探针 | 0/2 | 3–4h | 0–0h |
-| D1 | DSH Preview/Prepare | 0/3 | 4–6h | 0–0h |
+| D1 | DSH Preview/Prepare | 0/4 | 5–8h | 0–0h |
 | A1 | Continue/恢复/Client | 0/6 | 8–14h | 0–0h |
 | A2 | 崩溃与真实 dogfood | 0/2 | 3–4h | 1–2h |
-| A3 | 发布身份与最终发布 | 0/2 | 2–3h | 1–1h |
+| A3 | 发布身份与最终发布 | 0/3 | 3–5h | 1–1h |
 
-## 3. 阶段依赖
+## 3. 里程碑
+
+| 里程碑 | 状态 | 未完成任务 | 未通过门禁 |
+|---|---|---|---|
+| Portable v0.1 | **pending** | `P2-SKILLS-SH` | `G4P` |
+| DSH Prepare v0.2 | **pending** | `D1-PREVIEW`, `D1-PREPARE`, `D1-DOGFOOD`, `D1-PROMPT` | — |
+| Automated v1 | **pending** | `A1-JOURNAL`, `A1-CHILD`, `A1-CHECKPOINT`, `A1-CONTINUE`, `A1-CLIENT`, `A1-RECOVERY`, `A2-CRASH`, `A2-DOGFOOD`, `A3-ARTIFACTS`, `A3-PUBLISH`, `A3-MARKET` | `G2A`, `G3A`, `G4A`, `G5` |
+
+## 4. 阶段依赖
 
 ```mermaid
 flowchart LR
   S0 --> P0 --> Q0 --> P1 --> P2 --> T0 --> D1 --> A1 --> A2 --> A3
 ```
 
-## 4. 门禁
+## 5. 门禁
 
 | Gate | 内容 | 人工 | 前置任务 | 当前状态 |
 |---|---|---:|---|---|
@@ -55,7 +63,7 @@ flowchart LR
 | G4A | 既有 Skill 兼容核验 | 是 | `A2-DOGFOOD` | 未就绪 |
 | G5 | npm/索引/发布授权 | 是 | `A3-ARTIFACTS` | 未就绪 |
 
-## 5. 任务
+## 6. 任务
 
 ### S0 — 规格冻结
 
@@ -101,6 +109,7 @@ flowchart LR
 |---|---|---:|---|---|---|
 | `P2-SKILL` 自包含 handoff-package Skill | ai | 2–3h | — | `P1-CONFORMANCE` | **done** | skills/handoff-package；`reports/skill` |
 | `P2-RELEASE` 公开 RC、Skill 安装、哈希归档 | joint | 3–3h | — | `P2-SKILL` | **done** | docs/verification/release.md；`docs/verification/release.md` |
+| `P2-SKILLS-SH` skills.sh 发布与索引证据 | human | 0–0h | 1–2h | `P2-RELEASE` | **planned** | docs/verification/skills-sh.md；`docs/verification/skills-sh.md` |
 
 ### T0 — DSH 运行时探针
 
@@ -115,7 +124,8 @@ flowchart LR
 |---|---|---:|---|---|---|
 | `D1-PREVIEW` 就绪快照与 Preview | ai | 1–2h | — | `T0-TOPOLOGY` | **planned** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
 | `D1-PREPARE` Prepare 适配与不可变包写入 | ai | 2–3h | — | `T0-TOPOLOGY`, `P1-CONFORMANCE` | **planned** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
-| `D1-DOGFOOD` DSH Prepare 个人可用 dogfood | joint | 1–1h | — | `D1-PREVIEW`, `D1-PREPARE` | **planned** | docs/verification/D1.md；`docs/verification/D1.md` |
+| `D1-DOGFOOD` DSH Prepare 个人可用 dogfood | joint | 1–1h | — | `D1-PREVIEW`, `D1-PREPARE`, `D1-PROMPT` | **planned** | docs/verification/D1.md；`docs/verification/D1.md` |
+| `D1-PROMPT` 固定人工续接提示与审核卡 | ai | 1–2h | — | `D1-PREPARE` | **planned** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
 
 ### A1 — Continue/恢复/Client
 
@@ -140,9 +150,10 @@ flowchart LR
 | 任务 | Owner | 估算 | 依赖 | 状态 | 输出 / 证据 |
 |---|---|---:|---|---|---|
 | `A3-ARTIFACTS` tarball/身份/SBOM/索引 | ai | 2–3h | — | `A2-DOGFOOD` | **planned** | docs/verification/release.md；`docs/verification/release.md` |
-| `A3-PUBLISH` 最终发布与干净 profile Discover | human | 0–0h | 1–1h | `A3-ARTIFACTS` | **planned** | docs/verification/A3.md；`docs/verification/A3.md` |
+| `A3-PUBLISH` 最终发布与干净 profile Discover | human | 0–0h | 1–1h | `A3-MARKET` | **planned** | docs/verification/A3.md；`docs/verification/A3.md` |
+| `A3-MARKET` 市场/索引 Discover 证据 | ai | 1–2h | — | `A3-ARTIFACTS` | **planned** | docs/verification/market.md；`docs/verification/market.md` |
 
-## 6. 关键路径
+## 7. 关键路径
 
 ```text
 S0-PROTOCOL (3–4h)
@@ -179,6 +190,8 @@ T0-TOPOLOGY (1–1h)
   ↓
 D1-PREPARE (2–3h)
   ↓
+D1-PROMPT (1–2h)
+  ↓
 D1-DOGFOOD (1–1h)
   ↓
 A1-JOURNAL (1–2h)
@@ -196,9 +209,11 @@ A2-CRASH (3–4h)
 A2-DOGFOOD (0–0h)
   ↓
 A3-ARTIFACTS (2–3h)
+  ↓
+A3-MARKET (1–2h)
 ```
 
-## 7. 计划纪律
+## 8. 计划纪律
 
 - 状态只在 `workflow.yaml` 更新；任务、依赖、估算只在 `plan/plan.yaml` 更新。
 - 完成任务必须提交对应 evidence；没有 evidence 的 done 由 `pnpm plan:check` 和代码审查阻断。

@@ -9,6 +9,7 @@
 | [UX_SPEC.md](./UX_SPEC.md)                             | Client 状态机、审核 UI、错误、无障碍、国际化 |
 | [OPERATIONS.md](./OPERATIONS.md)                       | 发布信任、数据生命周期、SLO、支持与 EOL      |
 | [EXECUTION_PLAN.md](./EXECUTION_PLAN.md)               | 阶段、门禁、Work Order 与估算                |
+| [MILESTONES.md](./MILESTONES.md)                       | DESIGN 三里程碑状态、缺口与验收证据          |
 | [../protocol/v1/README.md](../protocol/v1/README.md)   | 规范性线路协议与 schema                      |
 | [../CODE_QUALITY.md](../CODE_QUALITY.md)               | 代码质量指标、CI 门禁与 waiver               |
 | [TRACEABILITY.md](./TRACEABILITY.md)                   | 需求 ID → owner → 证据矩阵                   |

@@ -5,6 +5,7 @@
 - [docs/EXECUTION_PLAN.md](../docs/EXECUTION_PLAN.md)
 - [docs/PLAN-DASHBOARD.md](../docs/PLAN-DASHBOARD.md)
 - [docs/GATES.md](../docs/GATES.md)
+- [docs/MILESTONES.md](../docs/MILESTONES.md)
 - [docs/ROADMAP.md](../docs/ROADMAP.md)
 
 ## Commands
@@ -21,4 +22,5 @@ pnpm plan:check   # CI: fail if generated views are stale or DAG invalid
 - Dependencies must form a DAG; the generator fails on cycles or unknown IDs.
 - Estimates are AI-effective-hour ranges and exclude external waits.
 - Critical path is computed from the maximum-estimate predecessor chain, not manually narrated.
+- `milestones` maps DESIGN milestones to tasks/gates; task completion never marks a human milestone complete.
 - Task scope changes update `plan/plan.yaml`; detail changes update the owning Work Order.

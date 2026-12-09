@@ -1,7 +1,8 @@
 /**
  * @typedef {{ id: string, phase: string, stream: string, title: string, depends_on: string[], owner: string, estimate: [number, number], human_estimate?: [number, number], outputs: string[], evidence: string }} Task
  * @typedef {{ id: string, title: string, human: boolean, after: string[] }} Gate
- * @typedef {{ tasks: Task[], gates: Gate[], updated: string, version: number, unit: string, principles: string[] }} Plan
+ * @typedef {{ id: string, title: string, design_ref: string, human: boolean, requires_phases?: string[], requires_tasks?: string[], requires_gates: string[], evidence: string }} Milestone
+ * @typedef {{ tasks: Task[], gates: Gate[], milestones?: Milestone[], updated: string, version: number, unit: string, principles: string[] }} Plan
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -18,6 +19,7 @@ const outputs = {
   dashboard: path.join(root, "docs", "PLAN-DASHBOARD.md"),
   gates: path.join(root, "docs", "GATES.md"),
   roadmap: path.join(root, "docs", "ROADMAP.md"),
+  milestones: path.join(root, "docs", "MILESTONES.md"),
 };
 /** @type {string[]} */
 const phases = ["S0", "P0", "Q0", "P1", "P2", "T0", "D1", "A1", "A2", "A3"];
@@ -38,6 +40,7 @@ const phaseTitles = {
 const plan = /** @type {Plan} */ (YAML.parse(readFileSync(planPath, "utf8")));
 const workflow = YAML.parse(readFileSync(workflowPath, "utf8"));
 const tasks = plan.tasks;
+const milestones = plan.milestones ?? [];
 const statuses = workflow.tasks ?? {};
 const byId = new Map();
 const errors = [];
@@ -64,6 +67,29 @@ for (const task of tasks) {
     if (!byId.has(dep)) {
       errors.push(`${task.id}: unknown dependency ${dep}`);
     }
+  }
+}
+for (const milestone of milestones) {
+  for (const phase of milestone.requires_phases ?? []) {
+    if (!phases.includes(phase)) {
+      errors.push(`${milestone.id}: unknown phase ${phase}`);
+    }
+  }
+  for (const id of milestone.requires_tasks ?? []) {
+    if (!byId.has(id)) {
+      errors.push(`${milestone.id}: unknown task ${id}`);
+    }
+  }
+  for (const id of milestone.requires_gates) {
+    if (!(plan.gates ?? []).some((gate) => gate.id === id)) {
+      errors.push(`${milestone.id}: unknown gate ${id}`);
+    }
+  }
+  if (
+    (milestone.requires_phases ?? []).length === 0 &&
+    (milestone.requires_tasks ?? []).length === 0
+  ) {
+    errors.push(`${milestone.id}: no tasks or phases`);
   }
 }
 const visiting = new Set();
@@ -131,6 +157,30 @@ critical.reverse();
 function statusOf(/** @type {string} */ id) {
   return statuses[id] ?? "planned";
 }
+function gatePassed(/** @type {string} */ id) {
+  const status = workflow.gates?.[id]?.status;
+  return status === "passed" || status === "approved";
+}
+function milestoneTaskList(/** @type {Milestone} */ milestone) {
+  const phases = new Set(milestone.requires_phases ?? []);
+  const ids = new Set(milestone.requires_tasks ?? []);
+  return tasks.filter((task) => phases.has(task.phase) || ids.has(task.id));
+}
+function milestoneInfo(/** @type {Milestone} */ milestone) {
+  const scoped = milestoneTaskList(milestone);
+  const missingTasks = scoped
+    .filter((task) => statusOf(task.id) !== "done")
+    .map((task) => task.id);
+  const missingGates = milestone.requires_gates.filter((id) => !gatePassed(id));
+  const approved = workflow.milestones?.[milestone.id]?.status === "approved";
+  if (missingTasks.length === 0 && missingGates.length === 0) {
+    if (milestone.human && !approved) {
+      return { status: "awaiting-human", missingTasks, missingGates, scoped };
+    }
+    return { status: "complete", missingTasks, missingGates, scoped };
+  }
+  return { status: "pending", missingTasks, missingGates, scoped };
+}
 function phaseRange(/** @type {string} */ phase) {
   const scoped = tasks.filter((task) => task.phase === phase);
   return {
@@ -182,6 +232,24 @@ const humanMax = tasks.reduce(
 );
 const criticalMin = dp.get(endId).min;
 const criticalMax = dp.get(endId).max;
+const milestoneRows = milestones.map((milestone) => {
+  const info = milestoneInfo(milestone);
+  return `| ${milestone.id} | ${milestone.title} | ${info.status} | ${info.missingTasks.length ? info.missingTasks.map((id) => `\`${id}\``).join(", ") : "—"} | ${info.missingGates.length ? info.missingGates.map((id) => `\`${id}\``).join(", ") : "—"} | \`${milestone.evidence}\` |`;
+});
+const milestoneMarkdown = `# 里程碑
+
+> 自动生成。来源：\`plan/plan.yaml\` + \`workflow.yaml\`。任务完成不等于里程碑完成；人工里程碑必须由 \`workflow.milestones.<id>.status: approved\` 显式批准。
+
+| 里程碑 | DESIGN | 状态 | 未完成任务 | 未通过门禁 | 证据 |
+|---|---|---|---|---|---|
+${milestoneRows.join("\n")}
+
+## 状态规则
+
+- \`pending\`：仍有任务或门禁未完成。
+- \`awaiting-human\`：任务与门禁已完成，等待人工里程碑批准。
+- \`complete\`：任务、门禁、人工批准均满足。
+`;
 
 const header = `# 执行计划
 
@@ -211,14 +279,25 @@ ${phases
   })
   .join("\n")}
 
-## 3. 阶段依赖
+## 3. 里程碑
+
+| 里程碑 | 状态 | 未完成任务 | 未通过门禁 |
+|---|---|---|---|
+${milestones
+  .map((milestone) => {
+    const info = milestoneInfo(milestone);
+    return `| ${milestone.title} | **${info.status}** | ${info.missingTasks.length ? info.missingTasks.map((id) => `\`${id}\``).join(", ") : "—"} | ${info.missingGates.length ? info.missingGates.map((id) => `\`${id}\``).join(", ") : "—"} |`;
+  })
+  .join("\n")}
+
+## 4. 阶段依赖
 
 \`\`\`mermaid
 flowchart LR
   S0 --> P0 --> Q0 --> P1 --> P2 --> T0 --> D1 --> A1 --> A2 --> A3
 \`\`\`
 
-## 4. 门禁
+## 5. 门禁
 
 | Gate | 内容 | 人工 | 前置任务 | 当前状态 |
 |---|---|---:|---|---|
@@ -229,17 +308,17 @@ ${(plan.gates ?? [])
   })
   .join("\n")}
 
-## 5. 任务
+## 6. 任务
 
 ${phases.map((phase) => `### ${phase} — ${phaseTitles[phase]}\n\n${tableFor(phase).join("\n")}`).join("\n\n")}
 
-## 6. 关键路径
+## 7. 关键路径
 
 \`\`\`text
 ${critical.map((id) => `${id} (${byId.get(id).estimate[0]}–${byId.get(id).estimate[1]}h)`).join("\n  ↓\n")}
 \`\`\`
 
-## 7. 计划纪律
+## 8. 计划纪律
 
 - 状态只在 \`workflow.yaml\` 更新；任务、依赖、估算只在 \`plan/plan.yaml\` 更新。
 - 完成任务必须提交对应 evidence；没有 evidence 的 done 由 \`pnpm plan:check\` 和代码审查阻断。
@@ -259,6 +338,7 @@ const dashboard = `# 计划仪表盘
 - 计划估算：**${totalMin}–${totalMax} AI 小时**；人工：**${humanMin}–${humanMax}h**
 - 关键路径：**${criticalMin}–${criticalMax}h**
 - 可开始任务：${ready.length ? ready.map((task) => `\`${task.id}\``).join("、") : "无"}
+- 里程碑：${milestones.map((milestone) => `**${milestone.id}** ${milestoneInfo(milestone).status}`).join("；")}
 
 ## 门禁
 
@@ -303,6 +383,7 @@ for (const [key, content] of Object.entries({
   dashboard,
   gates,
   roadmap,
+  milestones: milestoneMarkdown,
 })) {
   const outputPath = /** @type {string} */ (outputs[key]);
   if (process.argv.includes("--check")) {
