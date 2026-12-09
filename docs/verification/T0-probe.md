@@ -114,3 +114,29 @@ approval/policy
 On resume, DSH appended `session/end-seed`; final seq 11.
 
 Both resumed successfully. Therefore the two-event seed from the previous probe was invalid; A1 MUST use a structural seed with turn/step events. Rollback and requestId probes remain open.
+
+## Forced create failure: live rollback vs cold residue
+
+`agents.create` was called with a structural seed and a `setup` callback that throws.
+
+Immediately after the rejection:
+
+```text
+rejected: true
+error: forced setup failure
+liveAgentAfterFailure: false
+liveSessionAfterFailure: false
+```
+
+After a profile restart:
+
+```text
+agents.resume({ resumeSessionId: "g1-rollback" })
+→ resumed: true, id: g1-rollback
+```
+
+Conclusion: a failed create is **live-rolled-back but not cold-rolled-back**. The durable session remains resumable. A1 MUST:
+
+- treat create failure as `RECOVERY_REQUIRED`, not “not created”;
+- reconcile the preallocated child id on restart;
+- never blindly retry `agents.create` with the same id.

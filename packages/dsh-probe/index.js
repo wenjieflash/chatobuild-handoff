@@ -26,6 +26,63 @@ async function step(steps, name, operation) {
 }
 
 /**
+ * Probe forced agents.create failure and rollback.
+ *
+ * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after probes.
+ */
+async function probeRollback(ctx, steps) {
+  await step(steps, "agents.create.rollback", async () => {
+    const seed = buildStructuralSeed(ctx, "rollback", false);
+    try {
+      await ctx.agents.create({
+        sessionId: "g1-rollback",
+        seed,
+        inheritedEventCount: 0,
+        meta: { cwd: "/tmp", isSeeded: false },
+        setup() {
+          throw new Error("forced setup failure");
+        },
+      });
+      return { rejected: false };
+    } catch (error) {
+      return {
+        rejected: true,
+        error: error instanceof Error ? error.message : String(error),
+        liveAgentAfterFailure: ctx.agents.get("g1-rollback") !== undefined,
+        liveSessionAfterFailure: ctx.sessions.get("g1-rollback") !== undefined,
+      };
+    }
+  });
+}
+
+/**
+ * Cold-reopen the rolled-back child id.
+ *
+ * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after probes.
+ */
+async function probeRollbackReopen(ctx, steps) {
+  await step(steps, "agents.create.rollback.cold", async () => {
+    try {
+      const handle = await ctx.agents.resume({
+        resumeSessionId: "g1-rollback",
+      });
+      const result = { resumed: true, id: handle.agent.id };
+      await handle.dispose();
+      return result;
+    } catch (error) {
+      return {
+        resumed: false,
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
+  });
+}
+
+/**
  * Probe cold reread of the seed-created child.
  *
  * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
@@ -340,6 +397,10 @@ async function probe(ctx) {
     await probeSeedV2(ctx, steps);
   } else if (process.env.DSH_PROBE_MODE === "seed-v2-reopen") {
     await probeSeedV2Reopen(ctx, steps);
+  } else if (process.env.DSH_PROBE_MODE === "rollback") {
+    await probeRollback(ctx, steps);
+  } else if (process.env.DSH_PROBE_MODE === "rollback-reopen") {
+    await probeRollbackReopen(ctx, steps);
   } else {
     await probeSession(ctx, steps);
     await probeAgents(ctx, steps);
