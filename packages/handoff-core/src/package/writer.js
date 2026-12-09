@@ -142,6 +142,7 @@ async function persistPackage(packageDir, bytes) {
 export async function writePackage(input) {
   const bytes = buildPackage(input);
   const packageDir = path.resolve(input.directory);
+  await mkdir(path.dirname(packageDir), { recursive: true });
   try {
     await mkdir(packageDir);
   } catch (error) {

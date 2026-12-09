@@ -198,3 +198,19 @@ await test("tampered committed identity fails verification", async () => {
   });
   await rm(path.dirname(directory), { recursive: true, force: true });
 });
+
+await test("creates a missing parent directory", async () => {
+  const parent = await mkdtemp(path.join(tmpdir(), "handoff-parent-"));
+  const directory = path.join(parent, "nested", "handoff");
+  const content = await read("content/valid-01.json");
+  const evidence = await read("evidence/valid-01.json");
+  const result = await writePackage({
+    directory,
+    content,
+    evidence,
+    manifest: manifestBase(content.handoffId),
+    validator: createSchemaValidator(schemaDir),
+  });
+  assert.equal(result.writeOrder.at(-1), "COMMITTED.json");
+  await rm(parent, { recursive: true, force: true });
+});
