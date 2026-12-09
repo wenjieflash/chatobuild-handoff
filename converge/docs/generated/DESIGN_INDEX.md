@@ -35,10 +35,10 @@
 
 ## Gates
 
-- **DESIGN_BASELINE_ACCEPTANCE**（human）：contract-valid, risk-register-valid, work-plan-valid
-- **TECHNICAL_VERIFICATION**（technical）：quality-report, independent-verifier, artifact-hashes
-- **REAL_DOGFOOD**（human）：artifact-verified, reviewer-checklist
-- **PUBLIC_RELEASE**（human）：reproducible-build, sbom, cold-install, public-evidence
+- **DESIGN_BASELINE_ACCEPTANCE**（human）：contract-valid,risk-register-valid,work-plan-valid
+- **TECHNICAL_VERIFICATION**（technical）：quality-report,independent-verifier,artifact-hashes
+- **REAL_DOGFOOD**（human）：artifact-verified,reviewer-checklist
+- **PUBLIC_RELEASE**（human）：reproducible-build,sbom,cold-install,public-evidence
 
 ## Traceability
 
