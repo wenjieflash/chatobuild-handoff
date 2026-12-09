@@ -2,7 +2,7 @@
 
 Status: partial live evidence; A1 still blocked
 
-Isolated profile: `/tmp/dsh-g1-home/profiles/g1-test`
+Isolated profile: `/tmp/dsh-g1-probe2/profiles/g1-test`
 Runtime: DSH `0.2.2-rc.5`, packaged Desktop
 
 ## Observed

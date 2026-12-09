@@ -89,20 +89,26 @@ async function probeAgents(ctx, steps) {
     return result;
   });
   await step(steps, "agents.create.conflict", async () => {
+    const sessionId = `g1-conflict-${Date.now()}`;
     const first = await ctx.agents.create({
-      sessionId: "g1-conflict",
+      sessionId,
       seed: [],
       inheritedEventCount: 0,
       meta: { cwd: "/tmp", isSeeded: false },
     });
     try {
       await ctx.agents.create({
-        sessionId: "g1-conflict",
+        sessionId,
         seed: [],
         inheritedEventCount: 0,
         meta: { cwd: "/tmp", isSeeded: false },
       });
       return { conflictRejected: false };
+    } catch (error) {
+      return {
+        conflictRejected: true,
+        error: error instanceof Error ? error.message : String(error),
+      };
     } finally {
       await first.dispose();
     }
