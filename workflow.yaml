@@ -23,7 +23,8 @@ completed:
   - P0-work-order-evidence
   - P0-product-signoff
 open_items:
-  - G2P-portable-dogfood
+  - G2P-portable-dogfood (1/5 accepted; 4 awaiting review)
+  - G3P-public-rc
 next_action: G2P dogfood and G3P public RC authorization
 evidence:
   s0_review: docs/work-orders/S0-review.md
