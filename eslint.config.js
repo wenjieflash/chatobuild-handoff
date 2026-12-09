@@ -122,6 +122,7 @@ export default [
     files: [
       "test/skill/**/*.js",
       "test/release/**/*.js",
+      "packages/dsh-probe/**/*.js",
       "test/probe/**/*.js",
       "skills/**/*.mjs",
     ],

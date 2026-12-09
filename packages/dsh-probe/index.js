@@ -1,0 +1,142 @@
+import { writeFile } from "node:fs/promises";
+
+export const name = "dsh-probe";
+export const inject = ["sessions", "agents"];
+
+const reportPath = process.env.DSH_PROBE_REPORT ?? "/tmp/dsh-g1-probe.json";
+
+/**
+ * Record one probe step.
+ *
+ * @param {Array<Record<string, unknown>>} steps Steps.
+ * @param {string} name Step name.
+ * @param {() => Promise<Record<string, unknown>>} operation Operation.
+ * @returns {Promise<void>} Resolves after recording.
+ */
+async function step(steps, name, operation) {
+  try {
+    steps.push({ name, ok: true, result: await operation() });
+  } catch (error) {
+    steps.push({
+      name,
+      ok: false,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+/**
+ * Probe session primitives.
+ *
+ * @param {{ sessions: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after probes.
+ */
+async function probeSession(ctx, steps) {
+  const session = ctx.sessions.create("g1-probe-session", {
+    meta: { cwd: "/tmp" },
+  });
+  await step(steps, "sessions.create", async () => ({
+    id: session.id,
+    seq: session.seq,
+    header: session.header,
+  }));
+  await step(steps, "session.append", async () => {
+    const events = session.append("turn/start", { turn: 1 });
+    return {
+      count: events.length,
+      seq: session.seq,
+      snapshot: session.snapshotEvents().length,
+    };
+  });
+  await step(steps, "session.flush", async () => ({
+    result: await ctx.sessions.flush(session),
+  }));
+  await step(steps, "sessions.fork", async () => {
+    const child = ctx.sessions.fork(session);
+    const result = {
+      id: child.id,
+      inherited: child.inheritedEventCount,
+      seq: child.seq,
+    };
+    child[Symbol.dispose]?.();
+    return result;
+  });
+}
+
+/**
+ * Probe agent creation and conflict rejection.
+ *
+ * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after probes.
+ */
+async function probeAgents(ctx, steps) {
+  await step(steps, "agents.create", async () => {
+    const handle = await ctx.agents.create({
+      sessionId: "g1-agent-probe",
+      seed: [],
+      inheritedEventCount: 0,
+      meta: { cwd: "/tmp", isSeeded: false },
+      agentOptions: { provider: "deepseek", model: "deepseek-chat" },
+    });
+    const result = {
+      id: handle.agent.id,
+      live: ctx.agents.get(handle.agent.id) !== undefined,
+      sessionSeq: ctx.sessions.get(handle.agent.id)?.seq,
+    };
+    await handle.dispose();
+    return result;
+  });
+  await step(steps, "agents.create.conflict", async () => {
+    const first = await ctx.agents.create({
+      sessionId: "g1-conflict",
+      seed: [],
+      inheritedEventCount: 0,
+      meta: { cwd: "/tmp", isSeeded: false },
+    });
+    try {
+      await ctx.agents.create({
+        sessionId: "g1-conflict",
+        seed: [],
+        inheritedEventCount: 0,
+        meta: { cwd: "/tmp", isSeeded: false },
+      });
+      return { conflictRejected: false };
+    } finally {
+      await first.dispose();
+    }
+  });
+}
+
+/**
+ * Run read/write probes inside the isolated profile only.
+ *
+ * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
+ * @returns {Promise<void>} Resolves when report is written.
+ */
+async function probe(ctx) {
+  const steps = [];
+  await probeSession(ctx, steps);
+  await probeAgents(ctx, steps);
+  await writeFile(
+    reportPath,
+    `${JSON.stringify({ reportPath, steps }, null, 2)}\n`,
+  );
+  process.exit(0);
+}
+
+/**
+ * Start the isolated probe after boot.
+ *
+ * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
+ * @returns {void}
+ */
+export function apply(ctx) {
+  setTimeout(() => {
+    probe(ctx).catch((error) => {
+      process.stderr.write(`${String(error)}\n`);
+      process.exit(1);
+    });
+  }, 1000).unref();
+}

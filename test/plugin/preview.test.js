@@ -53,7 +53,7 @@ await test("preview is bounded and read-only", async () => {
 /**
  * Build a registered definition.
  *
- * @typedef {{ name: string, execute: (args: Record<string, unknown>, exec: Record<string, unknown>) => Promise<Record<string, unknown>> }} Definition
+ * @typedef {{ name: string, execute: (args: Record<string, unknown>, exec: Record<string, unknown>) => Promise<Record<string, unknown>>, output: { render: (args: Record<string, unknown>, value: { messageCount: number, eventCount: number }) => Array<{ type: string, text: string }> } }} Definition
  * @returns {Definition} Definition.
  */
 function registered() {
@@ -132,4 +132,12 @@ await test("preview defaults to six messages", async () => {
     },
   );
   assert.equal(result.messageCount, 6);
+});
+
+await test("preview render is bounded text", () => {
+  const definition = registered();
+  assert.deepEqual(
+    definition.output.render({}, { messageCount: 2, eventCount: 3 }),
+    [{ type: "text", text: "handoff preview: 2 messages / 3 events" }],
+  );
 });
