@@ -159,6 +159,19 @@ flowchart LR
 | `A3-PUBLISH` 最终发布与干净 profile Discover | human | 0–0h | 1–1h | `A3-MARKET` | **planned** | docs/verification/A3.md；`docs/verification/A3.md` |
 | `A3-MARKET` 市场/索引 Discover 证据 | ai | 1–2h | — | `A3-ARTIFACTS` | **planned** | docs/verification/market.md；`docs/verification/market.md` |
 
+## 6.1 Definition of Done
+
+| 任务 | DoD |
+|---|---|
+| `D1-DOGFOOD` | Runs on the current repository in the isolated profile only.<br>Package has no blocking gaps for the sampled task; unknown fields are explicit.<br>Human reviewer records accept/reject and rationale.<br>Continue remains blocked unless authorization is approved.<br>No production profile, publish, or self-approval. |
+| `D1-HSM` | Schema compiles; all HSM vectors validate.<br>Required/unknown/none/conflict/stale/blocking matrix has executable tests.<br>Every blocking field has a named gap code and a Continue fail-closed test.<br>Design doc and schema are linked; human approval is recorded separately. |
+| `D1-SOURCES` | Adapters for git, tests, plan, approvals and tool-events each have fixtures.<br>Adapter failure yields unknown/adapter-error, never a crash or fabricated fact.<br>No network access; all collection is bounded and deterministic.<br>Adapter contract tests prove provenance IDs and hashes.<br>Text fallback can only produce inferred/candidate records. |
+| `D1-STATE` | Dedupe, supersession, conflict and staleness each have positive and negative tests.<br>Gap report marks missing/unknown/conflict/stale and blocking state.<br>Same input produces byte-identical JSON after canonicalization.<br>Schema invariants and required-field rules are enforced. |
+| `D1-RENDER` | HSM maps to all six sections plus provenance and gap appendix.<br>Golden snapshots are deterministic; no repeated full-message quote.<br>Review card binds handoffId and packageHash.<br>Renderer never creates a child session or grants Continue. |
+| `D1-GOLDEN` | All eleven fixture categories exist, including injection and secret cases.<br>Each fixture has expected HSM, gap report and rendered Markdown.<br>Fixtures contain no real secrets; redaction behavior is asserted.<br>pnpm test fails when expected and actual diverge. |
+| `D1-EVAL` | Blind successor sees only the package and answers all critical questions.<br>A hallucinated fact fails the evaluation.<br>Metrics are emitted: required coverage, unsupported claims, conflicts/stale, blind accuracy.<br>CI uses a deterministic scripted successor; no model dependency for the gate. |
+
+
 ## 7. 关键路径
 
 ```text

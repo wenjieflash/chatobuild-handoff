@@ -420,6 +420,13 @@ tasks:
     outputs:
       - docs/verification/D1.md
     evidence: docs/verification/D1.md
+    dod:
+      - Runs on the current repository in the isolated profile only.
+      - Package has no blocking gaps for the sampled task; unknown fields are
+        explicit.
+      - Human reviewer records accept/reject and rationale.
+      - Continue remains blocked unless authorization is approved.
+      - No production profile, publish, or self-approval.
   - id: A1-JOURNAL
     phase: A1
     stream: dsh
@@ -616,6 +623,13 @@ tasks:
       - protocol/v1/handoff-state.schema.json
       - test-vectors
     evidence: docs/verification/D1.md
+    dod:
+      - Schema compiles; all HSM vectors validate.
+      - Required/unknown/none/conflict/stale/blocking matrix has executable
+        tests.
+      - Every blocking field has a named gap code and a Continue fail-closed
+        test.
+      - Design doc and schema are linked; human approval is recorded separately.
   - id: D1-SOURCES
     phase: D1
     stream: dsh
@@ -629,6 +643,14 @@ tasks:
     outputs:
       - packages/dsh-handoff/sources
     evidence: docs/verification/D1.md
+    dod:
+      - Adapters for git, tests, plan, approvals and tool-events each have
+        fixtures.
+      - Adapter failure yields unknown/adapter-error, never a crash or
+        fabricated fact.
+      - No network access; all collection is bounded and deterministic.
+      - Adapter contract tests prove provenance IDs and hashes.
+      - Text fallback can only produce inferred/candidate records.
   - id: D1-STATE
     phase: D1
     stream: dsh
@@ -643,6 +665,12 @@ tasks:
     outputs:
       - packages/dsh-handoff/state
     evidence: docs/verification/D1.md
+    dod:
+      - Dedupe, supersession, conflict and staleness each have positive and
+        negative tests.
+      - Gap report marks missing/unknown/conflict/stale and blocking state.
+      - Same input produces byte-identical JSON after canonicalization.
+      - Schema invariants and required-field rules are enforced.
   - id: D1-RENDER
     phase: D1
     stream: dsh
@@ -656,6 +684,11 @@ tasks:
     outputs:
       - packages/dsh-handoff/render
     evidence: docs/verification/D1.md
+    dod:
+      - HSM maps to all six sections plus provenance and gap appendix.
+      - Golden snapshots are deterministic; no repeated full-message quote.
+      - Review card binds handoffId and packageHash.
+      - Renderer never creates a child session or grants Continue.
   - id: D1-GOLDEN
     phase: D1
     stream: dsh
@@ -669,6 +702,12 @@ tasks:
     outputs:
       - test/fixtures/hsm
     evidence: docs/verification/D1.md
+    dod:
+      - All eleven fixture categories exist, including injection and secret
+        cases.
+      - Each fixture has expected HSM, gap report and rendered Markdown.
+      - Fixtures contain no real secrets; redaction behavior is asserted.
+      - pnpm test fails when expected and actual diverge.
   - id: D1-EVAL
     phase: D1
     stream: dsh
@@ -683,6 +722,13 @@ tasks:
     outputs:
       - test/eval
     evidence: docs/verification/D1.md
+    dod:
+      - Blind successor sees only the package and answers all critical questions.
+      - A hallucinated fact fails the evaluation.
+      - "Metrics are emitted: required coverage, unsupported claims,
+        conflicts/stale, blind accuracy."
+      - CI uses a deterministic scripted successor; no model dependency for the
+        gate.
 milestones:
   - id: portable-v0.1
     title: Portable v0.1

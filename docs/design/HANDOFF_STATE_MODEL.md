@@ -351,3 +351,15 @@ D1-DOGFOOD 当前仓库/真实任务人工审核
 ```
 
 任何实现任务不得跳过 D1-HSM 的字段/阻断规则；任何 D1-DOGFOOD 不得由 AI 自签。
+
+## 12. Definition of Done
+
+`outputs` 和 `evidence` 不是 DoD：
+
+- `outputs`：会产生哪些文件/Schema；
+- `evidence`：证据记录在哪里；
+- `dod`：什么条件同时满足才算完成、如何验证、什么情况算失败。
+
+D1 的每个实现任务必须在 `plan/plan.yaml` 写 `dod`，并由 `docs/EXECUTION_PLAN.md` 展示。DoD 不得用“已实现”“测试通过”这种无对象描述；必须写成可观察条件。
+
+D1-DOGFOOD 的 DoD 额外要求人工 accept/reject，AI 不得自签。
