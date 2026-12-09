@@ -6,6 +6,7 @@ export const inject = [
   "agents",
   "sessionController",
   "permissionPresets",
+  "skills",
 ];
 
 const reportPath = process.env.DSH_PROBE_REPORT ?? "/tmp/dsh-g1-probe.json";
@@ -27,6 +28,36 @@ async function step(steps, name, operation) {
       ok: false,
       error: error instanceof Error ? error.message : String(error),
     });
+  }
+}
+
+/**
+ * Probe installed skill discovery.
+ *
+ * @param {{ skills: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after probes.
+ */
+async function probeSkills(ctx, steps) {
+  const handle = await ctx.agents.create({
+    sessionId: `g4p-skill-agent-${Date.now()}`,
+    seed: [],
+    inheritedEventCount: 0,
+    meta: { cwd: "/tmp", isSeeded: false },
+  });
+  try {
+    await step(steps, "skills.list.scoped", async () => {
+      const list = await ctx.skills.list({
+        cwd: "/tmp",
+        scope: handle.agent.ctx,
+      });
+      return {
+        names: list.map((item) => item.name),
+        handoff: list.filter((item) => item.name === "handoff-package"),
+      };
+    });
+  } finally {
+    await handle.dispose();
   }
 }
 
@@ -457,6 +488,32 @@ async function probeReopen(ctx, steps) {
 }
 
 /**
+ * Default probe set.
+ *
+ * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after probes.
+ */
+async function probeDefault(ctx, steps) {
+  await probeSession(ctx, steps);
+  await probeAgents(ctx, steps);
+}
+
+/** @type {Record<string, Function>} */
+const probeModes = {
+  reopen: probeReopen,
+  seed: probeSeed,
+  "seed-reopen": probeSeedReopen,
+  "seed-v2": probeSeedV2,
+  "seed-v2-reopen": probeSeedV2Reopen,
+  rollback: probeRollback,
+  "rollback-reopen": probeRollbackReopen,
+  "request-id": probeRequestId,
+  copy: probeCopy,
+  skills: probeSkills,
+};
+
+/**
  * Run read/write probes inside the isolated profile only.
  *
  * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
@@ -464,28 +521,8 @@ async function probeReopen(ctx, steps) {
  */
 async function probe(ctx) {
   const steps = [];
-  if (process.env.DSH_PROBE_MODE === "reopen") {
-    await probeReopen(ctx, steps);
-  } else if (process.env.DSH_PROBE_MODE === "seed") {
-    await probeSeed(ctx, steps);
-  } else if (process.env.DSH_PROBE_MODE === "seed-reopen") {
-    await probeSeedReopen(ctx, steps);
-  } else if (process.env.DSH_PROBE_MODE === "seed-v2") {
-    await probeSeedV2(ctx, steps);
-  } else if (process.env.DSH_PROBE_MODE === "seed-v2-reopen") {
-    await probeSeedV2Reopen(ctx, steps);
-  } else if (process.env.DSH_PROBE_MODE === "rollback") {
-    await probeRollback(ctx, steps);
-  } else if (process.env.DSH_PROBE_MODE === "rollback-reopen") {
-    await probeRollbackReopen(ctx, steps);
-  } else if (process.env.DSH_PROBE_MODE === "request-id") {
-    await probeRequestId(ctx, steps);
-  } else if (process.env.DSH_PROBE_MODE === "copy") {
-    await probeCopy(ctx, steps);
-  } else {
-    await probeSession(ctx, steps);
-    await probeAgents(ctx, steps);
-  }
+  const handler = probeModes[process.env.DSH_PROBE_MODE ?? ""] ?? probeDefault;
+  await handler(ctx, steps);
   await writeFile(
     reportPath,
     `${JSON.stringify({ reportPath, steps }, null, 2)}\n`,
