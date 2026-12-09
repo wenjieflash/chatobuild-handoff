@@ -48,6 +48,7 @@ export default [
       "coverage/**",
       ".stryker-tmp/**",
       "build/**",
+      ".agents/**",
       "reports/**",
       "test-vectors/**",
       "protocol/**",

@@ -16,3 +16,5 @@ docs/ROADMAP.md
 packages/handoff-core/test/render/golden/*.md
 
 build/
+
+.agents/
