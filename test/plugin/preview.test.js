@@ -12,10 +12,12 @@ await test("preview is bounded and read-only", async () => {
        * @returns {() => void} Disposer.
        */
       register(value) {
-        definition =
-          /** @type {{ name: string, execute: (args: Record<string, unknown>, exec: Record<string, unknown>) => Promise<unknown> }} */ (
-            value
-          );
+        if (value.name === "handoff_preview") {
+          definition =
+            /** @type {{ name: string, execute: (args: Record<string, unknown>, exec: Record<string, unknown>) => Promise<unknown> }} */ (
+              value
+            );
+        }
         return () => {};
       },
     },
@@ -61,7 +63,9 @@ function registered() {
   apply({
     tools: {
       register(value) {
-        definition = value;
+        if (value.name === "handoff_preview") {
+          definition = value;
+        }
         return () => {};
       },
     },
@@ -157,7 +161,7 @@ await test("continue tool is disabled by default and enabled by config", () => {
       },
     },
   });
-  assert.deepEqual(names, ["handoff_preview"]);
+  assert.deepEqual(names, ["handoff_preview", "handoff_prepare"]);
   names.length = 0;
   apply(
     {
@@ -174,7 +178,11 @@ await test("continue tool is disabled by default and enabled by config", () => {
     },
     { enableContinue: true },
   );
-  assert.deepEqual(names, ["handoff_preview", "handoff_continue"]);
+  assert.deepEqual(names, [
+    "handoff_preview",
+    "handoff_prepare",
+    "handoff_continue",
+  ]);
 });
 
 await test("continue tool executes with the runtime core", async () => {

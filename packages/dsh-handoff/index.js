@@ -4,6 +4,7 @@
  */
 
 import { continueAgent } from "./continue-runtime.js";
+import { prepareHandoff } from "./handoff-prepare.js";
 
 export const name = "dsh-handoff";
 export const inject = ["tools"];
@@ -208,6 +209,57 @@ function createContinueTool(ctx) {
 }
 
 /**
+ * Render a prepared package result.
+ *
+ * @param {Record<string, unknown>} _args Arguments.
+ * @param {{ packageHash: string }} value Result.
+ * @returns {Array<{ type: string, text: string }>} Render blocks.
+ */
+function renderPrepare(_args, value) {
+  return [{ type: "text", text: `handoff prepared: ${value.packageHash}` }];
+}
+
+const prepareTool = {
+  name: "handoff_prepare",
+  description:
+    "Prepare an immutable handoff package from the current session and write a fixed human review card. Does not create a child session or grant Continue.",
+  parameters: {
+    maxMessages: {
+      type: "number",
+      description: "Recent messages to include (1-50; default 20).",
+    },
+  },
+  output: {
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["packageDir", "packageHash", "reviewPath", "reviewPrompt"],
+      properties: {
+        packageDir: { type: "string" },
+        packageHash: { type: "string" },
+        reviewPath: { type: "string" },
+        reviewPrompt: { type: "string" },
+      },
+    },
+    render: renderPrepare,
+    presentationMeta: () => ({}),
+  },
+  /**
+   * @param {{ maxMessages?: number }} args Arguments.
+   * @param {{ agent?: Record<string, any> }} exec Execution.
+   * @returns {Promise<Record<string, unknown>>} Result.
+   */
+  async execute(args, exec) {
+    if (exec.agent === undefined) {
+      throw new Error("handoff_prepare requires a live Agent");
+    }
+    const options =
+      args.maxMessages === undefined ? {} : { maxMessages: args.maxMessages };
+    return prepareHandoff(exec.agent.session, options);
+  },
+};
+
+/**
  * Apply the read-only Preview tool.
  *
  * @param {{ tools: { register: (definition: Record<string, unknown>) => () => void } }} ctx Context.
@@ -216,6 +268,7 @@ function createContinueTool(ctx) {
  */
 export function apply(ctx, config = {}) {
   ctx.tools.register(previewTool);
+  ctx.tools.register(prepareTool);
   if (config.enableContinue === true) {
     ctx.tools.register(createContinueTool(ctx));
   }
