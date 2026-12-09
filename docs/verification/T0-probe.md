@@ -29,3 +29,14 @@ No production profile was used.
 - permission/model/preset copy.
 
 A1 MUST remain disabled until these are recorded.
+
+## Cold reopen
+
+After the profile was stopped and restarted:
+
+```text
+agents.resume({ resumeSessionId: "g1-agent-probe" })
+→ live: true, seq: 5, events: 5
+```
+
+This confirms basic persisted-session resume in the isolated profile. It does not yet prove transaction rollback, lease expiry, or requestId behavior.

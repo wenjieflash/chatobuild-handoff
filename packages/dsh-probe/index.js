@@ -116,6 +116,30 @@ async function probeAgents(ctx, steps) {
 }
 
 /**
+ * Probe cold resume of the previously created agent.
+ *
+ * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after probes.
+ */
+async function probeReopen(ctx, steps) {
+  await step(steps, "agents.resume", async () => {
+    const handle = await ctx.agents.resume({
+      resumeSessionId: "g1-agent-probe",
+    });
+    const session = ctx.sessions.get(handle.agent.id);
+    const result = {
+      id: handle.agent.id,
+      live: session !== undefined,
+      seq: session?.seq,
+      events: session?.snapshotEvents().length,
+    };
+    await handle.dispose();
+    return result;
+  });
+}
+
+/**
  * Run read/write probes inside the isolated profile only.
  *
  * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
@@ -123,8 +147,12 @@ async function probeAgents(ctx, steps) {
  */
 async function probe(ctx) {
   const steps = [];
-  await probeSession(ctx, steps);
-  await probeAgents(ctx, steps);
+  if (process.env.DSH_PROBE_MODE === "reopen") {
+    await probeReopen(ctx, steps);
+  } else {
+    await probeSession(ctx, steps);
+    await probeAgents(ctx, steps);
+  }
   await writeFile(
     reportPath,
     `${JSON.stringify({ reportPath, steps }, null, 2)}\n`,
