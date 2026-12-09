@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 
 export const name = "dsh-probe";
-export const inject = ["sessions", "agents"];
+export const inject = ["sessions", "agents", "sessionController"];
 
 const reportPath = process.env.DSH_PROBE_REPORT ?? "/tmp/dsh-g1-probe.json";
 
@@ -23,6 +23,50 @@ async function step(steps, name, operation) {
       error: error instanceof Error ? error.message : String(error),
     });
   }
+}
+
+/**
+ * Probe fixed prompt requestId admission.
+ *
+ * @param {{ sessions: Record<string, Function>, agents: Record<string, Function>, sessionController: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after probes.
+ */
+async function probeRequestId(ctx, steps) {
+  await step(steps, "prompt.requestId", async () => {
+    const handle = await ctx.agents.create({
+      sessionId: `g1-request-probe-${Date.now()}`,
+      seed: [],
+      inheritedEventCount: 0,
+      meta: { cwd: "/tmp", isSeeded: false },
+      agentOptions: { provider: "missing", model: "missing" },
+    });
+    const signal = AbortSignal.timeout(5000);
+    const request = {
+      requestId: `g1-fixed-request-${Date.now()}`,
+      sessionId: handle.agent.id,
+      mode: "queue",
+      content: [{ type: "text", text: "probe" }],
+    };
+    const results = [];
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      try {
+        results.push({
+          attempt,
+          accepted: await ctx.sessionController.prompt(request, signal),
+        });
+      } catch (error) {
+        results.push({
+          attempt,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+    const session = ctx.sessions.get(handle.agent.id);
+    const types = session?.snapshotEvents().map((event) => event.type) ?? [];
+    await handle.dispose();
+    return { results, types };
+  });
 }
 
 /**
@@ -401,6 +445,8 @@ async function probe(ctx) {
     await probeRollback(ctx, steps);
   } else if (process.env.DSH_PROBE_MODE === "rollback-reopen") {
     await probeRollbackReopen(ctx, steps);
+  } else if (process.env.DSH_PROBE_MODE === "request-id") {
+    await probeRequestId(ctx, steps);
   } else {
     await probeSession(ctx, steps);
     await probeAgents(ctx, steps);
