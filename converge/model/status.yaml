@@ -1,0 +1,18 @@
+version: 1
+allowed:
+  planned: [ready, blocked, cancelled]
+  ready: [executing, blocked, cancelled]
+  executing: [verifying, blocked, recovery-required, failed-closed]
+  verifying: [verified, stale, recovery-required, failed-closed]
+  verified: [accepted, stale, recovery-required]
+  accepted: [delivered, stale]
+  delivered: []
+  blocked: [ready, cancelled]
+  stale: [ready, cancelled]
+  recovery-required: [ready, failed-closed, cancelled]
+  failed-closed: [ready, cancelled]
+terminal: [delivered, cancelled, failed-closed]
+completion:
+  verified_requires: [accepted-evidence]
+  accepted_requires: [human-or-policy-acceptance]
+  delivered_requires: [target-environment-readback]

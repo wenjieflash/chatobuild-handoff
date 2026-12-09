@@ -1,0 +1,50 @@
+version: 1
+workflows:
+  - id: evidence-first-feature
+    version: 1
+    purpose: 从需求/未知到一个有独立证据的最小变化
+    stages:
+      - contract
+      - risk-probe
+      - work-order
+      - implement
+      - verify
+      - review
+      - deliver
+    qualityProfile: A
+    humanGates: [DESIGN_BASELINE_ACCEPTANCE, REAL_DOGFOOD]
+  - id: open-source-release
+    version: 1
+    purpose: 复用 Handoff 已验证的仓库/CI/供应链/公开发布流程
+    stages:
+      - repository-readiness
+      - quality-gates
+      - reproducible-build
+      - sbom-and-checksums
+      - clean-install
+      - public-release
+      - release-readback
+    qualityProfile: S
+    humanGates: [PUBLIC_RELEASE]
+  - id: dsh-runtime-integration
+    version: 1
+    purpose: 在 DSH 隔离 profile 中从只读能力探针逐步进入受控执行
+    stages:
+      - capability-probe
+      - isolated-topology
+      - read-only-preview
+      - prepare-only
+      - transaction-probe
+      - recovery-probe
+      - human-review
+    qualityProfile: S
+    humanGates: [DESIGN_BASELINE_ACCEPTANCE, REAL_DOGFOOD]
+
+rules:
+  definitionDigestPinsInstance: true
+  unknownCapabilityBlocks: true
+  staleEvidenceBlocks: true
+  humanGateCannotBeSelfSigned: true
+  failedClosedOnUnknownSideEffect: true
+  noWorkflowMayInstallProductionPlugin: true
+  noWorkflowMayPublishWithoutGate: true
