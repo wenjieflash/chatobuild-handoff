@@ -163,3 +163,16 @@ agent/inbox/spliced
 ```
 
 Conclusion: a fixed requestId is not a deduplication key. A1 MUST reconcile against the durable session log and must never treat a repeated requestId as proof that a prompt was not delivered.
+
+## Permission and model copy inputs
+
+A test agent created with `agentOptions: { provider: "deepseek", model: "deepseek-chat" }` exposed:
+
+```text
+permissionPresets.current(session) = "workspace-write"
+permissionPresets.catalog().defaultPreset = "workspace-write"
+permissionPresets.catalog().options = read-only | workspace-write | danger-full-access
+agent.model.current() = { provider: "deepseek", model: "deepseek-chat" }
+```
+
+A1 can read the source permission preset and model route before child creation. It still MUST re-read the effective policy on the child and block on revision mismatch; this probe does not prove copy fidelity.
