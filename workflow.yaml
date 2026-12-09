@@ -1,7 +1,7 @@
 version: 1
 project: chatobuild-handoff
 current_stage: P2-local
-status: local P2 ready; awaiting G2P/G3P
+status: G2P passed 5/5; awaiting G3P authorization
 license: Apache-2.0
 gates:
   G0:
@@ -23,9 +23,8 @@ completed:
   - P0-work-order-evidence
   - P0-product-signoff
 open_items:
-  - G2P-portable-dogfood (1/5 accepted; 4 awaiting review)
   - G3P-public-rc
-next_action: G2P dogfood and G3P public RC authorization
+next_action: request G3P public RC authorization
 evidence:
   s0_review: docs/work-orders/S0-review.md
 
