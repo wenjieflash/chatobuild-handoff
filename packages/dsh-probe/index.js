@@ -6,6 +6,7 @@ export const inject = [
   "agents",
   "sessionController",
   "permissionPresets",
+  "skills",
 ];
 
 const reportPath = process.env.DSH_PROBE_REPORT ?? "/tmp/dsh-g1-probe.json";
@@ -27,6 +28,36 @@ async function step(steps, name, operation) {
       ok: false,
       error: error instanceof Error ? error.message : String(error),
     });
+  }
+}
+
+/**
+ * Probe installed skill discovery.
+ *
+ * @param {{ skills: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after probes.
+ */
+async function probeSkills(ctx, steps) {
+  const handle = await ctx.agents.create({
+    sessionId: `g4p-skill-agent-${Date.now()}`,
+    seed: [],
+    inheritedEventCount: 0,
+    meta: { cwd: "/tmp", isSeeded: false },
+  });
+  try {
+    await step(steps, "skills.list.scoped", async () => {
+      const list = await ctx.skills.list({
+        cwd: "/tmp",
+        scope: handle.agent.ctx,
+      });
+      return {
+        names: list.map((item) => item.name),
+        handoff: list.filter((item) => item.name === "handoff-package"),
+      };
+    });
+  } finally {
+    await handle.dispose();
   }
 }
 
@@ -482,6 +513,8 @@ async function probe(ctx) {
     await probeRequestId(ctx, steps);
   } else if (process.env.DSH_PROBE_MODE === "copy") {
     await probeCopy(ctx, steps);
+  } else if (process.env.DSH_PROBE_MODE === "skills") {
+    await probeSkills(ctx, steps);
   } else {
     await probeSession(ctx, steps);
     await probeAgents(ctx, steps);
