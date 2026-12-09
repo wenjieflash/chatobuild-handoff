@@ -30,7 +30,7 @@ jobs:
       - run: pnpm quality
       - run: pnpm mutation
       - run: node scripts/release-dry-run.mjs build/release
-      - run: sha256sum -c build/release/SHA256SUMS
+      - run: sha256sum -c SHA256SUMS
         working-directory: build/release
       - name: Create GitHub Release
         env:
