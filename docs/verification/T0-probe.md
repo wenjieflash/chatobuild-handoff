@@ -76,3 +76,41 @@ Consequence:
 - Next probe: seed must include the structural turn/step events, or the design must change.
 
 This is a blocking T0 result, not a passing one.
+
+## Seed v2: structural seed is cold-safe
+
+Both open and closed structural seeds were created and then cold-reopened after a profile restart.
+
+### Open seed
+
+```text
+turn/start
+step/start
+system/message
+user/message checkpoint
+session/end-seed
+permission/preset
+sandbox/mode
+approval/policy
+```
+
+On resume, DSH appended synthetic `step/end`, `turn/end`, and `session/end-seed`; final seq 11.
+
+### Closed seed
+
+```text
+turn/start
+step/start
+system/message
+user/message checkpoint
+step/end
+turn/end
+session/end-seed
+permission/preset
+sandbox/mode
+approval/policy
+```
+
+On resume, DSH appended `session/end-seed`; final seq 11.
+
+Both resumed successfully. Therefore the two-event seed from the previous probe was invalid; A1 MUST use a structural seed with turn/step events. Rollback and requestId probes remain open.

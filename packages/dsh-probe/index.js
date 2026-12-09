@@ -142,6 +142,105 @@ async function probeAgents(ctx, steps) {
 }
 
 /**
+ * Build a structural seed in a source session.
+ *
+ * @param {{ sessions: Record<string, Function> }} ctx Context.
+ * @param {string} suffix Source suffix.
+ * @param {boolean} closed Whether to close the turn.
+ * @returns {Array<Record<string, unknown>>} Seed events.
+ */
+function buildStructuralSeed(ctx, suffix, closed) {
+  const source = ctx.sessions.create(`seed-v2-source-${suffix}`, {
+    meta: { cwd: "/tmp" },
+  });
+  source.append("turn/start", { turn: 1 });
+  source.append("step/start", { turn: 1, step: 1 });
+  source.append(
+    "system/message",
+    {
+      turn: 1,
+      step: 1,
+      message: {
+        id: "seed-system",
+        role: "system",
+        source: { kind: "system-prompt" },
+        content: [],
+      },
+    },
+    { surfaceOp: "append" },
+  );
+  source.append(
+    "user/message",
+    {
+      id: "seed-checkpoint",
+      role: "user",
+      source: { kind: "user" },
+      content: [{ type: "text", text: "checkpoint" }],
+    },
+    { surfaceOp: "append" },
+  );
+  if (closed) {
+    source.append("step/end", { turn: 1, step: 1 });
+    source.append("turn/end", { turn: 1, reason: { kind: "completed" } });
+  }
+  return [...source.snapshotEvents()];
+}
+
+/**
+ * Create open/closed structural seed children.
+ *
+ * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after probes.
+ */
+async function probeSeedV2(ctx, steps) {
+  for (const closed of [false, true]) {
+    const name = closed ? "closed" : "open";
+    await step(steps, `seed-v2.${name}`, async () => {
+      const seed = buildStructuralSeed(ctx, name, closed);
+      const handle = await ctx.agents.create({
+        sessionId: `g1-seed-v2-${name}`,
+        seed,
+        inheritedEventCount: 0,
+        meta: { cwd: "/tmp", isSeeded: false },
+      });
+      const child = ctx.sessions.get(handle.agent.id);
+      const result = {
+        seedCount: seed.length,
+        childSeq: child?.seq,
+        types: child?.snapshotEvents().map((event) => event.type),
+      };
+      await handle.dispose();
+      return result;
+    });
+  }
+}
+
+/**
+ * Cold-reopen structural seed children.
+ *
+ * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after probes.
+ */
+async function probeSeedV2Reopen(ctx, steps) {
+  for (const name of ["open", "closed"]) {
+    await step(steps, `seed-v2-cold.${name}`, async () => {
+      const handle = await ctx.agents.resume({
+        resumeSessionId: `g1-seed-v2-${name}`,
+      });
+      const session = ctx.sessions.get(handle.agent.id);
+      const result = {
+        seq: session?.seq,
+        types: session?.snapshotEvents().map((event) => event.type),
+      };
+      await handle.dispose();
+      return result;
+    });
+  }
+}
+
+/**
  * Probe checkpoint seed creation.
  *
  * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
@@ -237,6 +336,10 @@ async function probe(ctx) {
     await probeSeed(ctx, steps);
   } else if (process.env.DSH_PROBE_MODE === "seed-reopen") {
     await probeSeedReopen(ctx, steps);
+  } else if (process.env.DSH_PROBE_MODE === "seed-v2") {
+    await probeSeedV2(ctx, steps);
+  } else if (process.env.DSH_PROBE_MODE === "seed-v2-reopen") {
+    await probeSeedV2Reopen(ctx, steps);
   } else {
     await probeSession(ctx, steps);
     await probeAgents(ctx, steps);
