@@ -388,6 +388,9 @@ tasks:
     outputs:
       - plugins/dsh-session-handoff
     evidence: docs/verification/D1.md
+    dod:
+      - Tool listed in isolated profile; bounded output; no write/session
+        creation; test passes.
   - id: D1-PREPARE
     phase: D1
     stream: dsh
@@ -402,14 +405,20 @@ tasks:
     outputs:
       - plugins/dsh-session-handoff
     evidence: docs/verification/D1.md
+    dod:
+      - Legacy prototype is explicitly marked legacy and cannot serve as
+        D1-DOGFOOD evidence.
   - id: D1-DOGFOOD
     phase: D1
     stream: dsh
     title: DSH Prepare 个人可用 dogfood
     depends_on:
-      - D1-PREVIEW
-      - D1-PREPARE
-      - D1-PROMPT
+      - D1-HSM
+      - D1-SOURCES
+      - D1-STATE
+      - D1-RENDER
+      - D1-GOLDEN
+      - D1-EVAL
     owner: joint
     estimate:
       - 1
@@ -417,6 +426,13 @@ tasks:
     outputs:
       - docs/verification/D1.md
     evidence: docs/verification/D1.md
+    dod:
+      - Runs on the current repository in the isolated profile only.
+      - Package has no blocking gaps for the sampled task; unknown fields are
+        explicit.
+      - Human reviewer records accept/reject and rationale.
+      - Continue remains blocked unless authorization is approved.
+      - No production profile, publish, or self-approval.
   - id: A1-JOURNAL
     phase: A1
     stream: dsh
@@ -585,6 +601,9 @@ tasks:
     outputs:
       - plugins/dsh-session-handoff
     evidence: docs/verification/D1.md
+    dod:
+      - Review card binds handoffId/packageHash and states that it is not
+        Continue authorization.
   - id: A3-MARKET
     phase: A3
     stream: release
@@ -598,6 +617,149 @@ tasks:
     outputs:
       - docs/verification/market.md
     evidence: docs/verification/market.md
+  - id: D1-HSM
+    phase: D1
+    stream: dsh
+    title: 冻结 Handoff State Model 与阻断规则
+    depends_on:
+      - D1-CONTRACTS
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - docs/design/HANDOFF_STATE_MODEL.md
+      - protocol/v1/handoff-state.schema.json
+      - test-vectors
+    evidence: docs/verification/D1.md
+    dod:
+      - Schema compiles; all HSM vectors validate.
+      - Required/unknown/none/conflict/stale/blocking matrix has executable
+        tests.
+      - Every blocking field has a named gap code and a Continue fail-closed
+        test.
+      - Design doc and schema are linked; human approval is recorded separately.
+  - id: D1-SOURCES
+    phase: D1
+    stream: dsh
+    title: 实现 git/测试/plan/审批/工具事件来源适配器
+    depends_on:
+      - D1-HSM
+    owner: ai
+    estimate:
+      - 3
+      - 4
+    outputs:
+      - packages/dsh-handoff/sources
+    evidence: docs/verification/D1.md
+    dod:
+      - Adapters for git, tests, plan, approvals and tool-events each have
+        fixtures.
+      - Adapter failure yields unknown/adapter-error, never a crash or
+        fabricated fact.
+      - No network access; all collection is bounded and deterministic.
+      - Adapter contract tests prove provenance IDs and hashes.
+      - Text fallback can only produce inferred/candidate records.
+  - id: D1-STATE
+    phase: D1
+    stream: dsh
+    title: 实现规范化、去重、冲突、过期与 gap report
+    depends_on:
+      - D1-HSM
+      - D1-SOURCES
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - packages/dsh-handoff/state
+    evidence: docs/verification/D1.md
+    dod:
+      - Dedupe, supersession, conflict and staleness each have positive and
+        negative tests.
+      - Gap report marks missing/unknown/conflict/stale and blocking state.
+      - Same input produces byte-identical JSON after canonicalization.
+      - Schema invariants and required-field rules are enforced.
+  - id: D1-RENDER
+    phase: D1
+    stream: dsh
+    title: HSM 到六段式、provenance 与审核卡渲染
+    depends_on:
+      - D1-STATE
+    owner: ai
+    estimate:
+      - 1
+      - 2
+    outputs:
+      - packages/dsh-handoff/render
+    evidence: docs/verification/D1.md
+    dod:
+      - HSM maps to all six sections plus provenance and gap appendix.
+      - Golden snapshots are deterministic; no repeated full-message quote.
+      - Review card binds handoffId and packageHash.
+      - Renderer never creates a child session or grants Continue.
+  - id: D1-GOLDEN
+    phase: D1
+    stream: dsh
+    title: 建立 HSM golden fixtures 与期望 gap/渲染
+    depends_on:
+      - D1-HSM
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - test/fixtures/hsm
+    evidence: docs/verification/D1.md
+    dod:
+      - All eleven fixture categories exist, including injection and secret
+        cases.
+      - Each fixture has expected HSM, gap report and rendered Markdown.
+      - Fixtures contain no real secrets; redaction behavior is asserted.
+      - pnpm test fails when expected and actual diverge.
+  - id: D1-EVAL
+    phase: D1
+    stream: dsh
+    title: 实现 blind successor 与交接质量指标
+    depends_on:
+      - D1-GOLDEN
+      - D1-RENDER
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - test/eval
+    evidence: docs/verification/D1.md
+    dod:
+      - Blind successor sees only the package and answers all critical questions.
+      - A hallucinated fact fails the evaluation.
+      - "Metrics are emitted: required coverage, unsupported claims,
+        conflicts/stale, blind accuracy."
+      - CI uses a deterministic scripted successor; no model dependency for the
+        gate.
+  - id: D1-CONTRACTS
+    phase: D1
+    stream: dsh
+    title: 冻结 adapter、包映射、授权、redaction 与迁移契约
+    depends_on:
+      - D1-PROMPT
+    owner: ai
+    estimate:
+      - 2
+      - 3
+    outputs:
+      - docs/design/D1_CONTRACTS.md
+      - packages/dsh-handoff/contracts.js
+      - protocol/v1/review.schema.json
+    evidence: docs/verification/D1.md
+    dod:
+      - Adapter result/timeout/error contract has executable tests.
+      - HSM artifact path and packageHash/stateHash mapping are explicit.
+      - Review record schema binds handoffId and packageHash and cannot be
+        model-approved.
+      - Redaction covers secrets, paths, headers and injection-looking text.
+      - Legacy/hsm engine migration and default-off rollout are explicit.
 milestones:
   - id: portable-v0.1
     title: Portable v0.1

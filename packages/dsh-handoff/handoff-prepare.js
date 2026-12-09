@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { canonicalize, hashText } from "../handoff-core/src/canonical/index.js";
+import { extractRecords } from "./handoff-extract.js";
 import {
   writePackage,
   verifyPackage,
@@ -28,88 +29,42 @@ function sessionCwd(session) {
 }
 
 /**
- * Extract bounded text from a message.
- *
- * @param {Record<string, unknown>} message Message.
- * @returns {string} Text.
- */
-function messageText(message) {
-  const content = Array.isArray(message.content) ? message.content : [];
-  return content
-    .filter((block) => block?.type === "text" && typeof block.text === "string")
-    .map((block) => block.text)
-    .join(" ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 4000);
-}
-
-/**
- * Build evidence and claims from session messages.
- *
- * @param {{ id: string, deriveMessages: () => Array<Record<string, unknown>> }} session Session.
- * @param {number} maxMessages Limit.
- * @returns {{ evidence: Array<Record<string, unknown>>, claims: Array<Record<string, unknown>> }} Extracted records.
- */
-function extractRecords(session, maxMessages) {
-  const messages = session
-    .deriveMessages()
-    .slice(-Math.min(50, Math.max(1, maxMessages)));
-  const evidence = [];
-  const claims = [];
-  for (const [index, message] of messages.entries()) {
-    const text = messageText(message);
-    if (text.length === 0) {
-      continue;
-    }
-    const id = `ev-${index + 1}`;
-    const role = String(message.role ?? "assistant");
-    evidence.push({
-      id,
-      kind: role === "user" ? "user-message" : "assistant-assertion",
-      ref: `session:${session.id}:${index + 1}`,
-      quote: text,
-      quoteSha256: hashText(text),
-      trust: role === "user" ? "user" : "assistant",
-    });
-    claims.push({
-      id: `claim-${index + 1}`,
-      status: "observed",
-      text: `${role === "user" ? "用户" : "助手"}消息：${text.slice(0, 240)}`,
-      section: role === "user" ? "goal-state" : "code-state",
-      evidenceIds: [id],
-    });
-  }
-  if (claims.length === 0) {
-    throw new Error("session has no textual messages");
-  }
-  return { evidence, claims };
-}
-
-/**
- * Build the fixed six sections.
+ * Build the six sections from extracted claims.
  *
  * @param {Array<Record<string, unknown>>} claims Claims.
  * @returns {Record<string, Record<string, unknown>>} Sections.
  */
 function buildSections(claims) {
+  const ids = (/** @type {string} */ section) =>
+    claims
+      .filter((claim) => claim.section === section)
+      .slice(0, 50)
+      .map((claim) => claim.id);
   return {
     "goal-state": {
       body: "从当前 DSH 会话提取的目标与用户指令。",
-      claimIds: claims
-        .filter((claim) => claim.section === "goal-state")
-        .map((claim) => claim.id),
+      claimIds: ids("goal-state"),
     },
-    decisions: { body: "本包未推断额外决策；以原始引用为准。", claimIds: [] },
-    superseded: { body: "", claimIds: [] },
+    decisions: {
+      body: "从会话中识别的决策；以原始引用为准。",
+      claimIds: ids("decisions"),
+    },
+    superseded: {
+      body: "从会话中识别的被取代结论。",
+      claimIds: ids("superseded"),
+    },
     "code-state": {
-      body: "从当前 DSH 会话提取的助手观察。",
-      claimIds: claims
-        .filter((claim) => claim.section === "code-state")
-        .map((claim) => claim.id),
+      body: "从当前 DSH 会话提取的代码/工作区观察。",
+      claimIds: ids("code-state"),
     },
-    "next-actions": { body: "需由人工审核后决定。", claimIds: [] },
-    constraints: { body: "", claimIds: [] },
+    "next-actions": {
+      body: "从会话中识别的后续操作；人工审核后确认。",
+      claimIds: ids("next-actions"),
+    },
+    constraints: {
+      body: "从会话中识别的约束与禁止事项。",
+      claimIds: ids("constraints"),
+    },
   };
 }
 

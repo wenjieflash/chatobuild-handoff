@@ -1,4 +1,5 @@
 import { writeFile } from "node:fs/promises";
+import { probePrepare } from "./prepare.js";
 
 export const name = "dsh-probe";
 export const inject = [
@@ -488,6 +489,14 @@ async function probeReopen(ctx, steps) {
 }
 
 /**
+ * Probe D1 prepare against a real repository task.
+ *
+ * @param {{ sessions: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after prepare.
+ */
+
+/**
  * Default probe set.
  *
  * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
@@ -511,6 +520,7 @@ const probeModes = {
   "request-id": probeRequestId,
   copy: probeCopy,
   skills: probeSkills,
+  prepare: (ctx, steps) => probePrepare(ctx, steps, step),
 };
 
 /**

@@ -1,5 +1,5 @@
 /**
- * @typedef {{ id: string, phase: string, stream: string, title: string, depends_on: string[], owner: string, estimate: [number, number], human_estimate?: [number, number], outputs: string[], evidence: string }} Task
+ * @typedef {{ id: string, phase: string, stream: string, title: string, depends_on: string[], owner: string, estimate: [number, number], human_estimate?: [number, number], outputs: string[], evidence: string, dod?: string[] }} Task
  * @typedef {{ id: string, title: string, human: boolean, after: string[] }} Gate
  * @typedef {{ id: string, title: string, design_ref: string, human: boolean, requires_phases?: string[], requires_tasks?: string[], requires_gates: string[], evidence: string }} Milestone
  * @typedef {{ tasks: Task[], gates: Gate[], milestones?: Milestone[], updated: string, version: number, unit: string, principles: string[] }} Plan
@@ -60,6 +60,22 @@ for (const task of tasks) {
     task.estimate[0] > task.estimate[1]
   ) {
     errors.push(`${task.id}: invalid estimate`);
+  }
+}
+for (const task of tasks) {
+  if (
+    task.dod !== undefined &&
+    (!Array.isArray(task.dod) || task.dod.length === 0)
+  ) {
+    errors.push(`${task.id}: invalid dod`);
+  }
+}
+for (const task of tasks) {
+  if (
+    task.phase === "D1" &&
+    (!Array.isArray(task.dod) || task.dod.length === 0)
+  ) {
+    errors.push(`${task.id}: D1 task requires dod`);
   }
 }
 for (const task of tasks) {
@@ -217,6 +233,14 @@ function tableFor(/** @type {string} */ phase) {
   ];
 }
 
+const dodTasks = tasks.filter((task) => task.dod !== undefined);
+const dodTable = `## 6.1 Definition of Done
+
+| 任务 | DoD |
+|---|---|
+${dodTasks.map((task) => `| \`${task.id}\` | ${(task.dod ?? []).join("<br>")} |`).join("\n")}
+`;
+
 const done = tasks.filter((task) => statusOf(task.id) === "done").length;
 const active = tasks.filter((task) => statusOf(task.id) === "active").length;
 const ready = readyTasks();
@@ -311,6 +335,8 @@ ${(plan.gates ?? [])
 ## 6. 任务
 
 ${phases.map((phase) => `### ${phase} — ${phaseTitles[phase]}\n\n${tableFor(phase).join("\n")}`).join("\n\n")}
+
+${dodTable}
 
 ## 7. 关键路径
 

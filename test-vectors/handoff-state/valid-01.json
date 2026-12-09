@@ -1,0 +1,75 @@
+{
+  "formatVersion": 1,
+  "handoffId": "00000000-0000-4000-8000-000000000001",
+  "createdAt": "2026-12-10T00:00:00.000Z",
+  "intent": {
+    "goal": {
+      "id": "goal",
+      "text": "Ship the handoff state model.",
+      "status": "observed",
+      "confidence": "high",
+      "provenanceIds": ["p-goal"],
+      "observedAt": "2026-12-10T00:00:00.000Z"
+    },
+    "acceptance": [
+      {
+        "id": "accept-1",
+        "text": "Schema vectors pass.",
+        "status": "observed",
+        "confidence": "high",
+        "provenanceIds": ["p-goal"],
+        "observedAt": "2026-12-10T00:00:00.000Z"
+      }
+    ],
+    "nonGoals": []
+  },
+  "work": {
+    "repository": {
+      "rootDisplay": "/repo",
+      "commit": null,
+      "branch": null,
+      "dirty": null,
+      "observedAt": "2026-12-10T00:00:00.000Z"
+    },
+    "changes": [],
+    "tests": []
+  },
+  "decisions": [],
+  "constraints": [],
+  "openQuestions": [],
+  "nextActions": [
+    {
+      "id": "next-1",
+      "action": "Implement adapters.",
+      "dependsOn": [],
+      "doneWhen": "Fixture tests pass.",
+      "status": "pending",
+      "provenanceIds": ["p-plan"]
+    }
+  ],
+  "authorization": {
+    "status": "pending",
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "scope": "prepare",
+    "packageHash": null
+  },
+  "provenance": [
+    {
+      "id": "p-goal",
+      "kind": "goal",
+      "ref": "goal:1",
+      "hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "trust": "user",
+      "observedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "id": "p-plan",
+      "kind": "plan",
+      "ref": "plan:D1-SOURCES",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "trust": "system",
+      "observedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

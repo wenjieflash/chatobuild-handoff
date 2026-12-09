@@ -63,6 +63,13 @@ tasks:
   D1-PREVIEW: planned
   D1-PREPARE: done
   D1-PROMPT: done
+  D1-CONTRACTS: done
+  D1-HSM: active
+  D1-SOURCES: planned
+  D1-STATE: planned
+  D1-RENDER: planned
+  D1-GOLDEN: planned
+  D1-EVAL: planned
   D1-DOGFOOD: planned
   A1-JOURNAL: planned
   A1-CHILD: planned

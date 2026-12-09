@@ -1,0 +1,9 @@
+{
+  "formatVersion": 1,
+  "handoffId": "00000000-0000-4000-8000-000000000001",
+  "packageHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "decision": "pending",
+  "reviewedBy": "human-reviewer",
+  "reviewedAt": "2026-12-10T00:00:00.000Z",
+  "scope": "prepare"
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatobuild.dev/handoff/protocol/v1/review.schema.json",
+  "title": "Chatobuild DSH Handoff Human Review Record v1",
+  "description": "Human-authored review record for a prepared package. The plugin may emit pending state, but only a human action may write approved or rejected.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "handoffId",
+    "packageHash",
+    "decision",
+    "reviewedBy",
+    "reviewedAt",
+    "scope"
+  ],
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "handoffId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "packageHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "decision": { "enum": ["approved", "rejected"] },
+    "reviewedBy": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "reviewedAt": { "type": "string", "format": "date-time" },
+    "scope": { "enum": ["prepare", "continue"] },
+    "notes": { "type": "string", "maxLength": 8000 }
+  }
+}

@@ -5,6 +5,7 @@
 - [docs/EXECUTION_PLAN.md](../docs/EXECUTION_PLAN.md)
 - [docs/PLAN-DASHBOARD.md](../docs/PLAN-DASHBOARD.md)
 - [docs/GATES.md](../docs/GATES.md)
+- [docs/design/HANDOFF_STATE_MODEL.md](../docs/design/HANDOFF_STATE_MODEL.md)
 - [docs/MILESTONES.md](../docs/MILESTONES.md)
 - [docs/ROADMAP.md](../docs/ROADMAP.md)
 

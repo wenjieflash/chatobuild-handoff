@@ -1,0 +1,49 @@
+{
+  "formatVersion": 1,
+  "handoffId": "00000000-0000-4000-8000-000000000002",
+  "createdAt": "2026-12-10T00:00:00.000Z",
+  "intent": {
+    "goal": {
+      "id": "goal",
+      "text": "Missing acceptance.",
+      "status": "bogus",
+      "confidence": "high",
+      "provenanceIds": ["p1"],
+      "observedAt": "2026-12-10T00:00:00.000Z"
+    },
+    "acceptance": [],
+    "nonGoals": []
+  },
+  "work": {
+    "repository": {
+      "rootDisplay": "/repo",
+      "commit": null,
+      "branch": null,
+      "dirty": null,
+      "observedAt": "2026-12-10T00:00:00.000Z"
+    },
+    "changes": [],
+    "tests": []
+  },
+  "decisions": [],
+  "constraints": [],
+  "openQuestions": [],
+  "nextActions": [],
+  "authorization": {
+    "status": "pending",
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "scope": "prepare",
+    "packageHash": null
+  },
+  "provenance": [
+    {
+      "id": "p1",
+      "kind": "goal",
+      "ref": "g",
+      "hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "trust": "user",
+      "observedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

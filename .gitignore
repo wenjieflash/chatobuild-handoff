@@ -10,3 +10,6 @@ docs/handoff/
 .stryker-tmp/
 
 build/
+
+# DSH handoff prepare output
+.handoff/
