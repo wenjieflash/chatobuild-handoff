@@ -26,6 +26,32 @@ async function step(steps, name, operation) {
 }
 
 /**
+ * Probe cold reread of the seed-created child.
+ *
+ * @param {{ sessions: Record<string, Function>, agents: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after probes.
+ */
+async function probeSeedReopen(ctx, steps) {
+  await step(steps, "checkpoint.seed.cold", async () => {
+    const handle = await ctx.agents.resume({
+      resumeSessionId: "g1-seed-agent",
+    });
+    const session = ctx.sessions.get(handle.agent.id);
+    const events = session.snapshotEvents();
+    const result = {
+      live: session !== undefined,
+      seq: session?.seq,
+      types: events.map((event) => event.type),
+      first: events[0]?.type,
+      second: events[1]?.type,
+    };
+    await handle.dispose();
+    return result;
+  });
+}
+
+/**
  * Probe session primitives.
  *
  * @param {{ sessions: Record<string, Function> }} ctx Context.
@@ -154,7 +180,7 @@ async function probeSeed(ctx, steps) {
     );
     const seed = source.snapshotEvents();
     const handle = await ctx.agents.create({
-      sessionId: `seed-agent-${suffix}`,
+      sessionId: "g1-seed-agent",
       seed,
       inheritedEventCount: 0,
       meta: { cwd: "/tmp", isSeeded: false },
@@ -209,6 +235,8 @@ async function probe(ctx) {
     await probeReopen(ctx, steps);
   } else if (process.env.DSH_PROBE_MODE === "seed") {
     await probeSeed(ctx, steps);
+  } else if (process.env.DSH_PROBE_MODE === "seed-reopen") {
+    await probeSeedReopen(ctx, steps);
   } else {
     await probeSession(ctx, steps);
     await probeAgents(ctx, steps);

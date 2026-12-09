@@ -57,3 +57,22 @@ approval/policy
 The child session reached seq 6 and preserved `system/message` first, `user/message` second. This confirms the preferred seed ordering path in the isolated profile.
 
 Still unverified: cold reread of the exact seed, rollback after create failure, and requestId/lease behavior.
+
+## Seed cold reread: FAILED
+
+After creating `g1-seed-agent` with the two-event seed and restarting the profile:
+
+```text
+agents.resume({ resumeSessionId: "g1-seed-agent" })
+→ SessionFormatError: system/message does not match an open turn and step
+```
+
+The stored log path was reported by DSH; the failure is deterministic.
+
+Consequence:
+
+- The current two-event seed is NOT cold-safe.
+- A1 MUST stay disabled.
+- Next probe: seed must include the structural turn/step events, or the design must change.
+
+This is a blocking T0 result, not a passing one.
