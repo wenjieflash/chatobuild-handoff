@@ -152,3 +152,23 @@ await test("runtime marks rejected prompt as recovery", async () => {
   });
   assert.equal(result.stage, stages.RECOVERY_REQUIRED);
 });
+
+await test("non-Error create failure is normalized", async () => {
+  const failure = { code: "x" };
+  const ctx = fakeCtx({
+    agents: {
+      create: async () => {
+        throw failure;
+      },
+    },
+  });
+  const result = await continueAgent(ctx, parent, {
+    handoffId: "h",
+    packageHash: "p",
+    prompt: "go",
+    childSessionId: "child",
+    requestId: "r",
+  });
+  assert.equal(result.stage, stages.RECOVERY_REQUIRED);
+  assert.equal(typeof result.lastError, "string");
+});
