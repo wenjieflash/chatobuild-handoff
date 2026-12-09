@@ -140,3 +140,26 @@ Conclusion: a failed create is **live-rolled-back but not cold-rolled-back**. Th
 - treat create failure as `RECOVERY_REQUIRED`, not “not created”;
 - reconcile the preallocated child id on restart;
 - never blindly retry `agents.create` with the same id.
+
+## Fixed requestId: NOT idempotent
+
+Two `sessionController.prompt` calls with the same `requestId` and session were both accepted:
+
+```text
+attempt 1: { accepted: true }
+attempt 2: { accepted: true }
+```
+
+Observed session events after the two calls:
+
+```text
+session/end-seed
+permission/preset
+sandbox/mode
+approval/policy
+agent/inbox/spliced
+turn/start
+agent/inbox/spliced
+```
+
+Conclusion: a fixed requestId is not a deduplication key. A1 MUST reconcile against the durable session log and must never treat a repeated requestId as proof that a prompt was not delivered.
