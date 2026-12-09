@@ -141,3 +141,34 @@ await test("prepare fails closed without a session cwd", async () => {
     /session cwd is unavailable/,
   );
 });
+
+await test("prepare extracts decisions, next actions, constraints and superseded", async () => {
+  const cwd = await mkdtemp(path.join(tmpdir(), "handoff-prepare-sections-"));
+  const result = await prepareHandoff({
+    id: "s",
+    header: { cwd },
+    deriveMessages: () => [
+      {
+        role: "user",
+        content: [{ type: "text", text: "目标：补齐提取。不要发布。" }],
+      },
+      {
+        role: "assistant",
+        content: [
+          {
+            type: "text",
+            text: "决定采用规则提取。下一步跑测试。旧方案已被取代。",
+          },
+        ],
+      },
+    ],
+  });
+  const content = JSON.parse(
+    await readFile(path.join(result.packageDir, "content.json"), "utf8"),
+  );
+  assert.ok(content.sections.decisions.claimIds.length > 0);
+  assert.ok(content.sections["next-actions"].claimIds.length > 0);
+  assert.ok(content.sections.constraints.claimIds.length > 0);
+  assert.ok(content.sections.superseded.claimIds.length > 0);
+  await rm(cwd, { recursive: true, force: true });
+});

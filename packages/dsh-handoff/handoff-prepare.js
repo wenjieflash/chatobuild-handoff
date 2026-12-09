@@ -45,6 +45,108 @@ function messageText(message) {
 }
 
 /**
+ * Split text into bounded sentences.
+ *
+ * @param {string} text Text.
+ * @returns {string[]} Sentences.
+ */
+function sentences(text) {
+  return text
+    .split(/(?<=[。！？!?;；\n])/)
+    .map((value) => value.trim())
+    .filter((value) => value.length > 0)
+    .slice(0, 20);
+}
+
+/**
+ * Section patterns for deterministic extraction.
+ *
+ * @type {Array<{ section: string, pattern: RegExp }>}
+ */
+const SECTION_PATTERNS = [
+  {
+    section: "decisions",
+    pattern: /决定|采用|选择|方案是|改为|确定用|decided|we will use|chosen/i,
+  },
+  {
+    section: "next-actions",
+    pattern: /下一步|接下来|待办|TODO|需要继续|下一步做|next step|follow-up/i,
+  },
+  {
+    section: "constraints",
+    pattern:
+      /不得|禁止|不要|必须|只能|不能|不可|constraint|must not|must|only/i,
+  },
+  {
+    section: "superseded",
+    pattern: /取代|废弃|不再使用|回滚|superseded|replaced/i,
+  },
+];
+
+/**
+ * Human label for a section.
+ *
+ * @param {string} section Section.
+ * @returns {string} Label.
+ */
+function sectionLabel(section) {
+  if (section === "decisions") {
+    return "决策";
+  }
+  if (section === "next-actions") {
+    return "下一步";
+  }
+  if (section === "constraints") {
+    return "约束";
+  }
+  return "被取代";
+}
+
+/**
+ * Build matched claims for one section.
+ *
+ * @param {{ section: string, pattern: RegExp, text: string, evidenceId: string, index: number }} input Input.
+ * @returns {Array<Record<string, unknown>>} Claims.
+ */
+function sectionClaims(input) {
+  const { section, pattern, text, evidenceId, index } = input;
+  return sentences(text)
+    .filter((sentence) => pattern.test(sentence))
+    .slice(0, 2)
+    .map((sentence, offset) => ({
+      id: `claim-${index + 1}-${section}-${offset + 1}`,
+      status: "observed",
+      text: `${sectionLabel(section)}：${sentence.slice(0, 400)}`,
+      section,
+      evidenceIds: [evidenceId],
+    }));
+}
+
+/**
+ * Build claims for one message.
+ *
+ * @param {string} role Message role.
+ * @param {string} text Message text.
+ * @param {string} evidenceId Evidence id.
+ * @param {number} index Message index.
+ * @returns {Array<Record<string, unknown>>} Claims.
+ */
+function claimsForMessage(role, text, evidenceId, index) {
+  const baseSection = role === "user" ? "goal-state" : "code-state";
+  const base = {
+    id: `claim-${index + 1}`,
+    status: "observed",
+    text: `${role === "user" ? "用户" : "助手"}消息：${text.slice(0, 400)}`,
+    section: baseSection,
+    evidenceIds: [evidenceId],
+  };
+  const extra = SECTION_PATTERNS.flatMap(({ section, pattern }) =>
+    sectionClaims({ section, pattern, text, evidenceId, index }),
+  );
+  return [base, ...extra];
+}
+
+/**
  * Build evidence and claims from session messages.
  *
  * @param {{ id: string, deriveMessages: () => Array<Record<string, unknown>> }} session Session.
@@ -72,13 +174,7 @@ function extractRecords(session, maxMessages) {
       quoteSha256: hashText(text),
       trust: role === "user" ? "user" : "assistant",
     });
-    claims.push({
-      id: `claim-${index + 1}`,
-      status: "observed",
-      text: `${role === "user" ? "用户" : "助手"}消息：${text.slice(0, 240)}`,
-      section: role === "user" ? "goal-state" : "code-state",
-      evidenceIds: [id],
-    });
+    claims.push(...claimsForMessage(role, text, id, index));
   }
   if (claims.length === 0) {
     throw new Error("session has no textual messages");
@@ -87,29 +183,42 @@ function extractRecords(session, maxMessages) {
 }
 
 /**
- * Build the fixed six sections.
+ * Build the six sections from extracted claims.
  *
  * @param {Array<Record<string, unknown>>} claims Claims.
  * @returns {Record<string, Record<string, unknown>>} Sections.
  */
 function buildSections(claims) {
+  const ids = (/** @type {string} */ section) =>
+    claims
+      .filter((claim) => claim.section === section)
+      .slice(0, 50)
+      .map((claim) => claim.id);
   return {
     "goal-state": {
       body: "从当前 DSH 会话提取的目标与用户指令。",
-      claimIds: claims
-        .filter((claim) => claim.section === "goal-state")
-        .map((claim) => claim.id),
+      claimIds: ids("goal-state"),
     },
-    decisions: { body: "本包未推断额外决策；以原始引用为准。", claimIds: [] },
-    superseded: { body: "", claimIds: [] },
+    decisions: {
+      body: "从会话中识别的决策；以原始引用为准。",
+      claimIds: ids("decisions"),
+    },
+    superseded: {
+      body: "从会话中识别的被取代结论。",
+      claimIds: ids("superseded"),
+    },
     "code-state": {
-      body: "从当前 DSH 会话提取的助手观察。",
-      claimIds: claims
-        .filter((claim) => claim.section === "code-state")
-        .map((claim) => claim.id),
+      body: "从当前 DSH 会话提取的代码/工作区观察。",
+      claimIds: ids("code-state"),
     },
-    "next-actions": { body: "需由人工审核后决定。", claimIds: [] },
-    constraints: { body: "", claimIds: [] },
+    "next-actions": {
+      body: "从会话中识别的后续操作；人工审核后确认。",
+      claimIds: ids("next-actions"),
+    },
+    constraints: {
+      body: "从会话中识别的约束与禁止事项。",
+      claimIds: ids("constraints"),
+    },
   };
 }
 
