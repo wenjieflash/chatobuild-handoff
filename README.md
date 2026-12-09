@@ -2,7 +2,7 @@
 
 可信、不可变、可人工审核的会话交接包，以及 DSH 的续接适配器。
 
-> **状态**：Portable v0.1.0 RC；P1 Portable core 与 P2 离线 Skill 已完成，G2P 5/5 通过；GitHub Actions Node 22/24 均通过。**尚未发布 npm、skills.sh 或 DSH 插件。**
+> **状态**：Portable v0.1.0 RC 已公开；P1 Portable core 与 P2 离线 Skill 已完成，G2P 5/5 通过；GitHub Actions Node 22/24 均通过。**尚未发布 npm、skills.sh 或 DSH 插件。**
 > **License**：Apache-2.0（见 [LICENSE](./LICENSE)）
 
 ## 目标

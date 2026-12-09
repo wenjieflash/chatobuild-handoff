@@ -18,8 +18,8 @@
 - 可立即开始：`T0-PROBES`
 - 计划总估算：**52.5–75 AI 小时**；人工主动参与：**2.5–3.5 小时**
 - 关键路径：**43.5–62 AI 小时**
-- 当前阶段：**P2-local**；G2P passed 5/5; awaiting G3P authorization
-- 下一动作：request G3P public RC authorization
+- 当前阶段：**P2-complete**；G3P passed; public v0.1.0 RC; awaiting G4P authorization
+- 下一动作：request G4P skill install/review authorization
 
 | Phase | 目标 | 完成 | AI 估算 | 人工 |
 |---|---|---:|---:|---:|
