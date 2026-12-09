@@ -60,7 +60,11 @@ importers:
         specifier: 2.9.1
         version: 2.9.1
 
-  packages/dsh-handoff: {}
+  packages/dsh-handoff:
+    dependencies:
+      yaml:
+        specifier: ^2.8.0
+        version: 2.9.1
 
   packages/dsh-probe: {}
 
