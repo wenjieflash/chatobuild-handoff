@@ -1,7 +1,12 @@
 import { writeFile } from "node:fs/promises";
 
 export const name = "dsh-probe";
-export const inject = ["sessions", "agents", "sessionController"];
+export const inject = [
+  "sessions",
+  "agents",
+  "sessionController",
+  "permissionPresets",
+];
 
 const reportPath = process.env.DSH_PROBE_REPORT ?? "/tmp/dsh-g1-probe.json";
 
@@ -23,6 +28,34 @@ async function step(steps, name, operation) {
       error: error instanceof Error ? error.message : String(error),
     });
   }
+}
+
+/**
+ * Probe model and permission copy inputs.
+ *
+ * @param {{ sessions: Record<string, Function>, agents: Record<string, Function>, permissionPresets?: Record<string, Function> }} ctx Context.
+ * @param {Array<Record<string, unknown>>} steps Report steps.
+ * @returns {Promise<void>} Resolves after probes.
+ */
+async function probeCopy(ctx, steps) {
+  await step(steps, "permission.copy", async () => {
+    const handle = await ctx.agents.create({
+      sessionId: `g1-copy-${Date.now()}`,
+      seed: [],
+      inheritedEventCount: 0,
+      meta: { cwd: "/tmp", isSeeded: false },
+      agentOptions: { provider: "deepseek", model: "deepseek-chat" },
+    });
+    const presets = ctx.permissionPresets;
+    const result = {
+      catalog: presets?.catalog?.(),
+      current: presets?.current?.(handle.agent.session),
+      model: handle.agent.model?.current?.(),
+      hasSession: handle.agent.session !== undefined,
+    };
+    await handle.dispose();
+    return result;
+  });
 }
 
 /**
@@ -447,6 +480,8 @@ async function probe(ctx) {
     await probeRollbackReopen(ctx, steps);
   } else if (process.env.DSH_PROBE_MODE === "request-id") {
     await probeRequestId(ctx, steps);
+  } else if (process.env.DSH_PROBE_MODE === "copy") {
+    await probeCopy(ctx, steps);
   } else {
     await probeSession(ctx, steps);
     await probeAgents(ctx, steps);
