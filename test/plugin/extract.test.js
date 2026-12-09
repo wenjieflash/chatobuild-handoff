@@ -123,3 +123,34 @@ await test("user completion words do not become code-state progress", () => {
     false,
   );
 });
+
+await test("tool calls name file changes and failed results", () => {
+  const summaries = toolSummaries({
+    content: [
+      {
+        type: "tool-call",
+        name: "edit",
+        arguments: { path: "plan/plan.yaml" },
+      },
+      { type: "tool-result", isError: true, content: "not found" },
+    ],
+  });
+  assert.ok(summaries[0]?.includes("文件变更 edit plan/plan.yaml"));
+  assert.ok(summaries[1]?.includes("失败"));
+});
+
+await test("superseded sentences are extracted", () => {
+  const records = extractRecords(
+    {
+      id: "s5",
+      deriveMessages: () => [
+        {
+          role: "assistant",
+          content: [{ type: "text", text: "旧方案已被取代。" }],
+        },
+      ],
+    },
+    10,
+  );
+  assert.ok(records.claims.some((item) => item.section === "superseded"));
+});

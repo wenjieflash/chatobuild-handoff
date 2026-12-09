@@ -42,13 +42,23 @@ export async function probePrepare(ctx, steps, step) {
         content: [
           {
             type: "text",
-            text: "决定新增 milestones 模型，补齐 P2-SKILLS-SH、D1-PROMPT、A3-MARKET。下一步重跑 D1 dogfood。约束：不得自签人工门禁。",
+            text: "决定新增 milestones 模型，补齐 P2-SKILLS-SH、D1-PROMPT、A3-MARKET。旧方案已被取代。下一步重跑 D1 dogfood。约束：不得自签人工门禁。",
           },
           {
             type: "tool-call",
             id: "d1-read-plan",
             name: "read",
             arguments: { file: "plan/plan.yaml" },
+          },
+          {
+            type: "tool-call",
+            id: "d1-edit-plan",
+            name: "edit",
+            arguments: {
+              path: "plan/plan.yaml",
+              old_string: "planned",
+              new_string: "active",
+            },
           },
         ],
       },

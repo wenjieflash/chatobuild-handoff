@@ -69,6 +69,52 @@ function brief(value) {
 }
 
 /**
+ * Extract a file path from tool arguments.
+ *
+ * @param {unknown} args Arguments.
+ * @returns {string | undefined} Path.
+ */
+function toolPath(args) {
+  if (args === null || typeof args !== "object") {
+    return undefined;
+  }
+  const record = /** @type {Record<string, unknown>} */ (args);
+  const value = record.path ?? record.file ?? record.file_path;
+  return typeof value === "string" ? value : undefined;
+}
+
+/**
+ * Summarize a tool call.
+ *
+ * @param {Record<string, unknown>} block Block.
+ * @returns {string} Summary.
+ */
+function toolCallSummary(block) {
+  const name = String(block.name ?? block.toolName ?? "unknown");
+  const args = block.arguments ?? block.input;
+  const file = toolPath(args);
+  const change = [
+    "edit",
+    "write",
+    "apply_patch",
+    "multi_edit",
+    "create_file",
+  ].includes(name);
+  return `${change ? "文件变更" : "工具调用"} ${name}${file === undefined ? "" : ` ${file}`}: ${brief(args)}`;
+}
+
+/**
+ * Summarize a tool result.
+ *
+ * @param {Record<string, unknown>} block Block.
+ * @returns {string} Summary.
+ */
+function toolResultSummary(block) {
+  const suffix = block.isError === true ? "（失败）" : "";
+  return `工具结果${suffix}: ${brief(block.content ?? block.result ?? block.output ?? block)}`;
+}
+
+/**
  * Summarize one tool block.
  *
  * @param {Record<string, unknown>} block Content block.
@@ -76,10 +122,10 @@ function brief(value) {
  */
 function toolSummary(block) {
   if (block.type === "tool-call") {
-    return `工具调用 ${String(block.name ?? block.toolName ?? "unknown")}: ${brief(block.arguments ?? block.input)}`;
+    return toolCallSummary(block);
   }
   if (block.type === "tool-result") {
-    return `工具结果: ${brief(block.content ?? block.result ?? block.output ?? block)}`;
+    return toolResultSummary(block);
   }
   return undefined;
 }
