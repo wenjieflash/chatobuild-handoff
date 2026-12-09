@@ -1,0 +1,37 @@
+id: dsh-runtime-integration
+version: 1
+purpose: 在 DSH 隔离 profile 中从能力探针逐步进入只读 Preview 和 Prepare-only
+qualityProfile: S
+inputs:
+  - capabilitySnapshot
+  - isolatedProfile
+stages:
+  - id: capability-probe
+    output: capability-evidence
+    requires: [capabilitySnapshot]
+  - id: isolated-topology
+    output: isolated-runtime
+    requires: [capability-evidence, isolatedProfile]
+  - id: read-only-preview
+    output: preview-verified
+    requires: [isolated-runtime]
+  - id: prepare-only
+    output: prepare-verified
+    requires: [preview-verified]
+    human: true
+  - id: transaction-probe
+    output: transaction-evidence
+    requires: [isolated-runtime]
+  - id: recovery-probe
+    output: recovery-evidence
+    requires: [transaction-evidence]
+  - id: continue
+    output: continue-candidate
+    requires: [prepare-verified, recovery-evidence]
+    human: true
+stopConditions:
+  - production-profile-targeted
+  - capability-unverified
+  - transaction-outcome-unknown
+  - restart-recovery-unverified
+  - manual-gate-missing

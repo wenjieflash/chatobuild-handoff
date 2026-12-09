@@ -12,7 +12,7 @@ const root = path.resolve(
   path.dirname(new URL(import.meta.url).pathname),
   "..",
 );
-const schemaNames = ["work-unit", "evidence", "gate"];
+const schemaNames = ["work-unit", "evidence", "gate", "recovery"];
 const vectorNames = ["work-unit-valid", "evidence-invalid"];
 
 const ajv = new Ajv2020({

@@ -80,3 +80,42 @@ export function invalidateEvidence(expected, actual) {
   }
   return { status: reasons.length === 0 ? "verified" : "stale", reasons };
 }
+
+/**
+ * Compute a conservative next state for one work unit.
+ *
+ * @param {string} current Current state.
+ * @param {string} event Event.
+ * @returns {string} Next state.
+ */
+export function transition(current, event) {
+  const transitions = {
+    planned: { ready: "ready", cancel: "cancelled" },
+    ready: { start: "executing", block: "blocked", cancel: "cancelled" },
+    executing: {
+      verify: "verifying",
+      fail: "failed-closed",
+      recover: "recovery-required",
+    },
+    verifying: { pass: "verified", stale: "stale", fail: "failed-closed" },
+    verified: { accept: "accepted", stale: "stale" },
+    accepted: { deliver: "delivered", stale: "stale" },
+    blocked: { retry: "ready", cancel: "cancelled" },
+    stale: { replan: "ready", cancel: "cancelled" },
+    "recovery-required": {
+      reconcile: "ready",
+      abandon: "failed-closed",
+      fail: "failed-closed",
+    },
+    "failed-closed": { replan: "ready", cancel: "cancelled" },
+    delivered: {},
+    cancelled: {},
+  };
+  const next = /** @type {Record<string, Record<string, string>>} */ (
+    transitions
+  )[current]?.[event];
+  if (next === undefined) {
+    throw new Error(`invalid transition: ${current} + ${event}`);
+  }
+  return next;
+}
