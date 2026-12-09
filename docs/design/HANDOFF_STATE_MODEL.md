@@ -1,6 +1,6 @@
 # Handoff State Model (HSM) v1
 
-Status: proposed foundation for D1. Human approval and schema vectors pending.
+Status: approved for D1 Prepare. Schema and vectors are implemented; Continue is NOT authorized by this approval.
 
 ## 1. 问题陈述
 
