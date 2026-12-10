@@ -223,3 +223,63 @@ await test("tests adapter tolerates missing observation fields", async () => {
   const result = await testsAdapter.collect({ tests: [{}] });
   assert.ok(result.records.statements[0]?.text.includes("unknown"));
 });
+
+await test("plan adapter adds project and milestone orientation", async () => {
+  const cwd = await mkdtemp(path.join(tmpdir(), "handoff-orientation-"));
+  try {
+    await mkdir(path.join(cwd, "plan"), { recursive: true });
+    await writeFile(
+      path.join(cwd, "package.json"),
+      JSON.stringify({ name: "demo-project" }),
+    );
+    await writeFile(
+      path.join(cwd, "README.md"),
+      "# Demo\n\nA useful project.\n",
+    );
+    await writeFile(
+      path.join(cwd, "plan", "plan.yaml"),
+      "tasks:\n  - id: T\n    phase: D1\n    title: Do it\n    depends_on: []\nmilestones:\n  - id: M\n    title: Milestone\n    requires_phases: [D1]\n",
+    );
+    await writeFile(path.join(cwd, "workflow.yaml"), "tasks:\n  T: active\n");
+    const result = await planAdapter.collect({ cwd });
+    assert.ok(
+      result.records.statements.some(
+        (/** @type {Record<string, any>} */ item) =>
+          String(item.text).includes("demo-project"),
+      ),
+    );
+    assert.ok(
+      result.records.statements.some(
+        (/** @type {Record<string, any>} */ item) =>
+          String(item.text).includes("Milestone"),
+      ),
+    );
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
+await test("plan adapter tolerates a package without README", async () => {
+  const cwd = await mkdtemp(path.join(tmpdir(), "handoff-no-readme-"));
+  try {
+    await mkdir(path.join(cwd, "plan"), { recursive: true });
+    await writeFile(
+      path.join(cwd, "package.json"),
+      JSON.stringify({ name: "no-readme" }),
+    );
+    await writeFile(
+      path.join(cwd, "plan", "plan.yaml"),
+      "tasks:\n  - id: T\n    phase: D1\n    title: Do it\n    depends_on: []\n",
+    );
+    await writeFile(path.join(cwd, "workflow.yaml"), "tasks:\n  T: active\n");
+    const result = await planAdapter.collect({ cwd });
+    assert.ok(
+      result.records.statements.some(
+        (/** @type {Record<string, any>} */ item) =>
+          String(item.text).includes("no-readme"),
+      ),
+    );
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
