@@ -13,9 +13,9 @@
 
 ## 2. 当前状态
 
-- 完成：**26/45**
+- 完成：**27/45**
 - 进行中：**0**
-- 可立即开始：`T0-PROBES`、`P2-SKILLS-SH`、`D1-RENDER`、`D1-GOLDEN`
+- 可立即开始：`T0-PROBES`、`P2-SKILLS-SH`、`D1-GOLDEN`
 - 计划总估算：**68.5–100 AI 小时**；人工主动参与：**3.5–5.5 小时**
 - 关键路径：**57.5–84 AI 小时**
 - 当前阶段：**P2-complete**；G3P passed; public v0.1.0 RC; awaiting G4P authorization
@@ -29,7 +29,7 @@
 | P1 | Portable core | 6/6 | 11–14h | 0–0h |
 | P2 | Skill 与公开 RC | 2/3 | 5–6h | 1–2h |
 | T0 | DSH 运行时探针 | 0/2 | 3–4h | 0–0h |
-| D1 | DSH Preview/Prepare | 6/11 | 19–29h | 0–0h |
+| D1 | DSH Preview/Prepare | 7/11 | 19–29h | 0–0h |
 | A1 | Continue/恢复/Client | 0/6 | 8–14h | 0–0h |
 | A2 | 崩溃与真实 dogfood | 0/2 | 3–4h | 1–2h |
 | A3 | 发布身份与最终发布 | 0/3 | 3–5h | 1–1h |
@@ -39,7 +39,7 @@
 | 里程碑 | 状态 | 未完成任务 | 未通过门禁 |
 |---|---|---|---|
 | Portable v0.1 | **pending** | `P2-SKILLS-SH` | `G4P` |
-| DSH Prepare v0.2 | **pending** | `D1-PREVIEW`, `D1-DOGFOOD`, `D1-RENDER`, `D1-GOLDEN`, `D1-EVAL` | — |
+| DSH Prepare v0.2 | **pending** | `D1-PREVIEW`, `D1-DOGFOOD`, `D1-GOLDEN`, `D1-EVAL` | — |
 | Automated v1 | **pending** | `A1-JOURNAL`, `A1-CHILD`, `A1-CHECKPOINT`, `A1-CONTINUE`, `A1-CLIENT`, `A1-RECOVERY`, `A2-CRASH`, `A2-DOGFOOD`, `A3-ARTIFACTS`, `A3-PUBLISH`, `A3-MARKET` | `G2A`, `G3A`, `G4A`, `G5` |
 
 ## 4. 阶段依赖
@@ -129,7 +129,7 @@ flowchart LR
 | `D1-HSM` 冻结 Handoff State Model 与阻断规则 | ai | 2–3h | — | `D1-CONTRACTS` | **done** | docs/design/HANDOFF_STATE_MODEL.md, protocol/v1/handoff-state.schema.json, test-vectors；`docs/verification/D1.md` |
 | `D1-SOURCES` 实现 git/测试/plan/审批/工具事件来源适配器 | ai | 3–4h | — | `D1-HSM` | **done** | packages/dsh-handoff/sources；`docs/verification/D1.md` |
 | `D1-STATE` 实现规范化、去重、冲突、过期与 gap report | ai | 2–3h | — | `D1-HSM`, `D1-SOURCES` | **done** | packages/dsh-handoff/state；`docs/verification/D1.md` |
-| `D1-RENDER` HSM 到六段式、provenance 与审核卡渲染 | ai | 1–2h | — | `D1-STATE` | **planned** | packages/dsh-handoff/render；`docs/verification/D1.md` |
+| `D1-RENDER` HSM 到六段式、provenance 与审核卡渲染 | ai | 1–2h | — | `D1-STATE` | **done** | packages/dsh-handoff/render；`docs/verification/D1.md` |
 | `D1-GOLDEN` 建立 HSM golden fixtures 与期望 gap/渲染 | ai | 2–3h | — | `D1-HSM` | **planned** | test/fixtures/hsm；`docs/verification/D1.md` |
 | `D1-EVAL` 实现 blind successor 与交接质量指标 | ai | 2–3h | — | `D1-GOLDEN`, `D1-RENDER` | **planned** | test/eval；`docs/verification/D1.md` |
 | `D1-CONTRACTS` 冻结 adapter、包映射、授权、redaction 与迁移契约 | ai | 2–3h | — | `D1-PROMPT` | **done** | docs/design/D1_CONTRACTS.md, packages/dsh-handoff/contracts.js, protocol/v1/review.schema.json；`docs/verification/D1.md` |
