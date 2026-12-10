@@ -25,18 +25,29 @@ async function readPlanning(cwd) {
  *
  * @param {Record<string, any>} plan Plan.
  * @param {Record<string, any>} workflow Workflow.
+ * @param {string | undefined} preferredPhase Preferred phase.
+ * @param {string | undefined} preferredTask Preferred task id.
  * @returns {Record<string, any> | undefined} Task.
  */
-function selectNext(plan, workflow) {
+function selectNext(plan, workflow, preferredPhase, preferredTask) {
   const statuses = workflow.tasks ?? {};
   /** @type {Array<Record<string, any>>} */
   const tasks = plan.tasks ?? [];
+  if (preferredTask !== undefined) {
+    const exact = tasks.find((task) => task.id === preferredTask);
+    if (exact !== undefined) {
+      return exact;
+    }
+  }
+  const scoped =
+    preferredPhase === undefined
+      ? tasks
+      : tasks.filter((task) => task.phase === preferredPhase);
   return (
-    tasks.find((task) => statuses[task.id] === "active") ??
-    tasks.find((task) => statuses[task.id] === "planned")
+    scoped.find((task) => statuses[task.id] === "active") ??
+    scoped.find((task) => statuses[task.id] === "planned")
   );
 }
-
 /**
  * Build the next-action result.
  *
@@ -86,7 +97,12 @@ export const planAdapter = {
     const cwd = typeof context.cwd === "string" ? context.cwd : ".";
     try {
       const planning = await readPlanning(cwd);
-      const next = selectNext(planning.plan, planning.workflow);
+      const next = selectNext(
+        planning.plan,
+        planning.workflow,
+        context.planPhase,
+        context.planTaskId,
+      );
       if (next === undefined) {
         /** @type {Record<string, any>} */
         const result = emptyResult();

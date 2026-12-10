@@ -8,7 +8,7 @@
 - 下一动作：request G4P skill install/review authorization
 - 计划估算：**68.5–100 AI 小时**；人工：**3.5–5.5h**
 - 关键路径：**57.5–84h**
-- 可开始任务：`T0-PROBES`、`D1-DOGFOOD`、`P2-SKILLS-SH`
+- 可开始任务：`T0-PROBES`、`P2-SKILLS-SH`
 - 里程碑：**portable-v0.1** pending；**dsh-prepare-v0.2** pending；**automated-v1** pending
 
 ## 门禁

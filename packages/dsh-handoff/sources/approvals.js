@@ -46,6 +46,7 @@ export const approvalsAdapter = {
         result.records.constraints.push({
           id,
           text: String(value),
+          status: "observed",
           authority: "review",
           severity: "blocking",
           scope: "continue",

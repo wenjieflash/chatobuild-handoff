@@ -14,8 +14,8 @@
 ## 2. 当前状态
 
 - 完成：**29/45**
-- 进行中：**0**
-- 可立即开始：`T0-PROBES`、`D1-DOGFOOD`、`P2-SKILLS-SH`
+- 进行中：**1**
+- 可立即开始：`T0-PROBES`、`P2-SKILLS-SH`
 - 计划总估算：**68.5–100 AI 小时**；人工主动参与：**3.5–5.5 小时**
 - 关键路径：**57.5–84 AI 小时**
 - 当前阶段：**P2-complete**；G3P passed; public v0.1.0 RC; awaiting G4P authorization
@@ -124,7 +124,7 @@ flowchart LR
 |---|---|---:|---|---|---|
 | `D1-PREVIEW` 就绪快照与 Preview | ai | 1–2h | — | `T0-TOPOLOGY` | **planned** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
 | `D1-PREPARE` Prepare 适配与不可变包写入 | ai | 2–3h | — | `T0-TOPOLOGY`, `P1-CONFORMANCE` | **done** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
-| `D1-DOGFOOD` DSH Prepare 个人可用 dogfood | joint | 1–1h | — | `D1-HSM`, `D1-SOURCES`, `D1-STATE`, `D1-RENDER`, `D1-GOLDEN`, `D1-EVAL` | **planned** | docs/verification/D1.md；`docs/verification/D1.md` |
+| `D1-DOGFOOD` DSH Prepare 个人可用 dogfood | joint | 1–1h | — | `D1-HSM`, `D1-SOURCES`, `D1-STATE`, `D1-RENDER`, `D1-GOLDEN`, `D1-EVAL` | **active** | docs/verification/D1.md；`docs/verification/D1.md` |
 | `D1-PROMPT` 固定人工续接提示与审核卡 | ai | 1–2h | — | `D1-PREPARE` | **done** | plugins/dsh-session-handoff；`docs/verification/D1.md` |
 | `D1-HSM` 冻结 Handoff State Model 与阻断规则 | ai | 2–3h | — | `D1-CONTRACTS` | **done** | docs/design/HANDOFF_STATE_MODEL.md, protocol/v1/handoff-state.schema.json, test-vectors；`docs/verification/D1.md` |
 | `D1-SOURCES` 实现 git/测试/plan/审批/工具事件来源适配器 | ai | 3–4h | — | `D1-HSM` | **done** | packages/dsh-handoff/sources；`docs/verification/D1.md` |
