@@ -69,7 +69,7 @@ tasks:
   D1-STATE: done
   D1-RENDER: done
   D1-GOLDEN: done
-  D1-EVAL: planned
+  D1-EVAL: done
   D1-DOGFOOD: planned
   A1-JOURNAL: planned
   A1-CHILD: planned
