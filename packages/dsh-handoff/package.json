@@ -14,5 +14,8 @@
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
+  },
+  "dependencies": {
+    "yaml": "^2.8.0"
   }
 }

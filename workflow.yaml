@@ -64,8 +64,8 @@ tasks:
   D1-PREPARE: done
   D1-PROMPT: done
   D1-CONTRACTS: done
-  D1-HSM: active
-  D1-SOURCES: planned
+  D1-HSM: done
+  D1-SOURCES: done
   D1-STATE: planned
   D1-RENDER: planned
   D1-GOLDEN: planned
