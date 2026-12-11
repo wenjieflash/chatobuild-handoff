@@ -1,0 +1,9 @@
+{
+  "name": "handoff-package",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "handoff-package": "./bin/handoff-package.mjs"
+  }
+}

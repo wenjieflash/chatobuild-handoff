@@ -20,3 +20,7 @@ build/
 .agents/
 
 docs/MILESTONES.md
+
+skills/handoff-package/lib/
+skills/handoff-package/schema/
+skills/handoff-package/vendor/

@@ -6,7 +6,10 @@
     "**/node_modules/**",
     "**/test/**",
     "**/quality/selftest/**",
-    "**/test-vectors/**"
+    "**/test-vectors/**",
+    "**/skills/handoff-package/lib/**",
+    "**/skills/handoff-package/schema/**",
+    "**/skills/handoff-package/vendor/**"
   ],
   "format": ["javascript"]
 }
