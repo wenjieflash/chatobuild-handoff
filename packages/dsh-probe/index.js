@@ -1,5 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { probePrepare } from "./prepare.js";
+import { probePrepareHsm } from "./prepare-hsm.js";
 
 export const name = "dsh-probe";
 export const inject = [
@@ -521,6 +522,7 @@ const probeModes = {
   copy: probeCopy,
   skills: probeSkills,
   prepare: (ctx, steps) => probePrepare(ctx, steps, step),
+  "prepare-hsm": (ctx, steps) => probePrepareHsm(ctx, steps, step),
 };
 
 /**
