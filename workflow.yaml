@@ -73,7 +73,7 @@ tasks:
   D1-GOLDEN: done
   D1-EVAL: done
   D1-DOGFOOD: done
-  A1-JOURNAL: planned
+  A1-JOURNAL: done
   A1-CHILD: planned
   A1-CHECKPOINT: planned
   A1-CONTINUE: planned
