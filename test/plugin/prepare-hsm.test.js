@@ -58,7 +58,7 @@ await test("prepareHsm writes state, handoff and review artifacts", async () => 
     );
     assert.match(result.packageHash, /^sha256:/);
     assert.match(result.handoffMarkdown, /目标/);
-    assert.match(result.reviewMarkdown, /人工审核卡/);
+    assert.match(result.reviewMarkdown, /人工审核/);
     assert.equal(result.state.blocking, false);
   } finally {
     await rm(cwd, { recursive: true, force: true });

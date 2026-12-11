@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { canonicalize, hashText } from "../handoff-core/src/canonical/index.js";
-import { renderState } from "./render/state-renderer.js";
+import { renderHumanState } from "./render/human-renderer.js";
 import { collectState } from "./state/index.js";
 
 /**
@@ -17,12 +17,11 @@ export async function prepareHsm(context, options = {}) {
   const state = await collectState(context, options.adapters);
   const stateJson = JSON.parse(JSON.stringify(state));
   const packageHash = hashText(canonicalize({ handoffId, state: stateJson }));
-  const rendered = renderState(state, {
+  const rendered = renderHumanState(state, {
     handoffId,
     packageHash,
     goal: context.goal,
     acceptance: context.acceptance,
-    nonGoals: context.nonGoals,
     title: context.title,
   });
   const packageDir = path.join(context.cwd, ".handoff", handoffId);
