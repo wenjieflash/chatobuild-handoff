@@ -467,7 +467,15 @@ tasks:
       - 3
     outputs:
       - src/child
-    evidence: reports/child
+    evidence: docs/verification/A1.md
+    dod:
+      - Structural seed is used and journaled before create.
+      - Lease/fencing is checked before agents.create.
+      - Success journals checkpoint/committed; failure journals create/failed
+        and returns recovery.
+      - No prompt or Continue occurs in this task.
+      - Held lease prevents a second creator.
+      - Evidence recorded in docs/verification/A1.md.
   - id: A1-CHECKPOINT
     phase: A1
     stream: dsh

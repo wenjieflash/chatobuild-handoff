@@ -13,9 +13,9 @@
 
 ## 2. 当前状态
 
-- 完成：**33/45**
+- 完成：**34/45**
 - 进行中：**0**
-- 可立即开始：`T0-PROBES`
+- 可立即开始：`T0-PROBES`、`A1-CHECKPOINT`
 - 计划总估算：**68.5–100 AI 小时**；人工主动参与：**3.5–5.5 小时**
 - 关键路径：**57.5–84 AI 小时**
 - 当前阶段：**P2-complete**；Portable v0.1 complete; DSH Prepare v0.2 complete; Automated v1 pending
@@ -30,7 +30,7 @@
 | P2 | Skill 与公开 RC | 3/3 | 5–6h | 1–2h |
 | T0 | DSH 运行时探针 | 0/2 | 3–4h | 0–0h |
 | D1 | DSH Preview/Prepare | 11/11 | 19–29h | 0–0h |
-| A1 | Continue/恢复/Client | 1/6 | 8–14h | 0–0h |
+| A1 | Continue/恢复/Client | 2/6 | 8–14h | 0–0h |
 | A2 | 崩溃与真实 dogfood | 0/2 | 3–4h | 1–2h |
 | A3 | 发布身份与最终发布 | 0/3 | 3–5h | 1–1h |
 
@@ -40,7 +40,7 @@
 |---|---|---|---|
 | Portable v0.1 | **complete** | — | — |
 | DSH Prepare v0.2 | **complete** | — | — |
-| Automated v1 | **pending** | `A1-CHILD`, `A1-CHECKPOINT`, `A1-CONTINUE`, `A1-CLIENT`, `A1-RECOVERY`, `A2-CRASH`, `A2-DOGFOOD`, `A3-ARTIFACTS`, `A3-PUBLISH`, `A3-MARKET` | `G2A`, `G3A`, `G4A`, `G5` |
+| Automated v1 | **pending** | `A1-CHECKPOINT`, `A1-CONTINUE`, `A1-CLIENT`, `A1-RECOVERY`, `A2-CRASH`, `A2-DOGFOOD`, `A3-ARTIFACTS`, `A3-PUBLISH`, `A3-MARKET` | `G2A`, `G3A`, `G4A`, `G5` |
 
 ## 4. 阶段依赖
 
@@ -139,7 +139,7 @@ flowchart LR
 | 任务 | Owner | 估算 | 依赖 | 状态 | 输出 / 证据 |
 |---|---|---:|---|---|---|
 | `A1-JOURNAL` journal/reducer/lease/fencing | ai | 1–2h | — | `D1-DOGFOOD` | **done** | src/journal；`docs/verification/A1.md` |
-| `A1-CHILD` seeded child create | ai | 2–3h | — | `A1-JOURNAL`, `T0-PROBES` | **planned** | src/child；`reports/child` |
+| `A1-CHILD` seeded child create | ai | 2–3h | — | `A1-JOURNAL`, `T0-PROBES` | **done** | src/child；`docs/verification/A1.md` |
 | `A1-CHECKPOINT` checkpoint/prompt 摘要与写入 | ai | 1–2h | — | `A1-CHILD` | **planned** | src/checkpoint；`reports/checkpoint` |
 | `A1-CONTINUE` Continue 线性化点与恢复 | ai | 1–2h | — | `A1-CHECKPOINT` | **planned** | src/continue；`reports/recovery` |
 | `A1-CLIENT` Client 卡片、审核、a11y | ai | 2–3h | — | `A1-CONTINUE` | **planned** | plugins/dsh-session-handoff/client.js；`reports/ux` |
@@ -168,6 +168,7 @@ flowchart LR
 | `D1-PREPARE` | Legacy prototype is explicitly marked legacy and cannot serve as D1-DOGFOOD evidence. |
 | `D1-DOGFOOD` | Runs on the current repository in the isolated profile only.<br>Package has no blocking gaps for the sampled task; unknown fields are explicit.<br>Human reviewer records accept/reject and rationale.<br>Continue remains blocked unless authorization is approved.<br>No production profile, publish, or self-approval. |
 | `A1-JOURNAL` | Journal survives process restart with contiguous seq and deterministic reduce.<br>Corrupt envelope and unknown event fail closed.<br>Lease acquire/renew/release and expiry/reclaim tested.<br>Stale fencing token is rejected.<br>No requestId-based dedupe is assumed.<br>Evidence recorded in docs/verification/A1.md. |
+| `A1-CHILD` | Structural seed is used and journaled before create.<br>Lease/fencing is checked before agents.create.<br>Success journals checkpoint/committed; failure journals create/failed and returns recovery.<br>No prompt or Continue occurs in this task.<br>Held lease prevents a second creator.<br>Evidence recorded in docs/verification/A1.md. |
 | `D1-PROMPT` | Review card binds handoffId/packageHash and states that it is not Continue authorization. |
 | `D1-HSM` | Schema compiles; all HSM vectors validate.<br>Required/unknown/none/conflict/stale/blocking matrix has executable tests.<br>Every blocking field has a named gap code and a Continue fail-closed test.<br>Design doc and schema are linked; human approval is recorded separately. |
 | `D1-SOURCES` | Adapters for git, tests, plan, approvals and tool-events each have fixtures.<br>Adapter failure yields unknown/adapter-error, never a crash or fabricated fact.<br>No network access; all collection is bounded and deterministic.<br>Adapter contract tests prove provenance IDs and hashes.<br>Text fallback can only produce inferred/candidate records. |
