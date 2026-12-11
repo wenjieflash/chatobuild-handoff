@@ -4,7 +4,7 @@
 
 | 里程碑 | DESIGN | 状态 | 未完成任务 | 未通过门禁 | 证据 |
 |---|---|---|---|---|---|
-| portable-v0.1 | Portable v0.1 | pending | `P2-SKILLS-SH` | — | `docs/verification/release.md` |
+| portable-v0.1 | Portable v0.1 | complete | — | — | `docs/verification/release.md` |
 | dsh-prepare-v0.2 | DSH Prepare v0.2 | complete | — | — | `docs/verification/D1.md` |
 | automated-v1 | Automated v1 | pending | `A1-JOURNAL`, `A1-CHILD`, `A1-CHECKPOINT`, `A1-CONTINUE`, `A1-CLIENT`, `A1-RECOVERY`, `A2-CRASH`, `A2-DOGFOOD`, `A3-ARTIFACTS`, `A3-PUBLISH`, `A3-MARKET` | `G2A`, `G3A`, `G4A`, `G5` | `docs/verification/A3.md` |
 

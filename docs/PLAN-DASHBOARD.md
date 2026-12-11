@@ -2,14 +2,14 @@
 
 > 自动生成。来源：`plan/plan.yaml` + `workflow.yaml`。
 
-- 阶段：**D1-complete**
-- 状态：**D1 Prepare v0.2 approved; G4P approved; P2 skills.sh pending**
-- 完成：**31/45**
+- 阶段：**P2-complete**
+- 状态：**Portable v0.1 complete; DSH Prepare v0.2 complete; Automated v1 pending**
+- 完成：**32/45**
 - 下一动作：request G4P skill install/review authorization
 - 计划估算：**68.5–100 AI 小时**；人工：**3.5–5.5h**
 - 关键路径：**57.5–84h**
-- 可开始任务：`T0-PROBES`、`A1-JOURNAL`、`P2-SKILLS-SH`
-- 里程碑：**portable-v0.1** pending；**dsh-prepare-v0.2** complete；**automated-v1** pending
+- 可开始任务：`T0-PROBES`、`A1-JOURNAL`
+- 里程碑：**portable-v0.1** complete；**dsh-prepare-v0.2** complete；**automated-v1** pending
 
 ## 门禁
 
