@@ -1,8 +1,0 @@
-id: evidence-first-feature
-version: 1
-purpose: fixture
-qualityProfile: A
-stages:
-  - { id: contract, output: contract-accepted, requires: [] }
-  - { id: verify, output: accepted-evidence, requires: [contract-accepted] }
-stopConditions: [evidence-inconclusive]

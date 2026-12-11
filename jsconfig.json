@@ -14,14 +14,7 @@
     "skipLibCheck": true,
     "maxNodeModuleJsDepth": 0
   },
-  "include": [
-    "packages/**/*.js",
-    "scripts/**/*.mjs",
-    "test/**/*.js",
-    "converge/core/**/*.js",
-    "converge/scripts/**/*.mjs",
-    "converge/test-vectors/**/*.js"
-  ],
+  "include": ["packages/**/*.js", "scripts/**/*.mjs", "test/**/*.js"],
   "exclude": [
     "node_modules",
     "quality/selftest",
