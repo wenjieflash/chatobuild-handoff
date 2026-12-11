@@ -80,3 +80,18 @@ await test("source redaction removes secret, header and path material", async ()
   assert.ok(result.text.includes("[REDACTED:"));
   assert.ok(!result.text.includes("alice"));
 });
+
+await test("adapter non-Error throw is normalized", async () => {
+  const value = await runAdapter(
+    {
+      id: "x",
+      priority: 1,
+      collect: async () => {
+        const failure = { code: "plain" };
+        throw failure;
+      },
+    },
+    {},
+  );
+  assert.equal(value.errors[0]?.message, "[object Object]");
+});
