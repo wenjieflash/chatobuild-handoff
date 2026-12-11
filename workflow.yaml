@@ -1,7 +1,7 @@
 version: 1
 project: chatobuild-handoff
-current_stage: D1-complete
-status: D1 Prepare v0.2 approved; G4P approved; P2 skills.sh pending
+current_stage: P2-complete
+status: Portable v0.1 complete; DSH Prepare v0.2 complete; Automated v1 pending
 license: Apache-2.0
 gates:
   G0:
@@ -59,6 +59,7 @@ tasks:
   P1-CONFORMANCE: done
   P2-SKILL: done
   P2-RELEASE: done
+  P2-SKILLS-SH: done
   T0-PROBES: planned
   T0-TOPOLOGY: planned
   D1-PREVIEW: done
@@ -89,3 +90,9 @@ milestones:
     reviewer: project-owner
     reviewed_at: 2026-12-11T23:31:17+08:00
     evidence: docs/verification/D1.md
+
+  portable-v0.1:
+    status: approved
+    reviewer: project-owner
+    reviewed_at: 2026-12-12T01:05:00+08:00
+    evidence: docs/verification/skills-sh.md, docs/verification/g4p-human-review.md

@@ -13,12 +13,12 @@
 
 ## 2. 当前状态
 
-- 完成：**31/45**
+- 完成：**32/45**
 - 进行中：**0**
-- 可立即开始：`T0-PROBES`、`A1-JOURNAL`、`P2-SKILLS-SH`
+- 可立即开始：`T0-PROBES`、`A1-JOURNAL`
 - 计划总估算：**68.5–100 AI 小时**；人工主动参与：**3.5–5.5 小时**
 - 关键路径：**57.5–84 AI 小时**
-- 当前阶段：**D1-complete**；D1 Prepare v0.2 approved; G4P approved; P2 skills.sh pending
+- 当前阶段：**P2-complete**；Portable v0.1 complete; DSH Prepare v0.2 complete; Automated v1 pending
 - 下一动作：request G4P skill install/review authorization
 
 | Phase | 目标 | 完成 | AI 估算 | 人工 |
@@ -27,7 +27,7 @@
 | P0 | 产品与追溯 | 4/4 | 3–4h | 0.5–0.5h |
 | Q0 | 质量与 CI 基线 | 4/4 | 5.5–8h | 0–0h |
 | P1 | Portable core | 6/6 | 11–14h | 0–0h |
-| P2 | Skill 与公开 RC | 2/3 | 5–6h | 1–2h |
+| P2 | Skill 与公开 RC | 3/3 | 5–6h | 1–2h |
 | T0 | DSH 运行时探针 | 0/2 | 3–4h | 0–0h |
 | D1 | DSH Preview/Prepare | 11/11 | 19–29h | 0–0h |
 | A1 | Continue/恢复/Client | 0/6 | 8–14h | 0–0h |
@@ -38,7 +38,7 @@
 
 | 里程碑 | 状态 | 未完成任务 | 未通过门禁 |
 |---|---|---|---|
-| Portable v0.1 | **pending** | `P2-SKILLS-SH` | — |
+| Portable v0.1 | **complete** | — | — |
 | DSH Prepare v0.2 | **complete** | — | — |
 | Automated v1 | **pending** | `A1-JOURNAL`, `A1-CHILD`, `A1-CHECKPOINT`, `A1-CONTINUE`, `A1-CLIENT`, `A1-RECOVERY`, `A2-CRASH`, `A2-DOGFOOD`, `A3-ARTIFACTS`, `A3-PUBLISH`, `A3-MARKET` | `G2A`, `G3A`, `G4A`, `G5` |
 
@@ -109,7 +109,7 @@ flowchart LR
 |---|---|---:|---|---|---|
 | `P2-SKILL` 自包含 handoff-package Skill | ai | 2–3h | — | `P1-CONFORMANCE` | **done** | skills/handoff-package；`reports/skill` |
 | `P2-RELEASE` 公开 RC、Skill 安装、哈希归档 | joint | 3–3h | — | `P2-SKILL` | **done** | docs/verification/release.md；`docs/verification/release.md` |
-| `P2-SKILLS-SH` skills.sh 发布与索引证据 | human | 0–0h | 1–2h | `P2-RELEASE` | **planned** | docs/verification/skills-sh.md；`docs/verification/skills-sh.md` |
+| `P2-SKILLS-SH` skills.sh 发布与索引证据 | human | 0–0h | 1–2h | `P2-RELEASE` | **done** | docs/verification/skills-sh.md；`docs/verification/skills-sh.md` |
 
 ### T0 — DSH 运行时探针
 
