@@ -13,3 +13,7 @@ build/
 
 # DSH handoff prepare output
 .handoff/
+
+# The public Skill vendors its own runtime deps; keep them.
+!skills/handoff-package/vendor/node_modules/
+!skills/handoff-package/vendor/node_modules/**
