@@ -75,7 +75,7 @@ tasks:
   D1-DOGFOOD: done
   A1-JOURNAL: done
   A1-CHILD: done
-  A1-CHECKPOINT: planned
+  A1-CHECKPOINT: done
   A1-CONTINUE: planned
   A1-CLIENT: planned
   A1-RECOVERY: planned

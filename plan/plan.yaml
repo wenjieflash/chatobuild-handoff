@@ -488,7 +488,15 @@ tasks:
       - 2
     outputs:
       - src/checkpoint
-    evidence: reports/checkpoint
+    evidence: docs/verification/A1.md
+    dod:
+      - Checkpoint message is written once and hash-verified.
+      - Existing valid checkpoint is reused without duplication.
+      - Journal records summary/validated/failed events.
+      - Prompt is not called when checkpoint validation fails.
+      - Prompt rejection returns recovery.
+      - No Continue authorization.
+      - Evidence recorded in docs/verification/A1.md.
   - id: A1-CONTINUE
     phase: A1
     stream: dsh

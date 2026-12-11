@@ -60,6 +60,24 @@ const handlers = {
     ...state,
     stage: journalStages.CHECKPOINT_COMMITTED,
   }),
+  "checkpoint/summary": (state) => ({
+    ...state,
+    stage: journalStages.CHECKPOINT_COMMITTED,
+  }),
+  "checkpoint/validated": (state) => ({
+    ...state,
+    stage: journalStages.CHECKPOINT_COMMITTED,
+  }),
+  "checkpoint/failed": (state, event) => ({
+    ...state,
+    stage: journalStages.RECOVERY_REQUIRED,
+    lastError: event.data.error,
+  }),
+  "prompt/rejected": (state, event) => ({
+    ...state,
+    stage: journalStages.RECOVERY_REQUIRED,
+    lastError: event.data.error,
+  }),
   "prompt/accepted": (state) => ({
     ...state,
     stage: journalStages.PROMPT_ACCEPTED,
