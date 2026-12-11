@@ -1,7 +1,7 @@
 version: 1
 project: chatobuild-handoff
-current_stage: P2-complete
-status: G3P passed; public v0.1.0 RC; awaiting G4P authorization
+current_stage: D1-complete
+status: D1 Prepare v0.2 approved; G4P pending
 license: Apache-2.0
 gates:
   G0:
@@ -60,7 +60,7 @@ tasks:
   P2-RELEASE: done
   T0-PROBES: planned
   T0-TOPOLOGY: planned
-  D1-PREVIEW: planned
+  D1-PREVIEW: done
   D1-PREPARE: done
   D1-PROMPT: done
   D1-CONTRACTS: done
@@ -70,7 +70,7 @@ tasks:
   D1-RENDER: done
   D1-GOLDEN: done
   D1-EVAL: done
-  D1-DOGFOOD: active
+  D1-DOGFOOD: done
   A1-JOURNAL: planned
   A1-CHILD: planned
   A1-CHECKPOINT: planned
@@ -81,3 +81,10 @@ tasks:
   A2-DOGFOOD: planned
   A3-ARTIFACTS: planned
   A3-PUBLISH: planned
+
+milestones:
+  dsh-prepare-v0.2:
+    status: approved
+    reviewer: project-owner
+    reviewed_at: 2026-12-11T23:31:17+08:00
+    evidence: docs/verification/D1.md
