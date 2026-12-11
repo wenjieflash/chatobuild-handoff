@@ -1,7 +1,7 @@
 version: 1
 project: chatobuild-handoff
 current_stage: D1-complete
-status: D1 Prepare v0.2 approved; G4P pending
+status: D1 Prepare v0.2 approved; G4P approved; P2 skills.sh pending
 license: Apache-2.0
 gates:
   G0:
@@ -21,8 +21,10 @@ gates:
     status: passed
     evidence: docs/verification/release.md
   G4P:
-    status: pending
-    evidence: pending-human-authorization
+    status: approved
+    reviewer: project-owner
+    reviewed_at: 2026-12-12T00:00:00+08:00
+    evidence: docs/verification/g4p-human-review.md
 completed:
   - S0-specification
   - P0-scaffold
@@ -32,7 +34,6 @@ completed:
   - P0-work-order-evidence
   - P0-product-signoff
 open_items:
-  - G4P-skill-review
 next_action: request G4P skill install/review authorization
 evidence:
   s0_review: docs/work-orders/S0-review.md
