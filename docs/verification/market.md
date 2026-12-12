@@ -72,3 +72,24 @@ No publication happens until the user explicitly authorizes it.
 
 It does not publish. Run it only after choosing npm and authorizing the exact
 version; Git/index route uses the tarball instead.
+
+## Git source install verified
+
+Installed into the isolated `g1-headless` profile from the public repository
+using the exact commit-pinned target:
+
+```text
+git+https://github.com/wenjieflash/chatobuild-handoff.git#<commit>&path:packages/dsh-handoff
+```
+
+A clean reinstall succeeded, `handoff --help`/boot had no import errors, and a
+real headless task called `handoff_prepare` successfully:
+
+```text
+handoff prepared: sha256:c1e24a4f...
+```
+
+The first attempt failed only because the profile still pointed at a deleted
+old tarball; removing the prior package fixed it. This is install-target
+evidence, not market Discover evidence: the user still needs to host an index
+and add the source.
