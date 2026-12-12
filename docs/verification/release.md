@@ -89,3 +89,11 @@ Plugin SBOM now records:
 - per-file size and SHA-256.
 
 The manifest also carries description, license, repository and Node engine.
+
+### Import outside the monorepo
+
+`test/release/plugin-install.test.js` packs to a temporary directory, extracts
+the tarball, links only `ajv` and `yaml`, then imports `package/index.js`.
+It asserts the plugin exports `name`, `apply` and the `tools` inject. This
+catches missing vendored core files and missing runtime dependencies without
+booting a profile.
