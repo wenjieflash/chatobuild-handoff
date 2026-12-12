@@ -108,3 +108,14 @@ Each plugin build writes `PROVENANCE.json` beside the tarball with:
 - artifact SHA-256.
 
 The pack test asserts provenance points at the same artifact hash.
+
+Current self-contained plugin version: `0.1.6`.
+
+```text
+build/plugin/dsh-handoff-0.1.6.tar.gz
+sha256:e41d33e2eec8399c47000f43336d6758191f2c62d2a8201ab47ac4d2e5f83522
+```
+
+Protocol schemas are vendored at `vendor/protocol/v1`; the packed plugin was
+verified in real headless tool calls for prepare, review fail-closed and
+continue-without-review rejection.
