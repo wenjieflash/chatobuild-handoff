@@ -9,10 +9,10 @@
 | G2P | Portable 真实 dogfood | `P1-CONFORMANCE` | 可申请 |
 | G3P | 公开 Portable RC | `P2-RELEASE` | 可申请 |
 | G4P | Skill 安装/审核 | `P2-RELEASE` | 可申请 |
-| G2A | 自动化真实 dogfood | `A2-DOGFOOD` | 未就绪 |
-| G3A | 公开自动化 RC | `A2-DOGFOOD` | 未就绪 |
-| G4A | 既有 Skill 兼容核验 | `A2-DOGFOOD` | 未就绪 |
-| G5 | npm/索引/发布授权 | `A3-ARTIFACTS` | 未就绪 |
+| G2A | 自动化真实 dogfood | `A2-DOGFOOD` | 可申请 |
+| G3A | 公开自动化 RC | `A2-DOGFOOD` | 可申请 |
+| G4A | 既有 Skill 兼容核验 | `A2-DOGFOOD` | 可申请 |
+| G5 | npm/索引/发布授权 | `A3-ARTIFACTS` | 可申请 |
 
 ## 规则
 
