@@ -2,6 +2,7 @@ import path from "node:path";
 import { stages } from "./continue.js";
 import { promptWithCheckpoint } from "./checkpoint.js";
 import { createSeededChild } from "./journal-child.js";
+import { acquireLease, assertFence, releaseLease } from "./journal/lease.js";
 import { appendEvent, ensureJournal, readJournal } from "./journal/store.js";
 import { journalStages, reduceJournal } from "./journal/reducer.js";
 
@@ -83,7 +84,7 @@ async function resumeFromJournal(ctx, options, file, existing) {
 }
 
 /**
- * Continue from an existing journal or create a new child.
+ * Continue from an existing journal or create a new child under one lease.
  *
  * @param {Record<string, any>} ctx Context.
  * @param {Record<string, any>} parent Parent.
@@ -97,28 +98,48 @@ export async function continueFlow(ctx, parent, options) {
   }
   const file = fileFor({ ...options, cwd });
   const existing = readJournal(file);
-  if (existing === undefined) {
-    const created = await createSeededChild(
-      ctx,
-      parent,
-      /** @type {any} */ ({
-        ...options,
-        journalPath: file,
-      }),
-    );
-    if (created.stage === stages.RECOVERY_REQUIRED) {
-      return created;
+  const owner = options.owner ?? "continue-flow";
+  const lease = acquireLease(file, options.handoffId, {
+    owner,
+    ttlMs: options.ttlMs ?? 30_000,
+    now: options.now,
+  });
+  try {
+    if (existing === undefined) {
+      const created = await createSeededChild(
+        ctx,
+        parent,
+        /** @type {any} */ ({
+          ...options,
+          journalPath: file,
+          lease,
+        }),
+      );
+      if (created.stage === stages.RECOVERY_REQUIRED) {
+        return created;
+      }
+      assertFence(file, options.handoffId, lease.fencingToken);
+      return finishReady(
+        file,
+        options.handoffId,
+        await promptWithCheckpoint(ctx, created, {
+          ...options,
+          journalPath: file,
+        }),
+      );
     }
-    return finishReady(
-      file,
-      options.handoffId,
-      await promptWithCheckpoint(ctx, created, {
-        ...options,
-        journalPath: file,
-      }),
-    );
+    assertFence(file, options.handoffId, lease.fencingToken);
+    return await resumeFromJournal(ctx, options, file, existing);
+  } finally {
+    try {
+      releaseLease(file, options.handoffId, {
+        owner,
+        fencingToken: lease.fencingToken,
+      });
+    } catch {
+      // A failed lease release must not rewrite the completed child outcome.
+    }
   }
-  return resumeFromJournal(ctx, options, file, existing);
 }
 
 /**

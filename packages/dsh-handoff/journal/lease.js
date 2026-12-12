@@ -19,7 +19,7 @@ function active(state, now) {
  * @param {string} file Journal file.
  * @param {string} handoffId Handoff id.
  * @param {{ owner: string, ttlMs: number, now?: number }} input Lease input.
- * @returns {{ fencingToken: number, expiresAt: string }} Lease.
+ * @returns {{ fencingToken: number, expiresAt: string, owner: string }} Lease.
  */
 export function acquireLease(file, handoffId, input) {
   const journal = ensureJournal(file, handoffId);
@@ -34,7 +34,7 @@ export function acquireLease(file, handoffId, input) {
     type: "lease/acquired",
     data: { owner: input.owner, expiresAt, fencingToken },
   });
-  return { fencingToken, expiresAt };
+  return { fencingToken, expiresAt, owner: input.owner };
 }
 
 /**

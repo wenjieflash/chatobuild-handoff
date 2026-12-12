@@ -40,6 +40,22 @@ function releaseQuietly(file, handoffId, lease) {
 }
 
 /**
+ * Release an owned lease.
+ *
+ * @param {{ file: string, handoffId: string, owns: boolean, lease: { owner?: string, fencingToken: number }, owner: string }} input Input.
+ * @returns {void}
+ */
+function releaseOwned(input) {
+  const { file, handoffId, owns, lease, owner } = input;
+  if (owns) {
+    releaseQuietly(file, handoffId, {
+      owner: lease.owner ?? owner,
+      fencingToken: lease.fencingToken,
+    });
+  }
+}
+
+/**
  * Prepare a structural seed and intent.
  *
  * @param {Record<string, any>} ctx Context.
@@ -91,29 +107,60 @@ async function createAgent(input) {
 }
 
 /**
- * Create a seeded child under a journal lease.
+ * Resolve the journal path and acquire or reuse a lease.
  *
- * @param {Record<string, any>} ctx Context.
- * @param {Record<string, any>} parent Parent.
- * @param {{ handoffId: string, packageHash: string, childSessionId: string, requestId: string, journalPath?: string, owner?: string, ttlMs?: number, now?: number }} options Options.
- * @returns {Promise<Record<string, unknown>>} Child result or recovery.
+ * @param {Record<string, any>} options Options.
+ * @param {string} cwd Cwd.
+ * @returns {{ file: string, owner: string, now: number, ownsLease: boolean, lease: { owner?: string, fencingToken: number } }} Lease state.
  */
-export async function createSeededChild(ctx, parent, options) {
-  const { cwd, model } = source(ctx, parent);
+function prepareLease(options, cwd) {
   const file =
     options.journalPath ??
     path.join(cwd, ".handoff", "continue", `${options.handoffId}.json`);
   const owner = options.owner ?? `continue:${options.childSessionId}`;
   const now = options.now ?? Date.now();
-  const lease = acquireLease(file, options.handoffId, {
-    owner,
-    ttlMs: options.ttlMs ?? 30_000,
-    now,
+  const ownsLease = options.lease === undefined;
+  const lease =
+    options.lease ??
+    acquireLease(file, options.handoffId, {
+      owner,
+      ttlMs: options.ttlMs ?? 30_000,
+      now,
+    });
+  return { file, owner, now, ownsLease, lease };
+}
+
+/**
+ * Run agents.create for the prepared seed.
+ *
+ * @param {{ ctx: Record<string, any>, parent: Record<string, any>, options: Record<string, any>, prepared: { seed: Array<Record<string, unknown>> }, model: Record<string, unknown>, cwd: string }} input Input.
+ * @returns {Promise<{ handle: Record<string, unknown> } | { error: string }>} Result.
+ */
+async function attemptCreate(input) {
+  return createAgent({
+    ctx: input.ctx,
+    parent: input.parent,
+    options: input.options,
+    seed: input.prepared.seed,
+    model: input.model,
+    cwd: input.cwd,
   });
-  let intent;
+}
+
+/**
+ * Create a seeded child under a journal lease.
+ *
+ * @param {Record<string, any>} ctx Context.
+ * @param {Record<string, any>} parent Parent.
+ * @param {{ handoffId: string, packageHash: string, childSessionId: string, requestId: string, journalPath?: string, owner?: string, ttlMs?: number, now?: number, lease?: { owner: string, fencingToken: number } }} options Options.
+ * @returns {Promise<Record<string, unknown>>} Child result or recovery.
+ */
+export async function createSeededChild(ctx, parent, options) {
+  const { cwd, model } = source(ctx, parent);
+  const { file, owner, now, ownsLease, lease } = prepareLease(options, cwd);
   try {
     const prepared = prepareChild(ctx, parent, options, cwd);
-    intent = prepared.intent;
+    const intent = prepared.intent;
     appendEvent(file, options.handoffId, {
       type: "intent/created",
       data: {
@@ -123,11 +170,11 @@ export async function createSeededChild(ctx, parent, options) {
       },
     });
     assertFence(file, options.handoffId, lease.fencingToken, now);
-    const created = await createAgent({
+    const created = await attemptCreate({
       ctx,
       parent,
       options,
-      seed: prepared.seed,
+      prepared,
       model,
       cwd,
     });
@@ -150,9 +197,12 @@ export async function createSeededChild(ctx, parent, options) {
       handle: created.handle,
     };
   } finally {
-    releaseQuietly(file, options.handoffId, {
+    releaseOwned({
+      file,
+      handoffId: options.handoffId,
+      owns: ownsLease,
+      lease,
       owner,
-      fencingToken: lease.fencingToken,
     });
   }
 }
