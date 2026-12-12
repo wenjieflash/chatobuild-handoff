@@ -186,6 +186,11 @@ export async function createSeededChild(ctx, parent, options) {
       });
       return recovery;
     }
+    const child =
+      /** @type {any} */ (created.handle).agent?.session ??
+      ctx.sessions.get(options.childSessionId);
+    child.append("step/end", { turn: 1, step: 1 });
+    child.append("turn/end", { turn: 1, reason: { kind: "interrupted" } });
     appendEvent(file, options.handoffId, {
       type: "checkpoint/committed",
       data: { childSessionId: options.childSessionId },

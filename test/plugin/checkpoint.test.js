@@ -76,7 +76,11 @@ await test("checkpoint is written and prompt is queued only after validation", a
     );
     assert.equal(result.stage, "PROMPT_ACCEPTED");
     assert.equal(calls.length, 1);
-    assert.equal(child.deriveMessages().length, 1);
+    assert.equal(
+      child.deriveMessages().filter((message) => message.id === "checkpoint-r")
+        .length,
+      1,
+    );
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -167,7 +171,9 @@ await test("checkpoint hash mismatch blocks prompt", async () => {
       /** @type {string} */ _type,
       /** @type {Record<string, any>} */ data,
     ) {
-      data.content[0].text = "tampered";
+      if (Array.isArray(data.content)) {
+        data.content[0].text = "tampered";
+      }
     },
     deriveMessages: () => [
       { id: "checkpoint-r", content: [{ type: "text", text: "tampered" }] },
@@ -203,8 +209,13 @@ await test("existing valid checkpoint is reused without duplication", async () =
   let appended = false;
   const child = {
     id: "child",
-    append() {
-      appended = true;
+    append(
+      /** @type {string} */ _type,
+      /** @type {Record<string, any>} */ data,
+    ) {
+      if (data.id === "checkpoint-r") {
+        appended = true;
+      }
     },
     deriveMessages: () => [
       { id: "checkpoint-r", content: [{ type: "text", text: "summary" }] },

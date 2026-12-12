@@ -119,3 +119,9 @@ sha256:e41d33e2eec8399c47000f43336d6758191f2c62d2a8201ab47ac4d2e5f83522
 Protocol schemas are vendored at `vendor/protocol/v1`; the packed plugin was
 verified in real headless tool calls for prepare, review fail-closed and
 continue-without-review rejection.
+
+Current package: `0.1.12`, sha256:
+`06c8acc01bbfff891f6514b37dff01b4b4c69d644a302104c64500f62c08aeac`.
+
+Seed lifecycle fix: turn/step opened by seed, closed by the child before
+checkpoint/prompt; real child cold resume returned `COLD12`.

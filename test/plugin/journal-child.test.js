@@ -33,7 +33,10 @@ const fakeCtx = (overrides = {}) => {
     },
     agents: {
       create: async () => ({
-        agent: { id: "child", session: { header: { cwd: "/tmp" } } },
+        agent: {
+          id: "child",
+          session: { header: { cwd: "/tmp" }, append() {} },
+        },
         dispose: async () => {},
       }),
     },
