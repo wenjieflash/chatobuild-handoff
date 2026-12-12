@@ -23,6 +23,7 @@
     "eslint.config.js",
     ".dependency-cruiser.cjs",
     "build",
-    "packages/dsh-probe"
+    "packages/dsh-probe",
+    "packages/dsh-handoff/client.js"
   ]
 }

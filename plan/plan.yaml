@@ -530,7 +530,13 @@ tasks:
       - 3
     outputs:
       - plugins/dsh-session-handoff/client.js
-    evidence: reports/ux
+    evidence: docs/verification/A1.md
+    dod:
+      - Card registers in conversation.composer.dock in an isolated profile.
+      - Status clearly distinguishes local check from Host approval.
+      - Checkbox and status use accessible labels/live regions.
+      - No synthetic approval or automatic Continue.
+      - Host review submission and visual activation are verified before done.
   - id: A1-RECOVERY
     phase: A1
     stream: dsh

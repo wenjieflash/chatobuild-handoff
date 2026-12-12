@@ -14,8 +14,8 @@
 ## 2. 当前状态
 
 - 完成：**37/45**
-- 进行中：**0**
-- 可立即开始：`T0-PROBES`、`A1-CLIENT`
+- 进行中：**1**
+- 可立即开始：`T0-PROBES`
 - 计划总估算：**68.5–100 AI 小时**；人工主动参与：**3.5–5.5 小时**
 - 关键路径：**57.5–84 AI 小时**
 - 当前阶段：**P2-complete**；Portable v0.1 complete; DSH Prepare v0.2 complete; Automated v1 pending
@@ -142,7 +142,7 @@ flowchart LR
 | `A1-CHILD` seeded child create | ai | 2–3h | — | `A1-JOURNAL`, `T0-PROBES` | **done** | src/child；`docs/verification/A1.md` |
 | `A1-CHECKPOINT` checkpoint/prompt 摘要与写入 | ai | 1–2h | — | `A1-CHILD` | **done** | src/checkpoint；`docs/verification/A1.md` |
 | `A1-CONTINUE` Continue 线性化点与恢复 | ai | 1–2h | — | `A1-CHECKPOINT` | **done** | src/continue；`docs/verification/A1.md` |
-| `A1-CLIENT` Client 卡片、审核、a11y | ai | 2–3h | — | `A1-CONTINUE` | **planned** | plugins/dsh-session-handoff/client.js；`reports/ux` |
+| `A1-CLIENT` Client 卡片、审核、a11y | ai | 2–3h | — | `A1-CONTINUE` | **active** | plugins/dsh-session-handoff/client.js；`docs/verification/A1.md` |
 | `A1-RECOVERY` outcome-unknown 核对与 abandon | ai | 1–2h | — | `A1-JOURNAL`, `A1-CONTINUE` | **done** | src/recovery；`docs/verification/A1.md` |
 
 ### A2 — 崩溃与真实 dogfood
@@ -171,6 +171,7 @@ flowchart LR
 | `A1-CHILD` | Structural seed is used and journaled before create.<br>Lease/fencing is checked before agents.create.<br>Success journals checkpoint/committed; failure journals create/failed and returns recovery.<br>No prompt or Continue occurs in this task.<br>Held lease prevents a second creator.<br>Evidence recorded in docs/verification/A1.md. |
 | `A1-CHECKPOINT` | Checkpoint message is written once and hash-verified.<br>Existing valid checkpoint is reused without duplication.<br>Journal records summary/validated/failed events.<br>Prompt is not called when checkpoint validation fails.<br>Prompt rejection returns recovery.<br>No Continue authorization.<br>Evidence recorded in docs/verification/A1.md. |
 | `A1-CONTINUE` | Fresh flow reaches CONTINUATION_READY exactly once.<br>Second call reuses journal and does not re-prompt.<br>PROMPT_ACCEPTED resumes to ready without prompt.<br>CHILD_INTENT without reconciliation fails closed.<br>Abandon works and cannot abandon ready.<br>No automatic retry after recovery.<br>Evidence recorded in docs/verification/A1.md. |
+| `A1-CLIENT` | Card registers in conversation.composer.dock in an isolated profile.<br>Status clearly distinguishes local check from Host approval.<br>Checkbox and status use accessible labels/live regions.<br>No synthetic approval or automatic Continue.<br>Host review submission and visual activation are verified before done. |
 | `A1-RECOVERY` | Live child reconciles to CHECKPOINT_COMMITTED.<br>Cold resume reconciles to CHECKPOINT_COMMITTED.<br>Absent child journals recovery/failed and stays RECOVERY_REQUIRED.<br>No create, prompt or automatic retry occurs.<br>Settled states are unchanged.<br>Evidence recorded in docs/verification/A1.md. |
 | `D1-PROMPT` | Review card binds handoffId/packageHash and states that it is not Continue authorization. |
 | `D1-HSM` | Schema compiles; all HSM vectors validate.<br>Required/unknown/none/conflict/stale/blocking matrix has executable tests.<br>Every blocking field has a named gap code and a Continue fail-closed test.<br>Design doc and schema are linked; human approval is recorded separately. |
