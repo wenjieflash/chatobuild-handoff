@@ -44,6 +44,16 @@ export async function requestReview(ctx, agent, input) {
       "zh-CN": `${input.decision === "approved" ? "批准" : "拒绝"}交接包`,
     },
   });
+  if (outcome === "rejected") {
+    const written = await writeReview({ ...input, decision: "rejected" });
+    return {
+      status: "rejected",
+      outcome,
+      written: true,
+      reviewPath: written.reviewPath,
+      record: written.record,
+    };
+  }
   if (outcome !== "allowed-once") {
     return { status: "pending", outcome, written: false };
   }

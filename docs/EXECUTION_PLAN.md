@@ -13,9 +13,9 @@
 
 ## 2. 当前状态
 
-- 完成：**39/45**
-- 进行中：**1**
-- 可立即开始：`T0-PROBES`
+- 完成：**40/45**
+- 进行中：**0**
+- 可立即开始：`T0-PROBES`、`A3-ARTIFACTS`
 - 计划总估算：**68.5–100 AI 小时**；人工主动参与：**3.5–5.5 小时**
 - 关键路径：**57.5–84 AI 小时**
 - 当前阶段：**P2-complete**；Portable v0.1 complete; DSH Prepare v0.2 complete; Automated v1 pending
@@ -31,7 +31,7 @@
 | T0 | DSH 运行时探针 | 0/2 | 3–4h | 0–0h |
 | D1 | DSH Preview/Prepare | 11/11 | 19–29h | 0–0h |
 | A1 | Continue/恢复/Client | 6/6 | 8–14h | 0–0h |
-| A2 | 崩溃与真实 dogfood | 1/2 | 3–4h | 1–2h |
+| A2 | 崩溃与真实 dogfood | 2/2 | 3–4h | 1–2h |
 | A3 | 发布身份与最终发布 | 0/3 | 3–5h | 1–1h |
 
 ## 3. 里程碑
@@ -40,7 +40,7 @@
 |---|---|---|---|
 | Portable v0.1 | **complete** | — | — |
 | DSH Prepare v0.2 | **complete** | — | — |
-| Automated v1 | **pending** | `A2-DOGFOOD`, `A3-ARTIFACTS`, `A3-PUBLISH`, `A3-MARKET` | `G2A`, `G3A`, `G4A`, `G5` |
+| Automated v1 | **pending** | `A3-ARTIFACTS`, `A3-PUBLISH`, `A3-MARKET` | `G2A`, `G3A`, `G4A`, `G5` |
 
 ## 4. 阶段依赖
 
@@ -58,9 +58,9 @@ flowchart LR
 | G2P | Portable 真实 dogfood | 是 | `P1-CONFORMANCE` | 可申请 |
 | G3P | 公开 Portable RC | 是 | `P2-RELEASE` | 可申请 |
 | G4P | Skill 安装/审核 | 是 | `P2-RELEASE` | 可申请 |
-| G2A | 自动化真实 dogfood | 是 | `A2-DOGFOOD` | 未就绪 |
-| G3A | 公开自动化 RC | 是 | `A2-DOGFOOD` | 未就绪 |
-| G4A | 既有 Skill 兼容核验 | 是 | `A2-DOGFOOD` | 未就绪 |
+| G2A | 自动化真实 dogfood | 是 | `A2-DOGFOOD` | 可申请 |
+| G3A | 公开自动化 RC | 是 | `A2-DOGFOOD` | 可申请 |
+| G4A | 既有 Skill 兼容核验 | 是 | `A2-DOGFOOD` | 可申请 |
 | G5 | npm/索引/发布授权 | 是 | `A3-ARTIFACTS` | 未就绪 |
 
 ## 6. 任务
@@ -150,7 +150,7 @@ flowchart LR
 | 任务 | Owner | 估算 | 依赖 | 状态 | 输出 / 证据 |
 |---|---|---:|---|---|---|
 | `A2-CRASH` 真实崩溃、升级、回滚矩阵 | joint | 3–4h | — | `A1-RECOVERY`, `A1-CLIENT` | **done** | docs/verification/A2.md；`docs/verification/A2.md` |
-| `A2-DOGFOOD` 自动化 dogfood 与验收 | human | 0–0h | 1–2h | `A2-CRASH` | **active** | docs/verification/A2.md；`docs/verification/A2-DOGFOOD.md` |
+| `A2-DOGFOOD` 自动化 dogfood 与验收 | human | 0–0h | 1–2h | `A2-CRASH` | **done** | docs/verification/A2.md；`docs/verification/A2-DOGFOOD.md` |
 
 ### A3 — 发布身份与最终发布
 

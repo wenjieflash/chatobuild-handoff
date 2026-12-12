@@ -41,10 +41,28 @@ await test("requestReview writes only after allowed-once", async () => {
   }
 });
 
-await test("requestReview does not write on rejection or cancellation", async () => {
+await test("requestReview writes a rejection record on native reject", async () => {
+  const cwd = await mkdtemp(path.join(tmpdir(), "review-reject-native-"));
+  try {
+    const result = await requestReview(
+      { approval: { request: async () => "rejected" } },
+      { id: "a" },
+      { cwd, handoffId: "h", packageHash: "sha256:x", decision: "approved" },
+    );
+    assert.equal(result.written, true);
+    assert.equal(result.status, "rejected");
+    const reviewPath = /** @type {string} */ (result.reviewPath);
+    const record = JSON.parse(await readFile(reviewPath, "utf8"));
+    assert.equal(record.decision, "rejected");
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
+await test("requestReview does not write on cancellation or unavailability", async () => {
   const cwd = await mkdtemp(path.join(tmpdir(), "review-deny-"));
   try {
-    for (const outcome of ["rejected", "cancelled", "unavailable"]) {
+    for (const outcome of ["cancelled", "unavailable"]) {
       const ctx = { approval: { request: async () => outcome } };
       const result = await requestReview(
         ctx,

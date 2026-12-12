@@ -1,6 +1,6 @@
 # A2-DOGFOOD acceptance pack
 
-Status: prepared, not executed. Human owner must sign the result.
+Status: human-confirmed on 2026-12-12. Reviewer: user.
 
 ## Preconditions
 
@@ -65,14 +65,14 @@ Stop and report immediately if:
 
 ## Human sign-off
 
-- [ ] D1 passed
-- [ ] D2 passed
-- [ ] D3 passed
-- [ ] D4 passed
-- [ ] no production/publish side effects
-- Reviewer:
-- Date:
-- Notes:
+- [x] D1 passed
+- [x] D2 passed
+- [x] D3 passed
+- [x] D4 passed
+- [x] no production/publish side effects
+- Reviewer: user
+- Date: 2026-12-12
+- Notes: real UI allowance/rejection, Continue and cold resume evidence reviewed.
 
 ## Automated real-runtime probe
 
@@ -95,3 +95,10 @@ written. Continue remains blocked because the review is missing.
 
 The accepted path for `5bc0...` reached `CONTINUATION_READY`; its child
 `child-flow12-5bc0ce14` cold-resumed with `COLD12`.
+
+## Rejection policy (user-approved option 2)
+
+Native `rejected` now writes `review.json` with `decision: "rejected"` for
+audit. `cancelled` and `unavailable` remain `pending` and write nothing.
+`assertReviewApproved` still accepts only `approved`, so a rejected record
+blocks Continue as well.
