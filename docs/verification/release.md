@@ -71,3 +71,6 @@ dsh --profile g1-test --no-open --port 0
 
 Host boot produced no `failed to import` or `ERR_MODULE_NOT_FOUND`.
 Artifact hash: `32425943e341d2ca9fb60678511e4668aa141811a863c8a32437a80c8c724d05`.
+
+The runtime dependency list is now `ajv` and `yaml`; both are declared in the
+plugin manifest. A packed install pulls them and boots without monorepo access.
