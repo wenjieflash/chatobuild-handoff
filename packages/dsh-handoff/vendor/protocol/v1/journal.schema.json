@@ -1,0 +1,701 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatobuild.dev/handoff/protocol/v1/journal.schema.json",
+  "title": "Chatobuild Handoff Protocol v1 - transaction journal record",
+  "description": "Adapter-local, persistent transaction journal record (one record per handoffId). The journal is the recovery hint, not the sole authority: recovery MUST reconcile against the immutable package, session persistence and workspace membership before acting. journalVersion is versioned independently of formatVersion; an unknown journalVersion MUST fail closed after backup. Readers MUST ignore unknown object members; unknown operation/state/outcome/error-code values MUST fail closed. Garbage collection semantics are normative in protocol/v1/README.md.",
+  "type": "object",
+  "required": [
+    "journalVersion",
+    "handoffId",
+    "parentSessionId",
+    "operation",
+    "state",
+    "ids",
+    "attempts",
+    "lease",
+    "fencingToken",
+    "capturedThroughSeq",
+    "checkpointState",
+    "checkpointMessageId",
+    "checkpointDigest",
+    "promptDigest",
+    "language",
+    "lastError",
+    "timestamps"
+  ],
+  "properties": {
+    "journalVersion": {
+      "const": 1,
+      "description": "Journal storage version. Unknown versions fail closed; migration is explicit, backup-first and never silent."
+    },
+    "handoffId": {
+      "$ref": "#/$defs/handoffId"
+    },
+    "parentSessionId": {
+      "$ref": "#/$defs/opaqueId",
+      "description": "DSH-local parent session id. Opaque and non-portable; never required outside the adapter."
+    },
+    "operation": {
+      "enum": ["prepare", "continue", "recover", "abandon", "mark-opened"],
+      "description": "Mutating operation that owns this transaction. Read-only preview/status are not journaled."
+    },
+    "state": {
+      "enum": [
+        "DRAFTING",
+        "PACKAGE_WRITING",
+        "PREPARED",
+        "CHILD_INTENT",
+        "CHILD_RECONCILED",
+        "CHECKPOINT_COMMITTED",
+        "CONTINUE_AUTHORIZED",
+        "PROMPT_INTENT",
+        "PROMPT_ACCEPTED",
+        "CONTINUATION_READY",
+        "OPENED",
+        "SOURCE_ADVANCED",
+        "ABANDON_REQUESTED",
+        "ABANDONED",
+        "RECOVERY_REQUIRED",
+        "FAILED"
+      ],
+      "description": "Transaction state per DESIGN.md 7.1. Transitions are explicit; exceptions MUST NOT be used for normal state transitions."
+    },
+    "ids": {
+      "$ref": "#/$defs/stableIds"
+    },
+    "attempts": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/attempt"
+      },
+      "description": "Idempotency records. Same attemptId + same approvalDigest returns the original outcome; same attemptId + different digest is rejected. Terminal failures are never deleted."
+    },
+    "lease": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/lease"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Active persistent lease, or null when no lease is held. Multiple independent Host processes must not share a profile."
+    },
+    "fencingToken": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Monotonic fencing epoch. Abandon increments it before any wait; every side-effect gate re-checks the current epoch."
+    },
+    "capturedThroughSeq": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Inclusive source cursor captured for this transaction, or null before capture. Not interchangeable with token-revision counters."
+    },
+    "checkpointState": {
+      "enum": ["intent", "committed", null],
+      "description": "Checkpoint intent/commit marker. committed requires a message id and digest."
+    },
+    "checkpointMessageId": {
+      "type": ["string", "null"],
+      "pattern": "^hcp_[0-9a-f]{32}$",
+      "maxLength": 36,
+      "description": "Stable id of the persisted child-session checkpoint user message, or null before checkpoint intent."
+    },
+    "checkpointDigest": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/hash"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Digest of the exact checkpoint text plus binding ids; see canonicalization.md. Required once checkpointState is committed."
+    },
+    "promptDigest": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/hash"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Digest of the exact child prompt text plus binding ids. Null before CONTINUE_AUTHORIZED; required from CONTINUE_AUTHORIZED onward."
+    },
+    "language": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/language"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "BCP-47 language copied from content.json and reused on restore; null before the content language is fixed, required thereafter."
+    },
+    "lastError": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/lastError"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Last stable, redacted error. Required for FAILED and RECOVERY_REQUIRED states; MUST NOT echo raw provider errors, absolute paths or secrets."
+    },
+    "timestamps": {
+      "$ref": "#/$defs/timestamps"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": ["FAILED", "RECOVERY_REQUIRED"]
+          }
+        },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": {
+          "lastError": {
+            "type": "object"
+          }
+        },
+        "required": ["lastError"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": ["ABANDON_REQUESTED", "ABANDONED"]
+          }
+        },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": {
+          "timestamps": {
+            "required": ["abandonRequestedAt"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": ["OPENED", "ABANDONED", "FAILED"]
+          }
+        },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": {
+          "timestamps": {
+            "required": ["terminalAt"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "CHECKPOINT_COMMITTED",
+              "CONTINUE_AUTHORIZED",
+              "PROMPT_INTENT",
+              "PROMPT_ACCEPTED",
+              "CONTINUATION_READY",
+              "OPENED"
+            ]
+          }
+        },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": {
+          "checkpointState": {
+            "const": "committed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "checkpointState": {
+            "const": "committed"
+          }
+        },
+        "required": ["checkpointState"]
+      },
+      "then": {
+        "properties": {
+          "checkpointMessageId": {
+            "type": "string"
+          },
+          "checkpointDigest": {
+            "$ref": "#/$defs/hash"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "PREPARED",
+              "CHILD_INTENT",
+              "CHILD_RECONCILED",
+              "CHECKPOINT_COMMITTED",
+              "CONTINUE_AUTHORIZED",
+              "PROMPT_INTENT",
+              "PROMPT_ACCEPTED",
+              "CONTINUATION_READY",
+              "OPENED"
+            ]
+          }
+        },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": {
+          "ids": {
+            "properties": {
+              "packageHash": {
+                "$ref": "#/$defs/hash"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "CHILD_INTENT",
+              "CHILD_RECONCILED",
+              "CHECKPOINT_COMMITTED",
+              "CONTINUE_AUTHORIZED",
+              "PROMPT_INTENT",
+              "PROMPT_ACCEPTED",
+              "CONTINUATION_READY",
+              "OPENED"
+            ]
+          }
+        },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": {
+          "ids": {
+            "properties": {
+              "childSessionId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "CONTINUE_AUTHORIZED",
+              "PROMPT_INTENT",
+              "PROMPT_ACCEPTED",
+              "CONTINUATION_READY",
+              "OPENED"
+            ]
+          }
+        },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": {
+          "ids": {
+            "properties": {
+              "promptRequestId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "CONTINUE_AUTHORIZED",
+              "PROMPT_INTENT",
+              "PROMPT_ACCEPTED",
+              "CONTINUATION_READY",
+              "OPENED"
+            ]
+          }
+        },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": {
+          "promptDigest": {
+            "$ref": "#/$defs/hash"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "PREPARED",
+              "CHILD_INTENT",
+              "CHILD_RECONCILED",
+              "CHECKPOINT_COMMITTED",
+              "CONTINUE_AUTHORIZED",
+              "PROMPT_INTENT",
+              "PROMPT_ACCEPTED",
+              "CONTINUATION_READY",
+              "OPENED"
+            ]
+          }
+        },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": {
+          "language": {
+            "$ref": "#/$defs/language"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "handoffId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "maxLength": 36
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "opaqueId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+      "description": "Opaque adapter-assigned identifier (session, request or message id)."
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
+      "maxLength": 64,
+      "description": "BCP-47 package language copied from content.json.language."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$",
+      "maxLength": 30
+    },
+    "stableIds": {
+      "type": "object",
+      "required": [
+        "packageHash",
+        "summaryAttemptId",
+        "childSessionId",
+        "promptRequestId"
+      ],
+      "properties": {
+        "packageHash": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Reviewed packageHash, once the package is committed."
+        },
+        "summaryAttemptId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Per human-approved model summary attempt; null if no model attempt was made."
+        },
+        "childSessionId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Pre-allocated child session id, derived deterministically from handoffId + child before the first side effect."
+        },
+        "promptRequestId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Pre-allocated prompt request id, derived deterministically from handoffId + prompt before dispatch."
+        }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "required": [
+        "attemptId",
+        "operation",
+        "approvalDigest",
+        "outcome",
+        "fencingToken",
+        "startedAt",
+        "finishedAt"
+      ],
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36,
+          "description": "Stable user-confirmation attempt id; reused across retries/multi-window delivery."
+        },
+        "operation": {
+          "enum": ["prepare", "continue", "recover", "abandon", "mark-opened"]
+        },
+        "approvalDigest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Digest over operation + attemptId + immutable approval parameters; see canonicalization.md. Null only for operations without an approval digest."
+        },
+        "outcome": {
+          "enum": ["pending", "dispatched", "succeeded", "failed", "unknown"],
+          "description": "unknown means dispatch may have happened; it MUST be reconciled, never blindly retried."
+        },
+        "fencingToken": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "startedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "finishedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "errorCode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/errorCode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "lease": {
+      "type": "object",
+      "required": [
+        "leaseId",
+        "hostInstanceId",
+        "operation",
+        "attemptId",
+        "fencingToken",
+        "acquiredAt",
+        "expiresAt"
+      ],
+      "properties": {
+        "leaseId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "hostInstanceId": {
+          "$ref": "#/$defs/opaqueId",
+          "description": "Host instance id. An active lease from another Host blocks operations; it is never preempted by timeout."
+        },
+        "operation": {
+          "enum": ["prepare", "continue", "recover", "abandon", "mark-opened"]
+        },
+        "attemptId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "fencingToken": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "acquiredAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "lastError": {
+      "type": "object",
+      "required": ["code", "retryable", "retryClass", "occurredAt"],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/errorCode"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional redacted, diagnosable detail. MUST NOT contain raw provider errors, secrets or absolute paths."
+        },
+        "retryable": {
+          "type": "boolean",
+          "description": "Derived read-only value: retryClass != none. Unknown outcomes are never retryable without reconcile."
+        },
+        "retryClass": {
+          "enum": [
+            "none",
+            "same-attempt",
+            "new-attempt",
+            "only-recover",
+            "after-action"
+          ],
+          "description": "Canonical retry classification; the UI derives its primary action from this field."
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "DRAFTING",
+                "PACKAGE_WRITING",
+                "PREPARED",
+                "CHILD_INTENT",
+                "CHILD_RECONCILED",
+                "CHECKPOINT_COMMITTED",
+                "CONTINUE_AUTHORIZED",
+                "PROMPT_INTENT",
+                "PROMPT_ACCEPTED",
+                "CONTINUATION_READY",
+                "OPENED"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Last committed authoritative stage, when known."
+        }
+      }
+    },
+    "errorCode": {
+      "enum": [
+        "SOURCE_BUSY",
+        "SOURCE_PENDING_INPUT",
+        "SOURCE_ADVANCED",
+        "SOURCE_EMPTY",
+        "SOURCE_SUBAGENT",
+        "SOURCE_CWD_MISMATCH",
+        "SESSION_LOG_UNREADABLE",
+        "PACKAGE_INVALID",
+        "PACKAGE_CONFLICT",
+        "PACKAGE_HASH_MISMATCH",
+        "PACKAGE_MISSING",
+        "PACKAGE_TOO_LARGE",
+        "REVIEW_STALE",
+        "POLICY_UNSUPPORTED",
+        "POLICY_ESCALATION",
+        "CHILD_POLICY_MISMATCH",
+        "SANDBOX_DENIED",
+        "LEASE_ACTIVE",
+        "LEASE_LOST",
+        "IDEMPOTENCY_CONFLICT",
+        "CHILD_IDENTITY_AMBIGUOUS",
+        "REMOTE_UNAVAILABLE",
+        "JOURNAL_WRITE_FAILED",
+        "WORKSPACE_ATTACH_FAILED",
+        "JOURNAL_VERSION_UNSUPPORTED",
+        "PLATFORM_UNSUPPORTED",
+        "SUMMARY_CAPACITY_UNAVAILABLE",
+        "SUMMARY_TIMEOUT",
+        "SUMMARY_OUTCOME_UNKNOWN",
+        "SUMMARY_SCHEMA_INVALID",
+        "EVIDENCE_INVALID",
+        "TRUST_VIOLATION",
+        "REDACTION_FAILED",
+        "CHECKPOINT_MISSED",
+        "PROMPT_OUTCOME_UNKNOWN",
+        "USER_CANCELLED",
+        "RETENTION_LIMIT_EXCEEDED"
+      ]
+    },
+    "timestamps": {
+      "type": "object",
+      "required": ["createdAt", "updatedAt"],
+      "properties": {
+        "createdAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "abandonRequestedAt": {
+          "$ref": "#/$defs/timestamp",
+          "description": "When the Abandon tombstone/fencing increment was persisted. Required for ABANDON_REQUESTED/ABANDONED."
+        },
+        "terminalAt": {
+          "$ref": "#/$defs/timestamp",
+          "description": "When the transaction reached a terminal state. Required for OPENED/ABANDONED/FAILED."
+        }
+      }
+    }
+  }
+}

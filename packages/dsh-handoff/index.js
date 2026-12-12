@@ -8,7 +8,7 @@ import { prepareHandoff } from "./handoff-prepare.js";
 import { assertReviewApproved, requestReview } from "./review.js";
 
 export const name = "dsh-handoff";
-export const inject = ["tools"];
+export const inject = ["tools", "approval"];
 
 /**
  * Convert one derived message to a bounded preview row.
@@ -326,7 +326,9 @@ function createReviewTool(ctx) {
         properties: {
           status: { type: "string" },
           written: { type: "boolean" },
+          outcome: { type: "string" },
           reviewPath: { type: "string" },
+          record: { type: "object", additionalProperties: true },
         },
       },
       render: renderReview,

@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatobuild.dev/handoff/protocol/v1/content.schema.json",
+  "title": "Chatobuild Handoff Protocol v1 - content.json",
+  "description": "Structured, human-reviewed handoff content. Six fixed sections carry the narrative; claims carry provenance status; supersessions record explicit replacement chains. Canonicalization is defined by canonicalization.md (JCS/RFC 8785, UTF-8 without BOM, no floats, no duplicate member names). Readers MUST ignore unknown object members (forward compatibility) but MUST fail closed on unknown enum values or unknown feature keys. Cross-record invariants (unique claim ids, resolvable evidenceIds and supersession references, per-limit budgets) are enforced by the protocol validator; JSON Schema cannot express them, see protocol/v1/README.md.",
+  "type": "object",
+  "required": [
+    "formatVersion",
+    "handoffId",
+    "language",
+    "title",
+    "sections",
+    "claims",
+    "supersessions",
+    "limits"
+  ],
+  "properties": {
+    "formatVersion": {
+      "const": 1,
+      "description": "Protocol major version. Unknown values MUST fail closed; see README.md version migration."
+    },
+    "handoffId": {
+      "$ref": "#/$defs/handoffId"
+    },
+    "language": {
+      "$ref": "#/$defs/language"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Short, human-readable package title. Already redacted by the producer."
+    },
+    "sections": {
+      "$ref": "#/$defs/sections"
+    },
+    "claims": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "$ref": "#/$defs/claim"
+      },
+      "description": "Claims referenced by sections[].claimIds and supersessions[]. Claim ids MUST be unique within this array; JSON Schema cannot enforce per-key uniqueness."
+    },
+    "supersessions": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "$ref": "#/$defs/supersession"
+      },
+      "description": "Explicit replacement chains. A supersession MUST agree with claim.supersededBy on the original claim and MUST NOT be circular or self-referential."
+    },
+    "limits": {
+      "$ref": "#/$defs/limits"
+    }
+  },
+  "$defs": {
+    "handoffId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "maxLength": 36,
+      "description": "Lowercase UUID; the stable package identity for all L0 packages."
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
+      "maxLength": 64,
+      "description": "BCP 47 language tag used by the human-readable rendering (e.g. zh-CN, en)."
+    },
+    "claimId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "Opaque, stable, producer-assigned claim identifier. Unique within content.json."
+    },
+    "evidenceId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "Identifier of an item in evidence.json.evidence; MUST resolve in the same package."
+    },
+    "sectionId": {
+      "enum": [
+        "goal-state",
+        "decisions",
+        "superseded",
+        "code-state",
+        "next-actions",
+        "constraints"
+      ],
+      "description": "The six fixed section ids, in canonical rendering order. Unknown ids are an unknown feature and MUST fail closed."
+    },
+    "sections": {
+      "type": "object",
+      "required": [
+        "goal-state",
+        "decisions",
+        "superseded",
+        "code-state",
+        "next-actions",
+        "constraints"
+      ],
+      "propertyNames": {
+        "enum": [
+          "goal-state",
+          "decisions",
+          "superseded",
+          "code-state",
+          "next-actions",
+          "constraints"
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/section"
+      },
+      "description": "All six sections MUST be present exactly once. This object is intentionally closed by protocol enum: adding a new section id is a formatVersion change, not an unknown optional member."
+    },
+    "section": {
+      "type": "object",
+      "required": ["body", "claimIds"],
+      "properties": {
+        "body": {
+          "type": "string",
+          "maxLength": 20000,
+          "description": "Deterministic Markdown body with LF line endings; MAY be empty. It MUST NOT add facts that are absent from the referenced claims."
+        },
+        "claimIds": {
+          "type": "array",
+          "maxItems": 500,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/claimId"
+          },
+          "description": "Ordered references to claims in this file. Every id MUST resolve to a claim whose section equals this section id."
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "required": ["id", "status", "text", "section", "evidenceIds"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/claimId"
+        },
+        "status": {
+          "enum": ["observed", "inferred", "unverified"],
+          "description": "observed: directly supported by valid evidence. inferred: a reasoning step with explicit rationale. unverified: open question with no accepted evidence."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000,
+          "description": "Claim text using a constrained template; see DESIGN.md 4.5. Must not expand scope (package -> repository) unless status is inferred/unverified."
+        },
+        "section": {
+          "$ref": "#/$defs/sectionId"
+        },
+        "evidenceIds": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/evidenceId"
+          },
+          "description": "Evidence references. observed/inferred MUST have at least one; unverified MAY be empty."
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000,
+          "description": "Required for inferred claims; forbidden for observed and unverified claims."
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Required for unverified claims; forbidden for observed and inferred claims."
+        },
+        "supersededBy": {
+          "$ref": "#/$defs/claimId",
+          "description": "When present, the id of the replacement claim. MUST match a supersessions entry with this claim as originalClaimId."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "observed"
+              }
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "evidenceIds": {
+                "minItems": 1
+              }
+            },
+            "allOf": [
+              {
+                "not": {
+                  "required": ["rationale"]
+                }
+              },
+              {
+                "not": {
+                  "required": ["question"]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "inferred"
+              }
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "required": ["rationale"],
+            "properties": {
+              "evidenceIds": {
+                "minItems": 1
+              }
+            },
+            "not": {
+              "required": ["question"]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unverified"
+              }
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "required": ["question"],
+            "not": {
+              "required": ["rationale"]
+            }
+          }
+        }
+      ]
+    },
+    "supersession": {
+      "type": "object",
+      "required": ["originalClaimId", "replacementClaimId", "evidenceIds"],
+      "properties": {
+        "originalClaimId": {
+          "$ref": "#/$defs/claimId"
+        },
+        "replacementClaimId": {
+          "$ref": "#/$defs/claimId"
+        },
+        "evidenceIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/evidenceId"
+          },
+          "description": "Evidence that justifies supersession. Only a later user message may supersede a user constraint; a newer direct observation may supersede an older observation in the same scope."
+        }
+      },
+      "description": "originalClaimId and replacementClaimId MUST differ, resolve to claims in this file, and replacementClaimId MUST be reachable without cycles."
+    },
+    "limits": {
+      "type": "object",
+      "required": [
+        "maxClaims",
+        "maxClaimsPerSection",
+        "maxClaimTextLength",
+        "maxEvidenceIdsPerClaim",
+        "maxSupersessions"
+      ],
+      "properties": {
+        "maxClaims": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000,
+          "description": "Producer budget actually applied. Validator rule: claims.length <= maxClaims."
+        },
+        "maxClaimsPerSection": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "description": "Validator rule: sections[id].claimIds.length <= maxClaimsPerSection for all six sections."
+        },
+        "maxClaimTextLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8000,
+          "description": "Validator rule: every claim.text and claim.rationale length <= maxClaimTextLength."
+        },
+        "maxEvidenceIdsPerClaim": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "Validator rule: every claim.evidenceIds length <= maxEvidenceIdsPerClaim."
+        },
+        "maxSupersessions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512,
+          "description": "Validator rule: supersessions.length <= maxSupersessions."
+        }
+      },
+      "description": "Declared producer limits for this package. Protocol maxima are enforced by the schema itself; limits record the tighter per-package budget so downstream validators and reviewers can check consistency."
+    }
+  }
+}

@@ -13,7 +13,9 @@ import {
 } from "./vendor/handoff-core/src/package/index.js";
 import { createSchemaValidator } from "./vendor/handoff-core/src/protocol/index.js";
 
-const schemaDir = fileURLToPath(new URL("../../protocol/v1/", import.meta.url));
+const schemaDir = fileURLToPath(
+  new URL("./vendor/protocol/v1/", import.meta.url),
+);
 
 /** @typedef {{ content: { handoffId: string } & Record<string, unknown>, evidence: Record<string, unknown>, manifest: Record<string, unknown> & { createdAt: string } }} BuiltPackage */
 
