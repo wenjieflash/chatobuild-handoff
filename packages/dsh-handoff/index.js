@@ -5,6 +5,7 @@
 
 import { continueAgent } from "./continue-runtime.js";
 import { prepareHandoff } from "./handoff-prepare.js";
+import { requestReview } from "./review.js";
 
 export const name = "dsh-handoff";
 export const inject = ["tools"];
@@ -187,17 +188,20 @@ function createContinueTool(ctx) {
      * @param {{ agent?: Record<string, any> }} exec Execution.
      * @returns {Promise<Record<string, unknown>>} Result.
      */
+    /**
+     * @param {Record<string, string>} args Arguments.
+     * @param {{ agent?: Record<string, any> }} exec Execution.
+     * @returns {Promise<Record<string, unknown>>} Result.
+     */
     async execute(args, exec) {
       if (exec.agent === undefined) {
         throw new Error("handoff_continue requires a live Agent");
       }
-      const result = await continueAgent(ctx, exec.agent, {
-        handoffId: args.handoffId,
-        packageHash: args.packageHash,
-        prompt: args.prompt,
-        childSessionId: args.childSessionId,
-        requestId: args.requestId,
-      });
+      const input =
+        /** @type {{ handoffId: string, packageHash: string, prompt: string, childSessionId: string, requestId: string }} */ (
+          args
+        );
+      const result = await continueAgent(ctx, exec.agent, input);
       return {
         stage: result.stage,
         childSessionId: result.childSessionId ?? args.childSessionId,
@@ -260,6 +264,91 @@ const prepareTool = {
 };
 
 /**
+ * Render a review result.
+ *
+ * @param {Record<string, unknown>} _args Arguments.
+ * @param {{ status: string, written: boolean }} value Result.
+ * @returns {Array<{ type: string, text: string }>} Blocks.
+ */
+function renderReview(_args, value) {
+  return [
+    {
+      type: "text",
+      text: `handoff review: ${value.status}${value.written ? " (written)" : " (not written)"}`,
+    },
+  ];
+}
+
+/**
+ * Build the review tool bound to the plugin context.
+ *
+ * @param {Record<string, any>} ctx Context.
+ * @returns {Record<string, unknown>} Definition.
+ */
+function createReviewTool(ctx) {
+  return {
+    name: "handoff_review",
+    description:
+      "Ask the native human approval UI to approve or reject a handoff package, then write the review record only if the user allows it once.",
+    parameters: {
+      handoffId: {
+        type: "string",
+        required: true,
+        description: "Reviewed handoff id.",
+      },
+      packageHash: {
+        type: "string",
+        required: true,
+        description: "Reviewed package hash.",
+      },
+      decision: {
+        type: "string",
+        enum: ["approved", "rejected"],
+        required: true,
+        description: "Review decision.",
+      },
+      notes: { type: "string", description: "Optional reviewer notes." },
+    },
+    output: {
+      schema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["status", "written"],
+        properties: {
+          status: { type: "string" },
+          written: { type: "boolean" },
+          reviewPath: { type: "string" },
+        },
+      },
+      render: renderReview,
+      presentationMeta: () => ({}),
+    },
+    /**
+     * @param {Record<string, string>} args Arguments.
+     * @param {{ agent?: Record<string, any> }} exec Execution.
+     * @returns {Promise<Record<string, unknown>>} Result.
+     */
+    async execute(args, exec) {
+      if (exec.agent === undefined) {
+        throw new Error("handoff_review requires a live Agent");
+      }
+      const cwd = exec.agent.session.header.cwd;
+      if (typeof cwd !== "string") {
+        throw new Error("session cwd is unavailable");
+      }
+      const input =
+        /** @type {{ handoffId: string, packageHash: string, decision: "approved" | "rejected", notes?: string }} */ (
+          args
+        );
+      return requestReview(/** @type {any} */ (ctx), exec.agent, {
+        cwd,
+        ...input,
+      });
+    },
+  };
+}
+
+/**
  * Apply the read-only Preview tool.
  *
  * @param {{ tools: { register: (definition: Record<string, unknown>) => () => void } }} ctx Context.
@@ -269,6 +358,7 @@ const prepareTool = {
 export function apply(ctx, config = {}) {
   ctx.tools.register(previewTool);
   ctx.tools.register(prepareTool);
+  ctx.tools.register(createReviewTool(ctx));
   if (config.enableContinue === true) {
     ctx.tools.register(createContinueTool(ctx));
   }

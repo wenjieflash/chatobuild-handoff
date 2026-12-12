@@ -161,7 +161,11 @@ await test("continue tool is disabled by default and enabled by config", () => {
       },
     },
   });
-  assert.deepEqual(names, ["handoff_preview", "handoff_prepare"]);
+  assert.deepEqual(names, [
+    "handoff_preview",
+    "handoff_prepare",
+    "handoff_review",
+  ]);
   names.length = 0;
   apply(
     {
@@ -181,6 +185,7 @@ await test("continue tool is disabled by default and enabled by config", () => {
   assert.deepEqual(names, [
     "handoff_preview",
     "handoff_prepare",
+    "handoff_review",
     "handoff_continue",
   ]);
 });

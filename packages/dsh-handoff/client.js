@@ -34,7 +34,7 @@ function createCopyButton(React) {
     const copy = async () => {
       try {
         await navigator.clipboard.writeText(
-          `handoff ${sessionId}: 请确认目标、验收、约束、下一步。`,
+          `handoff ${sessionId}: 请确认目标、验收、约束、下一步，然后调用 handoff_review。`,
         );
         setCopied(true);
       } catch {
@@ -79,7 +79,7 @@ function components(React) {
       h(
         "p",
         { style: styles.muted },
-        "此卡片只做本地核对，不会自动 Continue，也不等于 Host 批准。",
+        "此卡片只做本地核对。批准请调用 handoff_review，由 Host 原生审批确认。",
       ),
       h(
         "label",
