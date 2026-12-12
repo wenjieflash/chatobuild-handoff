@@ -9,6 +9,18 @@ Status: prepared, not executed. Human owner must sign the result.
 - no npm publish, skills.sh publish, index publish, or production install;
 - record DSH version, plugin commit, profile path, timezone and OS.
 
+## Preflight
+
+Run before any scenario:
+
+```sh
+DSH_HOME=/tmp/dsh-g1-probe2 DSH_PROFILE=g1-test pnpm dogfood:preflight
+```
+
+It refuses `desktop`, refuses the production `DSH_HOME`, verifies the tarball
+hash against `SHA256SUMS`, checks installation, and warns when no test
+`DEEPSEEK_API_KEY` is available.
+
 ## Scenarios
 
 ### D1: happy path

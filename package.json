@@ -31,7 +31,8 @@
     "release:dry-run": "node scripts/release-dry-run.mjs",
     "probe:check": "node scripts/probe-readonly.mjs --check-plan docs/probes/G1-T0-plan.md",
     "release:audit": "node scripts/verify-release.mjs",
-    "plugin:pack": "node scripts/pack-plugin.mjs"
+    "plugin:pack": "node scripts/pack-plugin.mjs",
+    "dogfood:preflight": "node scripts/dogfood-preflight.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
