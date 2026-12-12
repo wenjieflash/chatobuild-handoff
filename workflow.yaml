@@ -81,7 +81,7 @@ tasks:
   A1-RECOVERY: done
   A2-CRASH: done
   A2-DOGFOOD: done
-  A3-ARTIFACTS: planned
+  A3-ARTIFACTS: done
   A3-PUBLISH: planned
 
 milestones:
