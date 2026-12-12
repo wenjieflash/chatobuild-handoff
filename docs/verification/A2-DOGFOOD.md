@@ -73,3 +73,16 @@ Stop and report immediately if:
 - Reviewer:
 - Date:
 - Notes:
+
+## Automated real-runtime probe
+
+With an isolated test key:
+
+```sh
+DSH_PROFILE=g1-headless DSH_HOME=/tmp/dsh-g1-probe2 pnpm dogfood:real
+```
+
+It runs a real `handoff_prepare`, then runs `handoff_continue` without a review
+and asserts the exact `handoff review is missing` rejection. It never approves
+a review and never creates a child. This is evidence preparation, not the human
+D1-D4 sign-off.
