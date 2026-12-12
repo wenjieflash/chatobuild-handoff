@@ -86,3 +86,12 @@ It runs a real `handoff_prepare`, then runs `handoff_continue` without a review
 and asserts the exact `handoff review is missing` rejection. It never approves
 a review and never creates a child. This is evidence preparation, not the human
 D1-D4 sign-off.
+
+## Real D2 rejection evidence
+
+In the isolated Web UI, native approval for `a03e...` was rejected. The tool
+returned `handoff review: pending (not written)` and no review record was
+written. Continue remains blocked because the review is missing.
+
+The accepted path for `5bc0...` reached `CONTINUATION_READY`; its child
+`child-flow12-5bc0ce14` cold-resumed with `COLD12`.
