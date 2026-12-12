@@ -97,3 +97,14 @@ the tarball, links only `ajv` and `yaml`, then imports `package/index.js`.
 It asserts the plugin exports `name`, `apply` and the `tools` inject. This
 catches missing vendored core files and missing runtime dependencies without
 booting a profile.
+
+### Provenance
+
+Each plugin build writes `PROVENANCE.json` beside the tarball with:
+
+- package name/version;
+- git source commit (or `unknown` for a source archive);
+- builder script;
+- artifact SHA-256.
+
+The pack test asserts provenance points at the same artifact hash.

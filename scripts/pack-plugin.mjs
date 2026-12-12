@@ -120,6 +120,17 @@ async function main() {
       path.join(output, "SHA256SUMS"),
       `${artifactHash}  ${path.basename(tarball)}\n`,
     );
+    let sourceCommit = "unknown";
+    try {
+      const { stdout } = await run("git", ["rev-parse", "HEAD"], { cwd: root });
+      sourceCommit = stdout.trim();
+    } catch {
+      // A source archive without git still produces a valid artifact.
+    }
+    await writeFile(
+      path.join(output, "PROVENANCE.json"),
+      `${JSON.stringify({ name: manifest.name, version: manifest.version, sourceCommit, builder: "scripts/pack-plugin.mjs", artifactSha256: artifactHash }, null, 2)}\n`,
+    );
     await writeFile(
       path.join(output, "SBOM.json"),
       `${JSON.stringify({ name: manifest.name, version: manifest.version, format: "dsh-plugin-tree/v1", license: manifest.license ?? "Apache-2.0", repository: manifest.repository?.url ?? null, dependencies: manifest.dependencies ?? {}, artifactSha256: artifactHash, files }, null, 2)}\n`,
