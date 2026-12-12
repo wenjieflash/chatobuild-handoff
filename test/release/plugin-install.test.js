@@ -18,7 +18,7 @@ await test("packed plugin imports outside the monorepo", async () => {
       },
     );
     assert.equal(pack.status, 0, pack.stderr);
-    const tarball = path.join(output, "dsh-handoff-0.1.6.tar.gz");
+    const tarball = path.join(output, "dsh-handoff-0.1.9.tar.gz");
     const extract = spawnSync("tar", ["-xzf", tarball, "-C", staging], {
       encoding: "utf8",
     });

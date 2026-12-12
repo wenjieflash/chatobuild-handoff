@@ -3,7 +3,7 @@
  * @typedef {{ agent?: { session: PreviewSession } }} PreviewExec
  */
 
-import { continueAgent } from "./continue-runtime.js";
+import { continueFlow } from "./continue-flow.js";
 import { prepareHandoff } from "./handoff-prepare.js";
 import { assertReviewApproved, requestReview } from "./review.js";
 
@@ -198,7 +198,7 @@ function createContinueTool(ctx) {
         throw new Error("handoff_continue requires a live Agent");
       }
       const input =
-        /** @type {{ handoffId: string, packageHash: string, prompt: string, childSessionId: string, requestId: string }} */ (
+        /** @type {{ handoffId: string, packageHash: string, prompt: string, childSessionId: string, requestId: string, checkpoint?: string }} */ (
           args
         );
       const cwd = exec.agent.session.header.cwd;
@@ -210,7 +210,11 @@ function createContinueTool(ctx) {
         handoffId: input.handoffId,
         packageHash: input.packageHash,
       });
-      const result = await continueAgent(ctx, exec.agent, input);
+      const result = await continueFlow(ctx, exec.agent, {
+        ...input,
+        checkpoint:
+          input.checkpoint ?? `handoff ${input.handoffId} ${input.packageHash}`,
+      });
       return {
         stage: result.stage,
         childSessionId: result.childSessionId ?? args.childSessionId,
@@ -362,7 +366,7 @@ function createReviewTool(ctx) {
 /**
  * Apply the read-only Preview tool.
  *
- * @param {{ tools: { register: (definition: Record<string, unknown>) => () => void } }} ctx Context.
+ * @param {{ tools: { register: (definition: Record<string, unknown>) => () => void }, inject?: (deps: string[], callback: (ctx: Record<string, any>) => void) => unknown }} ctx Context.
  * @param {{ enableContinue?: boolean }} [config] Plugin config.
  * @returns {void}
  */
@@ -370,7 +374,12 @@ export function apply(ctx, config = {}) {
   ctx.tools.register(previewTool);
   ctx.tools.register(prepareTool);
   ctx.tools.register(createReviewTool(ctx));
-  if (config.enableContinue === true) {
-    ctx.tools.register(createContinueTool(ctx));
+  if (config.enableContinue === true && typeof ctx.inject === "function") {
+    ctx.inject(
+      ["sessions", "agents", "sessionController", "permissionPresets"],
+      (/** @type {Record<string, any>} */ scoped) => {
+        scoped.tools.register(createContinueTool(scoped));
+      },
+    );
   }
 }

@@ -47,6 +47,7 @@ async function loadCard() {
       props: { ...props, children },
     }),
     useState: (/** @type {any} */ initial) => [initial, () => {}],
+    useEffect: () => {},
   };
   const fakeWindow = {
     __ModuleLoader__: {

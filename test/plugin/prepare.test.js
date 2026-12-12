@@ -90,6 +90,13 @@ await test("all tool render metadata is callable", async () => {
           return () => {};
         },
       },
+      /**
+       * @param {string[]} _deps Dependencies.
+       * @param {Function} callback Callback.
+       */
+      inject(_deps, callback) {
+        callback(this);
+      },
     },
     { enableContinue: true },
   );

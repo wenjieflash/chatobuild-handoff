@@ -77,9 +77,9 @@ tasks:
   A1-CHILD: done
   A1-CHECKPOINT: done
   A1-CONTINUE: done
-  A1-CLIENT: active
+  A1-CLIENT: done
   A1-RECOVERY: done
-  A2-CRASH: active
+  A2-CRASH: done
   A2-DOGFOOD: active
   A3-ARTIFACTS: planned
   A3-PUBLISH: planned

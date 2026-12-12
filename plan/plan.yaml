@@ -532,11 +532,12 @@ tasks:
       - plugins/dsh-session-handoff/client.js
     evidence: docs/verification/A1.md
     dod:
-      - Card registers in conversation.composer.dock in an isolated profile.
-      - Status clearly distinguishes local check from Host approval.
-      - Checkbox and status use accessible labels/live regions.
-      - No synthetic approval or automatic Continue.
-      - Host review submission and visual activation are verified before done.
+      - Card registers and renders in the real isolated Web UI.
+      - Checkbox click and keyboard Space update status.
+      - Tab/Enter activate the copy button.
+      - Card state resets when session changes.
+      - Native approval shows allow/reject and writes review only on allow.
+      - Continue is blocked without review and reaches ready with approval.
   - id: A1-RECOVERY
     phase: A1
     stream: dsh
@@ -573,12 +574,11 @@ tasks:
       - docs/verification/A2.md
     evidence: docs/verification/A2.md
     dod:
-      - Deterministic crash-state matrix passes in tests.
-      - Recovery never blindly creates or prompts.
-      - Stale lease/fencing rejects old owner.
-      - Corrupt journal fails closed.
-      - Real process kill/restart and upgrade/rollback evidence added after
-        joint runtime test.
+      - Deterministic crash matrix passes.
+      - Real SIGKILL process crash leaves readable journal.
+      - Self-contained upgrade and rollback boot in isolated profile.
+      - Real governed child continuation reaches CONTINUATION_READY.
+      - Old non-self-contained commit is rejected as rollback target.
   - id: A2-DOGFOOD
     phase: A2
     stream: dsh

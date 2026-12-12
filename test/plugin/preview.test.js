@@ -183,6 +183,13 @@ await test("continue tool is disabled by default and enabled by config", () => {
           return () => {};
         },
       },
+      /**
+       * @param {string[]} _deps Dependencies.
+       * @param {Function} callback Callback.
+       */
+      inject(_deps, callback) {
+        callback(this);
+      },
     },
     { enableContinue: true },
   );
@@ -209,7 +216,19 @@ await test("continue tool executes with the runtime core", async () => {
     [Symbol.dispose]: () => {},
   };
   const cwd = await mkdtemp(path.join(tmpdir(), "preview-continue-"));
-  const child = { id: "child", header: { cwd } };
+  /** @type {Array<Record<string, any>>} */
+  const checkpointMessages = [];
+  const child = {
+    id: "child",
+    header: { cwd },
+    append(
+      /** @type {string} */ _type,
+      /** @type {Record<string, any>} */ data,
+    ) {
+      checkpointMessages.push(data);
+    },
+    deriveMessages: () => checkpointMessages,
+  };
   const ctx = {
     tools: {
       /**
@@ -231,6 +250,9 @@ await test("continue tool executes with the runtime core", async () => {
       }),
     },
     permissionPresets: { current: () => "workspace-write", set: () => {} },
+    inject(/** @type {string[]} */ _deps, /** @type {Function} */ callback) {
+      callback(ctx);
+    },
     sessionController: { prompt: async () => ({ accepted: true }) },
   };
   apply(ctx, { enableContinue: true });
@@ -259,6 +281,6 @@ await test("continue tool executes with the runtime core", async () => {
     { agent: parent },
   );
   await rm(cwd, { recursive: true, force: true });
-  assert.equal(result.stage, "PROMPT_ACCEPTED");
+  assert.equal(result.stage, "CONTINUATION_READY");
   assert.match(tool.output.render({}, result)[0].text, /handoff continue/);
 });
