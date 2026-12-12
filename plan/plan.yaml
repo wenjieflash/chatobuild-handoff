@@ -637,6 +637,11 @@ tasks:
     human_estimate:
       - 1
       - 1
+    dod:
+      - Public Git/index release exists.
+      - Discover lists the version.
+      - Install from Discover completes in an isolated profile.
+      - Evidence recorded in docs/verification/A3.md.
   - id: P2-SKILLS-SH
     phase: P2
     stream: release
