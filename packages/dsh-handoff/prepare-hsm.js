@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { canonicalize, hashText } from "../handoff-core/src/canonical/index.js";
+import {
+  canonicalize,
+  hashText,
+} from "./vendor/handoff-core/src/canonical/index.js";
 import { renderHumanState } from "./render/human-renderer.js";
 import { collectState } from "./state/index.js";
 

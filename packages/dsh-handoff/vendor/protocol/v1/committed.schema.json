@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatobuild.dev/handoff/protocol/v1/committed.schema.json",
+  "title": "Chatobuild Handoff Protocol v1 - COMMITTED.json",
+  "description": "Package-level commit marker, written last. Its presence plus a successful recomputation of every artifact hash and packageHash is the only valid package state. COMMITTED.json is excluded from packageHash, so this marker is not itself covered by the package digest; it is covered only indirectly because packageHash binds manifest.json, which binds the artifact hashes. See canonicalization.md.",
+  "type": "object",
+  "required": ["formatVersion", "handoffId", "manifestSha256", "packageHash"],
+  "properties": {
+    "formatVersion": {
+      "const": 1
+    },
+    "handoffId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "maxLength": 36,
+      "description": "Must equal the handoffId in content.json, evidence.json and manifest.json."
+    },
+    "manifestSha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "sha256 over the exact canonical bytes of manifest.json."
+    },
+    "packageHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Domain-separated, path-sorted package digest over content.json, evidence.json, handoff.md and manifest.json; COMMITTED.json is excluded."
+    }
+  }
+}

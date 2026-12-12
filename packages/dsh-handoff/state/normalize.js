@@ -1,4 +1,4 @@
-import { canonicalize } from "../../handoff-core/src/canonical/index.js";
+import { canonicalize } from "../vendor/handoff-core/src/canonical/index.js";
 
 /**
  * @typedef {{ adapter: { id: string }, result: Record<string, any> }} AdapterEntry

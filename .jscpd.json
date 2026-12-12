@@ -9,7 +9,8 @@
     "**/test-vectors/**",
     "**/skills/handoff-package/lib/**",
     "**/skills/handoff-package/schema/**",
-    "**/skills/handoff-package/vendor/**"
+    "**/skills/handoff-package/vendor/**",
+    "**/packages/dsh-handoff/vendor/**"
   ],
   "format": ["javascript"]
 }

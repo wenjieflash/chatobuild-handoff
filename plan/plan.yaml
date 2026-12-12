@@ -445,7 +445,15 @@ tasks:
       - 2
     outputs:
       - src/journal
-    evidence: reports/recovery
+    evidence: docs/verification/A1.md
+    dod:
+      - Journal survives process restart with contiguous seq and deterministic
+        reduce.
+      - Corrupt envelope and unknown event fail closed.
+      - Lease acquire/renew/release and expiry/reclaim tested.
+      - Stale fencing token is rejected.
+      - No requestId-based dedupe is assumed.
+      - Evidence recorded in docs/verification/A1.md.
   - id: A1-CHILD
     phase: A1
     stream: dsh
@@ -459,7 +467,15 @@ tasks:
       - 3
     outputs:
       - src/child
-    evidence: reports/child
+    evidence: docs/verification/A1.md
+    dod:
+      - Structural seed is used and journaled before create.
+      - Lease/fencing is checked before agents.create.
+      - Success journals checkpoint/committed; failure journals create/failed
+        and returns recovery.
+      - No prompt or Continue occurs in this task.
+      - Held lease prevents a second creator.
+      - Evidence recorded in docs/verification/A1.md.
   - id: A1-CHECKPOINT
     phase: A1
     stream: dsh
@@ -472,7 +488,15 @@ tasks:
       - 2
     outputs:
       - src/checkpoint
-    evidence: reports/checkpoint
+    evidence: docs/verification/A1.md
+    dod:
+      - Checkpoint message is written once and hash-verified.
+      - Existing valid checkpoint is reused without duplication.
+      - Journal records summary/validated/failed events.
+      - Prompt is not called when checkpoint validation fails.
+      - Prompt rejection returns recovery.
+      - No Continue authorization.
+      - Evidence recorded in docs/verification/A1.md.
   - id: A1-CONTINUE
     phase: A1
     stream: dsh
@@ -485,7 +509,15 @@ tasks:
       - 2
     outputs:
       - src/continue
-    evidence: reports/recovery
+    evidence: docs/verification/A1.md
+    dod:
+      - Fresh flow reaches CONTINUATION_READY exactly once.
+      - Second call reuses journal and does not re-prompt.
+      - PROMPT_ACCEPTED resumes to ready without prompt.
+      - CHILD_INTENT without reconciliation fails closed.
+      - Abandon works and cannot abandon ready.
+      - No automatic retry after recovery.
+      - Evidence recorded in docs/verification/A1.md.
   - id: A1-CLIENT
     phase: A1
     stream: client
@@ -498,7 +530,14 @@ tasks:
       - 3
     outputs:
       - plugins/dsh-session-handoff/client.js
-    evidence: reports/ux
+    evidence: docs/verification/A1.md
+    dod:
+      - Card registers and renders in the real isolated Web UI.
+      - Checkbox click and keyboard Space update status.
+      - Tab/Enter activate the copy button.
+      - Card state resets when session changes.
+      - Native approval shows allow/reject and writes review only on allow.
+      - Continue is blocked without review and reaches ready with approval.
   - id: A1-RECOVERY
     phase: A1
     stream: dsh
@@ -512,7 +551,14 @@ tasks:
       - 2
     outputs:
       - src/recovery
-    evidence: reports/recovery
+    evidence: docs/verification/A1.md
+    dod:
+      - Live child reconciles to CHECKPOINT_COMMITTED.
+      - Cold resume reconciles to CHECKPOINT_COMMITTED.
+      - Absent child journals recovery/failed and stays RECOVERY_REQUIRED.
+      - No create, prompt or automatic retry occurs.
+      - Settled states are unchanged.
+      - Evidence recorded in docs/verification/A1.md.
   - id: A2-CRASH
     phase: A2
     stream: dsh
@@ -527,6 +573,12 @@ tasks:
     outputs:
       - docs/verification/A2.md
     evidence: docs/verification/A2.md
+    dod:
+      - Deterministic crash matrix passes.
+      - Real SIGKILL process crash leaves readable journal.
+      - Self-contained upgrade and rollback boot in isolated profile.
+      - Real governed child continuation reaches CONTINUATION_READY.
+      - Old non-self-contained commit is rejected as rollback target.
   - id: A2-DOGFOOD
     phase: A2
     stream: dsh
@@ -539,10 +591,17 @@ tasks:
       - 0
     outputs:
       - docs/verification/A2.md
-    evidence: docs/verification/A2.md
+    evidence: docs/verification/A2-DOGFOOD.md
     human_estimate:
       - 1
       - 2
+    dod:
+      - Human runs D1-D4 in an isolated profile.
+      - Exactly one child and one prompt on happy path.
+      - Reject writes no approval and blocks continuation.
+      - Crash/restart produces no duplicate create/prompt.
+      - Stale lease rejects the second creator.
+      - Evidence and sign-off recorded in docs/verification/A2-DOGFOOD.md.
   - id: A3-ARTIFACTS
     phase: A3
     stream: release
@@ -556,6 +615,12 @@ tasks:
     outputs:
       - docs/verification/release.md
     evidence: docs/verification/release.md
+    dod:
+      - Deterministic tarball builds twice with the same hash.
+      - Package is self-contained, installs and boots in an isolated profile.
+      - SBOM, SHA256SUMS and PROVENANCE are written.
+      - Packed package imports outside the monorepo.
+      - Evidence recorded in docs/verification/release.md.
   - id: A3-PUBLISH
     phase: A3
     stream: release
@@ -617,6 +682,13 @@ tasks:
     outputs:
       - docs/verification/market.md
     evidence: docs/verification/market.md
+    dod:
+      - User authorizes a publication target.
+      - Tarball is published to that target.
+      - User adds the index source in Plugin Market.
+      - Discover returns the package and version.
+      - Install and boot from Discover in an isolated profile.
+      - Evidence recorded in docs/verification/market.md.
   - id: D1-HSM
     phase: D1
     stream: dsh

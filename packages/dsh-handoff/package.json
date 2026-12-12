@@ -1,21 +1,48 @@
 {
   "name": "@chatobuild/dsh-handoff",
-  "version": "0.1.0",
+  "version": "0.1.12",
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./index.js"
+    ".": "./index.js",
+    "./client": "./client.js"
   },
   "files": [
-    "index.js",
+    "*.js",
+    "journal",
+    "render",
+    "sources",
+    "state",
+    "eval",
+    "vendor",
     "cordis.patch.yml"
   ],
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
   },
   "dependencies": {
+    "ajv": "^8.20.0",
     "yaml": "^2.8.0"
+  },
+  "peerDependencies": {
+    "react": "*"
+  },
+  "description": "Immutable handoff packages with reviewed successor continuation.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wenjieflash/chatobuild-handoff"
+  },
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0 || >=26.0.0"
   }
 }

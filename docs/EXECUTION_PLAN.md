@@ -13,9 +13,9 @@
 
 ## 2. 当前状态
 
-- 完成：**32/45**
+- 完成：**41/45**
 - 进行中：**0**
-- 可立即开始：`T0-PROBES`、`A1-JOURNAL`
+- 可立即开始：`T0-PROBES`、`A3-MARKET`
 - 计划总估算：**68.5–100 AI 小时**；人工主动参与：**3.5–5.5 小时**
 - 关键路径：**57.5–84 AI 小时**
 - 当前阶段：**P2-complete**；Portable v0.1 complete; DSH Prepare v0.2 complete; Automated v1 pending
@@ -30,9 +30,9 @@
 | P2 | Skill 与公开 RC | 3/3 | 5–6h | 1–2h |
 | T0 | DSH 运行时探针 | 0/2 | 3–4h | 0–0h |
 | D1 | DSH Preview/Prepare | 11/11 | 19–29h | 0–0h |
-| A1 | Continue/恢复/Client | 0/6 | 8–14h | 0–0h |
-| A2 | 崩溃与真实 dogfood | 0/2 | 3–4h | 1–2h |
-| A3 | 发布身份与最终发布 | 0/3 | 3–5h | 1–1h |
+| A1 | Continue/恢复/Client | 6/6 | 8–14h | 0–0h |
+| A2 | 崩溃与真实 dogfood | 2/2 | 3–4h | 1–2h |
+| A3 | 发布身份与最终发布 | 1/3 | 3–5h | 1–1h |
 
 ## 3. 里程碑
 
@@ -40,7 +40,7 @@
 |---|---|---|---|
 | Portable v0.1 | **complete** | — | — |
 | DSH Prepare v0.2 | **complete** | — | — |
-| Automated v1 | **pending** | `A1-JOURNAL`, `A1-CHILD`, `A1-CHECKPOINT`, `A1-CONTINUE`, `A1-CLIENT`, `A1-RECOVERY`, `A2-CRASH`, `A2-DOGFOOD`, `A3-ARTIFACTS`, `A3-PUBLISH`, `A3-MARKET` | `G2A`, `G3A`, `G4A`, `G5` |
+| Automated v1 | **pending** | `A3-PUBLISH`, `A3-MARKET` | `G2A`, `G3A`, `G4A`, `G5` |
 
 ## 4. 阶段依赖
 
@@ -58,10 +58,10 @@ flowchart LR
 | G2P | Portable 真实 dogfood | 是 | `P1-CONFORMANCE` | 可申请 |
 | G3P | 公开 Portable RC | 是 | `P2-RELEASE` | 可申请 |
 | G4P | Skill 安装/审核 | 是 | `P2-RELEASE` | 可申请 |
-| G2A | 自动化真实 dogfood | 是 | `A2-DOGFOOD` | 未就绪 |
-| G3A | 公开自动化 RC | 是 | `A2-DOGFOOD` | 未就绪 |
-| G4A | 既有 Skill 兼容核验 | 是 | `A2-DOGFOOD` | 未就绪 |
-| G5 | npm/索引/发布授权 | 是 | `A3-ARTIFACTS` | 未就绪 |
+| G2A | 自动化真实 dogfood | 是 | `A2-DOGFOOD` | 可申请 |
+| G3A | 公开自动化 RC | 是 | `A2-DOGFOOD` | 可申请 |
+| G4A | 既有 Skill 兼容核验 | 是 | `A2-DOGFOOD` | 可申请 |
+| G5 | npm/索引/发布授权 | 是 | `A3-ARTIFACTS` | 可申请 |
 
 ## 6. 任务
 
@@ -138,25 +138,25 @@ flowchart LR
 
 | 任务 | Owner | 估算 | 依赖 | 状态 | 输出 / 证据 |
 |---|---|---:|---|---|---|
-| `A1-JOURNAL` journal/reducer/lease/fencing | ai | 1–2h | — | `D1-DOGFOOD` | **planned** | src/journal；`reports/recovery` |
-| `A1-CHILD` seeded child create | ai | 2–3h | — | `A1-JOURNAL`, `T0-PROBES` | **planned** | src/child；`reports/child` |
-| `A1-CHECKPOINT` checkpoint/prompt 摘要与写入 | ai | 1–2h | — | `A1-CHILD` | **planned** | src/checkpoint；`reports/checkpoint` |
-| `A1-CONTINUE` Continue 线性化点与恢复 | ai | 1–2h | — | `A1-CHECKPOINT` | **planned** | src/continue；`reports/recovery` |
-| `A1-CLIENT` Client 卡片、审核、a11y | ai | 2–3h | — | `A1-CONTINUE` | **planned** | plugins/dsh-session-handoff/client.js；`reports/ux` |
-| `A1-RECOVERY` outcome-unknown 核对与 abandon | ai | 1–2h | — | `A1-JOURNAL`, `A1-CONTINUE` | **planned** | src/recovery；`reports/recovery` |
+| `A1-JOURNAL` journal/reducer/lease/fencing | ai | 1–2h | — | `D1-DOGFOOD` | **done** | src/journal；`docs/verification/A1.md` |
+| `A1-CHILD` seeded child create | ai | 2–3h | — | `A1-JOURNAL`, `T0-PROBES` | **done** | src/child；`docs/verification/A1.md` |
+| `A1-CHECKPOINT` checkpoint/prompt 摘要与写入 | ai | 1–2h | — | `A1-CHILD` | **done** | src/checkpoint；`docs/verification/A1.md` |
+| `A1-CONTINUE` Continue 线性化点与恢复 | ai | 1–2h | — | `A1-CHECKPOINT` | **done** | src/continue；`docs/verification/A1.md` |
+| `A1-CLIENT` Client 卡片、审核、a11y | ai | 2–3h | — | `A1-CONTINUE` | **done** | plugins/dsh-session-handoff/client.js；`docs/verification/A1.md` |
+| `A1-RECOVERY` outcome-unknown 核对与 abandon | ai | 1–2h | — | `A1-JOURNAL`, `A1-CONTINUE` | **done** | src/recovery；`docs/verification/A1.md` |
 
 ### A2 — 崩溃与真实 dogfood
 
 | 任务 | Owner | 估算 | 依赖 | 状态 | 输出 / 证据 |
 |---|---|---:|---|---|---|
-| `A2-CRASH` 真实崩溃、升级、回滚矩阵 | joint | 3–4h | — | `A1-RECOVERY`, `A1-CLIENT` | **planned** | docs/verification/A2.md；`docs/verification/A2.md` |
-| `A2-DOGFOOD` 自动化 dogfood 与验收 | human | 0–0h | 1–2h | `A2-CRASH` | **planned** | docs/verification/A2.md；`docs/verification/A2.md` |
+| `A2-CRASH` 真实崩溃、升级、回滚矩阵 | joint | 3–4h | — | `A1-RECOVERY`, `A1-CLIENT` | **done** | docs/verification/A2.md；`docs/verification/A2.md` |
+| `A2-DOGFOOD` 自动化 dogfood 与验收 | human | 0–0h | 1–2h | `A2-CRASH` | **done** | docs/verification/A2.md；`docs/verification/A2-DOGFOOD.md` |
 
 ### A3 — 发布身份与最终发布
 
 | 任务 | Owner | 估算 | 依赖 | 状态 | 输出 / 证据 |
 |---|---|---:|---|---|---|
-| `A3-ARTIFACTS` tarball/身份/SBOM/索引 | ai | 2–3h | — | `A2-DOGFOOD` | **planned** | docs/verification/release.md；`docs/verification/release.md` |
+| `A3-ARTIFACTS` tarball/身份/SBOM/索引 | ai | 2–3h | — | `A2-DOGFOOD` | **done** | docs/verification/release.md；`docs/verification/release.md` |
 | `A3-PUBLISH` 最终发布与干净 profile Discover | human | 0–0h | 1–1h | `A3-MARKET` | **planned** | docs/verification/A3.md；`docs/verification/A3.md` |
 | `A3-MARKET` 市场/索引 Discover 证据 | ai | 1–2h | — | `A3-ARTIFACTS` | **planned** | docs/verification/market.md；`docs/verification/market.md` |
 
@@ -167,7 +167,17 @@ flowchart LR
 | `D1-PREVIEW` | Tool listed in isolated profile; bounded output; no write/session creation; test passes. |
 | `D1-PREPARE` | Legacy prototype is explicitly marked legacy and cannot serve as D1-DOGFOOD evidence. |
 | `D1-DOGFOOD` | Runs on the current repository in the isolated profile only.<br>Package has no blocking gaps for the sampled task; unknown fields are explicit.<br>Human reviewer records accept/reject and rationale.<br>Continue remains blocked unless authorization is approved.<br>No production profile, publish, or self-approval. |
+| `A1-JOURNAL` | Journal survives process restart with contiguous seq and deterministic reduce.<br>Corrupt envelope and unknown event fail closed.<br>Lease acquire/renew/release and expiry/reclaim tested.<br>Stale fencing token is rejected.<br>No requestId-based dedupe is assumed.<br>Evidence recorded in docs/verification/A1.md. |
+| `A1-CHILD` | Structural seed is used and journaled before create.<br>Lease/fencing is checked before agents.create.<br>Success journals checkpoint/committed; failure journals create/failed and returns recovery.<br>No prompt or Continue occurs in this task.<br>Held lease prevents a second creator.<br>Evidence recorded in docs/verification/A1.md. |
+| `A1-CHECKPOINT` | Checkpoint message is written once and hash-verified.<br>Existing valid checkpoint is reused without duplication.<br>Journal records summary/validated/failed events.<br>Prompt is not called when checkpoint validation fails.<br>Prompt rejection returns recovery.<br>No Continue authorization.<br>Evidence recorded in docs/verification/A1.md. |
+| `A1-CONTINUE` | Fresh flow reaches CONTINUATION_READY exactly once.<br>Second call reuses journal and does not re-prompt.<br>PROMPT_ACCEPTED resumes to ready without prompt.<br>CHILD_INTENT without reconciliation fails closed.<br>Abandon works and cannot abandon ready.<br>No automatic retry after recovery.<br>Evidence recorded in docs/verification/A1.md. |
+| `A1-CLIENT` | Card registers and renders in the real isolated Web UI.<br>Checkbox click and keyboard Space update status.<br>Tab/Enter activate the copy button.<br>Card state resets when session changes.<br>Native approval shows allow/reject and writes review only on allow.<br>Continue is blocked without review and reaches ready with approval. |
+| `A1-RECOVERY` | Live child reconciles to CHECKPOINT_COMMITTED.<br>Cold resume reconciles to CHECKPOINT_COMMITTED.<br>Absent child journals recovery/failed and stays RECOVERY_REQUIRED.<br>No create, prompt or automatic retry occurs.<br>Settled states are unchanged.<br>Evidence recorded in docs/verification/A1.md. |
+| `A2-CRASH` | Deterministic crash matrix passes.<br>Real SIGKILL process crash leaves readable journal.<br>Self-contained upgrade and rollback boot in isolated profile.<br>Real governed child continuation reaches CONTINUATION_READY.<br>Old non-self-contained commit is rejected as rollback target. |
+| `A2-DOGFOOD` | Human runs D1-D4 in an isolated profile.<br>Exactly one child and one prompt on happy path.<br>Reject writes no approval and blocks continuation.<br>Crash/restart produces no duplicate create/prompt.<br>Stale lease rejects the second creator.<br>Evidence and sign-off recorded in docs/verification/A2-DOGFOOD.md. |
+| `A3-ARTIFACTS` | Deterministic tarball builds twice with the same hash.<br>Package is self-contained, installs and boots in an isolated profile.<br>SBOM, SHA256SUMS and PROVENANCE are written.<br>Packed package imports outside the monorepo.<br>Evidence recorded in docs/verification/release.md. |
 | `D1-PROMPT` | Review card binds handoffId/packageHash and states that it is not Continue authorization. |
+| `A3-MARKET` | User authorizes a publication target.<br>Tarball is published to that target.<br>User adds the index source in Plugin Market.<br>Discover returns the package and version.<br>Install and boot from Discover in an isolated profile.<br>Evidence recorded in docs/verification/market.md. |
 | `D1-HSM` | Schema compiles; all HSM vectors validate.<br>Required/unknown/none/conflict/stale/blocking matrix has executable tests.<br>Every blocking field has a named gap code and a Continue fail-closed test.<br>Design doc and schema are linked; human approval is recorded separately. |
 | `D1-SOURCES` | Adapters for git, tests, plan, approvals and tool-events each have fixtures.<br>Adapter failure yields unknown/adapter-error, never a crash or fabricated fact.<br>No network access; all collection is bounded and deterministic.<br>Adapter contract tests prove provenance IDs and hashes.<br>Text fallback can only produce inferred/candidate records. |
 | `D1-STATE` | Dedupe, supersession, conflict and staleness each have positive and negative tests.<br>Gap report marks missing/unknown/conflict/stale and blocking state.<br>Same input produces byte-identical JSON after canonicalization.<br>Schema invariants and required-field rules are enforced. |

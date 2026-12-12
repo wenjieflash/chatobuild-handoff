@@ -73,15 +73,15 @@ tasks:
   D1-GOLDEN: done
   D1-EVAL: done
   D1-DOGFOOD: done
-  A1-JOURNAL: planned
-  A1-CHILD: planned
-  A1-CHECKPOINT: planned
-  A1-CONTINUE: planned
-  A1-CLIENT: planned
-  A1-RECOVERY: planned
-  A2-CRASH: planned
-  A2-DOGFOOD: planned
-  A3-ARTIFACTS: planned
+  A1-JOURNAL: done
+  A1-CHILD: done
+  A1-CHECKPOINT: done
+  A1-CONTINUE: done
+  A1-CLIENT: done
+  A1-RECOVERY: done
+  A2-CRASH: done
+  A2-DOGFOOD: done
+  A3-ARTIFACTS: done
   A3-PUBLISH: planned
 
 milestones:
