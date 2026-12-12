@@ -14,6 +14,7 @@
     "sources",
     "state",
     "eval",
+    "vendor",
     "cordis.patch.yml"
   ],
   "dsh": {

@@ -16,7 +16,7 @@
     "deadcode": "knip",
     "duplication": "jscpd --config .jscpd.json",
     "test": "node --test",
-    "coverage": "c8 --reporter=text --reporter=json-summary --check-coverage --lines 95 --functions 95 --branches 90 node --test",
+    "coverage": "c8 --exclude 'packages/dsh-handoff/vendor/**' --exclude 'test/**' --reporter=text --reporter=json-summary --check-coverage --lines 95 --functions 95 --branches 90 node --test",
     "mutation": "stryker run",
     "waivers": "node scripts/check-waivers.mjs",
     "quality": "pnpm lint && pnpm typecheck && pnpm architecture && pnpm deadcode && pnpm duplication && pnpm format:check && pnpm coverage && pnpm waivers && pnpm validate:schemas && pnpm plan:check && pnpm quality:collect",

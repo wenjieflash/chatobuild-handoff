@@ -2,13 +2,16 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { canonicalize, hashText } from "../handoff-core/src/canonical/index.js";
+import {
+  canonicalize,
+  hashText,
+} from "./vendor/handoff-core/src/canonical/index.js";
 import { extractRecords } from "./handoff-extract.js";
 import {
   writePackage,
   verifyPackage,
-} from "../handoff-core/src/package/index.js";
-import { createSchemaValidator } from "../handoff-core/src/protocol/index.js";
+} from "./vendor/handoff-core/src/package/index.js";
+import { createSchemaValidator } from "./vendor/handoff-core/src/protocol/index.js";
 
 const schemaDir = fileURLToPath(new URL("../../protocol/v1/", import.meta.url));
 

@@ -1,4 +1,4 @@
-import { redact } from "../handoff-core/src/redact/index.js";
+import { redact } from "./vendor/handoff-core/src/redact/index.js";
 
 export const ADAPTER_CONTRACT_VERSION = 1;
 export const ADAPTER_TIMEOUT_MS = 5_000;

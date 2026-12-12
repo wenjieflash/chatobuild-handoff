@@ -1,4 +1,4 @@
-import { hashText } from "../handoff-core/src/canonical/index.js";
+import { hashText } from "./vendor/handoff-core/src/canonical/index.js";
 import { stages } from "./continue.js";
 import { createSeededChild } from "./journal-child.js";
 import { appendEvent } from "./journal/store.js";

@@ -44,3 +44,14 @@ Status: G3P passed (public RC)
 
 This is artifact preparation only. It does not publish to npm, skills.sh, or an
 index, and Automated v1 still waits for A2-DOGFOOD and the release gates.
+
+### Self-contained plugin package
+
+The plugin now vendors `packages/handoff-core/src` under
+`packages/dsh-handoff/vendor/handoff-core` and imports it relatively. This
+fixes the previous `ERR_MODULE_NOT_FOUND` when installing the plugin outside
+the monorepo. `test/release/plugin-pack.test.js` asserts the vendored core file
+is present in the tarball.
+
+The historical pre-vendoring package is not installable outside the monorepo;
+that limitation is recorded as an upgrade finding, not hidden.

@@ -59,6 +59,7 @@ export default [
       "quality/fixtures/**",
       "packages/handoff-core/src/quality-fixtures/**",
       "packages/dsh-handoff/client.js",
+      "packages/dsh-handoff/vendor/**",
     ],
   },
   js.configs.recommended,

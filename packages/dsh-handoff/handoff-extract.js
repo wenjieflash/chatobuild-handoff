@@ -1,4 +1,4 @@
-import { hashText } from "../handoff-core/src/canonical/index.js";
+import { hashText } from "./vendor/handoff-core/src/canonical/index.js";
 
 /**
  * @typedef {{ section: string, pattern: RegExp, label?: string, assistantOnly?: boolean }} SectionPattern
