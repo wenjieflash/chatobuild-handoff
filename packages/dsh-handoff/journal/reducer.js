@@ -56,6 +56,11 @@ const handlers = {
     stage: journalStages.CHECKPOINT_COMMITTED,
     lastError: null,
   }),
+  "recovery/failed": (state, event) => ({
+    ...state,
+    stage: journalStages.RECOVERY_REQUIRED,
+    lastError: event.data.error,
+  }),
   "checkpoint/committed": (state) => ({
     ...state,
     stage: journalStages.CHECKPOINT_COMMITTED,

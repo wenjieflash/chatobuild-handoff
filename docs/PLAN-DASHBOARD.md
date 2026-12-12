@@ -4,11 +4,11 @@
 
 - 阶段：**P2-complete**
 - 状态：**Portable v0.1 complete; DSH Prepare v0.2 complete; Automated v1 pending**
-- 完成：**36/45**
+- 完成：**37/45**
 - 下一动作：request G4P skill install/review authorization
 - 计划估算：**68.5–100 AI 小时**；人工：**3.5–5.5h**
 - 关键路径：**57.5–84h**
-- 可开始任务：`T0-PROBES`、`A1-CLIENT`、`A1-RECOVERY`
+- 可开始任务：`T0-PROBES`、`A1-CLIENT`
 - 里程碑：**portable-v0.1** complete；**dsh-prepare-v0.2** complete；**automated-v1** pending
 
 ## 门禁

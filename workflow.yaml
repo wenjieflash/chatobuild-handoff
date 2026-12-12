@@ -78,7 +78,7 @@ tasks:
   A1-CHECKPOINT: done
   A1-CONTINUE: done
   A1-CLIENT: planned
-  A1-RECOVERY: planned
+  A1-RECOVERY: done
   A2-CRASH: planned
   A2-DOGFOOD: planned
   A3-ARTIFACTS: planned
