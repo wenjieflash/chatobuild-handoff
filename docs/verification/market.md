@@ -104,3 +104,20 @@ and add the source.
 
 The user still needs to add this URL as an index source in Plugin Market. Only
 that UI action remains before Discover can be observed.
+
+## Discover and install observed
+
+In the isolated `g1-test` Web UI:
+
+1. enabled the experimental custom plugin index;
+2. added the public Gist index URL;
+3. Discover listed `Session handoff` version `0.1.12`;
+4. removed the previously installed plugin;
+5. installed `Session handoff` from Discover;
+6. the install dialog showed the exact Git source:
+   - repository `https://github.com/wenjieflash/chatobuild-handoff.git`
+   - commit `5c39958ff9a788f1b69aa2e341dfab69b2e36b8a`
+   - directory `packages/dsh-handoff`
+7. installation completed and the item changed from `安装` to `已安装`.
+
+This is real Discover and install evidence for the Git/index route.
