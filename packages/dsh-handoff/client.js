@@ -2,12 +2,20 @@
 const styles = {
   button: {
     marginLeft: "8px",
-    padding: "2px 10px",
+    padding: "0 10px",
+    height: "22px",
+    minWidth: "56px",
+    boxSizing: "border-box",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flex: "0 0 auto",
+    whiteSpace: "nowrap",
     border: "1px solid var(--dsw-alias-border-subtle, #d8d8d8)",
     borderRadius: "999px",
     background: "var(--dsw-alias-bg-raised, #fff)",
     color: "var(--dsw-alias-text-primary, #222)",
-    font: "12px/1.6 system-ui, sans-serif",
+    font: "12px/20px system-ui, sans-serif",
     cursor: "pointer",
   },
   error: {
