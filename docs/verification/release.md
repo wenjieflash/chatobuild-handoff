@@ -31,3 +31,16 @@ Status: G3P passed (public RC)
 
 - npm package, skills.sh entry, DSH plugin, profile installation, automatic Continue.
 - G4P and G5 are not authorized by G3P.
+
+## DSH plugin artifact prep
+
+`pnpm plugin:pack` builds a deterministic DSH plugin tree:
+
+- fixed metadata via `scripts/make-tar.py`;
+- versioned `dsh-handoff-0.1.0.tar.gz`;
+- `SHA256SUMS` and `SBOM.json`;
+- runtime modules (`continue-flow`, `journal`, `client`, sources/state) included;
+- two runs produce the same hash in `test/release/plugin-pack.test.js`.
+
+This is artifact preparation only. It does not publish to npm, skills.sh, or an
+index, and Automated v1 still waits for A2-DOGFOOD and the release gates.

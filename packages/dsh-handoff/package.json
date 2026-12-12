@@ -8,8 +8,12 @@
     "./client": "./client.js"
   },
   "files": [
-    "index.js",
-    "client.js",
+    "*.js",
+    "journal",
+    "render",
+    "sources",
+    "state",
+    "eval",
     "cordis.patch.yml"
   ],
   "dsh": {
