@@ -572,6 +572,13 @@ tasks:
     outputs:
       - docs/verification/A2.md
     evidence: docs/verification/A2.md
+    dod:
+      - Deterministic crash-state matrix passes in tests.
+      - Recovery never blindly creates or prompts.
+      - Stale lease/fencing rejects old owner.
+      - Corrupt journal fails closed.
+      - Real process kill/restart and upgrade/rollback evidence added after
+        joint runtime test.
   - id: A2-DOGFOOD
     phase: A2
     stream: dsh

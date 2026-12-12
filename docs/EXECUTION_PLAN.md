@@ -14,7 +14,7 @@
 ## 2. 当前状态
 
 - 完成：**37/45**
-- 进行中：**1**
+- 进行中：**2**
 - 可立即开始：`T0-PROBES`
 - 计划总估算：**68.5–100 AI 小时**；人工主动参与：**3.5–5.5 小时**
 - 关键路径：**57.5–84 AI 小时**
@@ -149,7 +149,7 @@ flowchart LR
 
 | 任务 | Owner | 估算 | 依赖 | 状态 | 输出 / 证据 |
 |---|---|---:|---|---|---|
-| `A2-CRASH` 真实崩溃、升级、回滚矩阵 | joint | 3–4h | — | `A1-RECOVERY`, `A1-CLIENT` | **planned** | docs/verification/A2.md；`docs/verification/A2.md` |
+| `A2-CRASH` 真实崩溃、升级、回滚矩阵 | joint | 3–4h | — | `A1-RECOVERY`, `A1-CLIENT` | **active** | docs/verification/A2.md；`docs/verification/A2.md` |
 | `A2-DOGFOOD` 自动化 dogfood 与验收 | human | 0–0h | 1–2h | `A2-CRASH` | **planned** | docs/verification/A2.md；`docs/verification/A2.md` |
 
 ### A3 — 发布身份与最终发布
@@ -173,6 +173,7 @@ flowchart LR
 | `A1-CONTINUE` | Fresh flow reaches CONTINUATION_READY exactly once.<br>Second call reuses journal and does not re-prompt.<br>PROMPT_ACCEPTED resumes to ready without prompt.<br>CHILD_INTENT without reconciliation fails closed.<br>Abandon works and cannot abandon ready.<br>No automatic retry after recovery.<br>Evidence recorded in docs/verification/A1.md. |
 | `A1-CLIENT` | Card registers in conversation.composer.dock in an isolated profile.<br>Status clearly distinguishes local check from Host approval.<br>Checkbox and status use accessible labels/live regions.<br>No synthetic approval or automatic Continue.<br>Host review submission and visual activation are verified before done. |
 | `A1-RECOVERY` | Live child reconciles to CHECKPOINT_COMMITTED.<br>Cold resume reconciles to CHECKPOINT_COMMITTED.<br>Absent child journals recovery/failed and stays RECOVERY_REQUIRED.<br>No create, prompt or automatic retry occurs.<br>Settled states are unchanged.<br>Evidence recorded in docs/verification/A1.md. |
+| `A2-CRASH` | Deterministic crash-state matrix passes in tests.<br>Recovery never blindly creates or prompts.<br>Stale lease/fencing rejects old owner.<br>Corrupt journal fails closed.<br>Real process kill/restart and upgrade/rollback evidence added after joint runtime test. |
 | `D1-PROMPT` | Review card binds handoffId/packageHash and states that it is not Continue authorization. |
 | `D1-HSM` | Schema compiles; all HSM vectors validate.<br>Required/unknown/none/conflict/stale/blocking matrix has executable tests.<br>Every blocking field has a named gap code and a Continue fail-closed test.<br>Design doc and schema are linked; human approval is recorded separately. |
 | `D1-SOURCES` | Adapters for git, tests, plan, approvals and tool-events each have fixtures.<br>Adapter failure yields unknown/adapter-error, never a crash or fabricated fact.<br>No network access; all collection is bounded and deterministic.<br>Adapter contract tests prove provenance IDs and hashes.<br>Text fallback can only produce inferred/candidate records. |
