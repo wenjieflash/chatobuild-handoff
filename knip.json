@@ -7,6 +7,6 @@
       "project": ["src/**/*.js", "test/**/*.js"]
     }
   },
-  "ignore": ["**/quality-fixtures/**"],
+  "ignore": ["**/quality-fixtures/**", "scripts/crash-probe.mjs"],
   "ignoreDependencies": ["@stryker-mutator/command-runner"]
 }
