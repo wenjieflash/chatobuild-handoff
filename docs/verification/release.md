@@ -74,3 +74,6 @@ Artifact hash: `32425943e341d2ca9fb60678511e4668aa141811a863c8a32437a80c8c724d05
 
 The runtime dependency list is now `ajv` and `yaml`; both are declared in the
 plugin manifest. A packed install pulls them and boots without monorepo access.
+
+Rollback target policy: only self-contained tarballs. A synthetic N-1 `0.1.1`
+was upgraded and rolled back to `0.1.0` in `g1-test`; all three boots passed.

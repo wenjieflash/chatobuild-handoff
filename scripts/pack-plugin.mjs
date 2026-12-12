@@ -18,7 +18,9 @@ import { fileURLToPath } from "node:url";
 
 const run = promisify(execFile);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const source = path.join(root, "packages/dsh-handoff");
+const source = path.resolve(
+  process.argv[3] ?? path.join(root, "packages/dsh-handoff"),
+);
 const output = path.resolve(process.argv[2] ?? path.join(root, "build/plugin"));
 const manifest = JSON.parse(
   await readFile(path.join(source, "package.json"), "utf8"),
