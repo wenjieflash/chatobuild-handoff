@@ -39,12 +39,12 @@
       },
       "versions": [
         {
-          "version": "0.1.12",
+          "version": "0.1.13",
           "publishTimestamp": 1797000000,
           "source": {
             "type": "git",
             "url": "https://github.com/wenjieflash/chatobuild-handoff.git",
-            "commit": "5c39958ff9a788f1b69aa2e341dfab69b2e36b8a",
+            "commit": "ed5c30aac06b2807627ed674277eb3d0db171d1a",
             "path": "packages/dsh-handoff"
           },
           "engines": {
