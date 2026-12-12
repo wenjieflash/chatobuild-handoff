@@ -1,11 +1,10 @@
 {
   "name": "@chatobuild/dsh-handoff",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./index.js",
-    "./client": "./client.js"
+    ".": "./index.js"
   },
   "files": [
     "*.js",
@@ -20,21 +19,11 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
-    },
-    "client": {
-      "platform": "web",
-      "immediately": true,
-      "inject": [
-        "@deepseek-ai/dsh-client-ui-conversation"
-      ]
     }
   },
   "dependencies": {
     "ajv": "^8.20.0",
     "yaml": "^2.8.0"
-  },
-  "peerDependencies": {
-    "react": "*"
   },
   "description": "Immutable handoff packages with reviewed successor continuation.",
   "license": "Apache-2.0",
