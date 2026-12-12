@@ -9,19 +9,27 @@ await test("handoff_review writes only after native approval", async () => {
   const cwd = await mkdtemp(path.join(tmpdir(), "review-tool-"));
   /** @type {Record<string, any> | undefined} */
   let tool;
-  apply({
-    tools: {
-      /** @param {Record<string, any>} value Definition. @returns {() => void} Disposer. */
-      register(value) {
-        if (value.name === "handoff_review") tool = value;
-        return () => {};
+  apply(
+    /** @type {any} */ ({
+      tools: {
+        /**
+         * @param {Record<string, any>} value Definition.
+         * @returns {() => void} Disposer.
+         */
+        register(value) {
+          if (value.name === "handoff_review") {
+            tool = value;
+          }
+          return () => {};
+        },
       },
-    },
-    approval: { request: async () => "allowed-once" },
-  });
+      approval: { request: async () => "allowed-once" },
+    }),
+  );
   assert.ok(tool);
+  const review = /** @type {any} */ (tool);
   const agent = { id: "a", session: { header: { cwd } } };
-  const result = await tool.execute(
+  const result = await review.execute(
     { handoffId: "h", packageHash: "sha256:x", decision: "approved" },
     { agent },
   );
@@ -36,16 +44,26 @@ await test("handoff_review writes only after native approval", async () => {
 await test("handoff_review requires a live agent", async () => {
   /** @type {Record<string, any> | undefined} */
   let tool;
-  apply({
-    tools: {
-      /** @param {Record<string, any>} value Definition. @returns {() => void} Disposer. */
-      register(value) {
-        if (value.name === "handoff_review") tool = value;
-        return () => {};
+  apply(
+    /** @type {any} */ ({
+      tools: {
+        /**
+         * @param {Record<string, any>} value Definition.
+         * @returns {() => void} Disposer.
+         */
+        register(value) {
+          if (value.name === "handoff_review") {
+            tool = value;
+          }
+          return () => {};
+        },
       },
-    },
-    approval: { request: async () => "allowed-once" },
-  });
+      approval: { request: async () => "allowed-once" },
+    }),
+  );
   assert.ok(tool);
-  await assert.rejects(() => tool.execute({}, {}), /live Agent/);
+  await assert.rejects(
+    () => /** @type {any} */ (tool).execute({}, {}),
+    /live Agent/,
+  );
 });
