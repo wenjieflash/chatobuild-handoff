@@ -683,11 +683,10 @@ tasks:
       - docs/verification/market.md
     evidence: docs/verification/market.md
     dod:
-      - User authorizes a publication target.
-      - Tarball is published to that target.
-      - User adds the index source in Plugin Market.
-      - Discover returns the package and version.
-      - Install and boot from Discover in an isolated profile.
+      - Public HTTPS index is published and validates.
+      - Plugin Market lists the plugin from the index.
+      - Install from Discover completes in an isolated profile.
+      - Exact Git source commit and package path are shown.
       - Evidence recorded in docs/verification/market.md.
   - id: D1-HSM
     phase: D1
