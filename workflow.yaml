@@ -82,7 +82,8 @@ tasks:
   A2-CRASH: done
   A2-DOGFOOD: done
   A3-ARTIFACTS: done
-  A3-PUBLISH: planned
+  A3-MARKET: done
+  A3-PUBLISH: done
 
 milestones:
   dsh-prepare-v0.2:
