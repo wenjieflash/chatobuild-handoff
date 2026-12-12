@@ -146,6 +146,27 @@ async function promptAfterCheckpoint(ctx, options, created) {
 }
 
 /**
+ * Validate checkpoint and prompt an already-created child.
+ *
+ * @param {Record<string, any>} ctx Context.
+ * @param {Record<string, any>} created Created child.
+ * @param {Record<string, any>} options Options.
+ * @returns {Promise<Record<string, unknown>>} Result.
+ */
+export async function promptWithCheckpoint(ctx, created, options) {
+  const validation = validateCheckpoint(ctx, options);
+  if (!validation.ok) {
+    return {
+      ...created,
+      stage: stages.RECOVERY_REQUIRED,
+      checkpointCommitted: false,
+      lastError: validation.error ?? "checkpoint validation failed",
+    };
+  }
+  return promptAfterCheckpoint(ctx, options, created);
+}
+
+/**
  * Create a child, write a checkpoint, then prompt only after validation.
  *
  * @param {Record<string, any>} ctx Context.
@@ -164,14 +185,5 @@ export async function continueWithCheckpoint(ctx, parent, options) {
   if (created.stage === stages.RECOVERY_REQUIRED) {
     return created;
   }
-  const validation = validateCheckpoint(ctx, options);
-  if (!validation.ok) {
-    return {
-      ...created,
-      stage: stages.RECOVERY_REQUIRED,
-      checkpointCommitted: false,
-      lastError: validation.error ?? "checkpoint validation failed",
-    };
-  }
-  return promptAfterCheckpoint(ctx, options, created);
+  return promptWithCheckpoint(ctx, created, options);
 }

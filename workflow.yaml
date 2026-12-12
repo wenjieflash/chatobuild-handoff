@@ -76,7 +76,7 @@ tasks:
   A1-JOURNAL: done
   A1-CHILD: done
   A1-CHECKPOINT: done
-  A1-CONTINUE: planned
+  A1-CONTINUE: done
   A1-CLIENT: planned
   A1-RECOVERY: planned
   A2-CRASH: planned
