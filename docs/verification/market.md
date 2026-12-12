@@ -61,3 +61,14 @@ source.type: "git"  → url + 40-hex commit + optional package path
 5. Run Discover and install in an isolated profile; record the URL/version.
 
 No publication happens until the user explicitly authorizes it.
+
+## Publish candidate
+
+`pnpm publish:candidate` writes `build/publish/dsh-handoff` with:
+
+- the same runtime files;
+- `private: false`;
+- `publishConfig.access: "public"`.
+
+It does not publish. Run it only after choosing npm and authorizing the exact
+version; Git/index route uses the tarball instead.

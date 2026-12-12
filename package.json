@@ -33,7 +33,8 @@
     "release:audit": "node scripts/verify-release.mjs",
     "plugin:pack": "node scripts/pack-plugin.mjs",
     "dogfood:preflight": "node scripts/dogfood-preflight.mjs",
-    "dogfood:real": "node scripts/dogfood-real.mjs"
+    "dogfood:real": "node scripts/dogfood-real.mjs",
+    "publish:candidate": "node scripts/prepare-publish.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
