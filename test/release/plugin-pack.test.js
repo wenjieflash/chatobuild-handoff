@@ -41,7 +41,9 @@ await test("plugin package is deterministic and includes runtime modules", async
       { encoding: "utf8" },
     );
     assert.equal(tar.status, 0);
-    assert.match(tar.stdout, /journal\/index\.js/);
+    assert.match(tar.stdout, /^package\/index\.js$/m);
+    assert.match(tar.stdout, /^package\/state\/index\.js$/m);
+    assert.match(tar.stdout, /^package\/journal\/index\.js$/m);
   } finally {
     await rm(a, { recursive: true, force: true });
     await rm(b, { recursive: true, force: true });

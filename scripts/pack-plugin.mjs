@@ -90,8 +90,10 @@ async function copyEntry(entry, staging) {
  * @returns {Promise<void>} Resolves when complete.
  */
 async function main() {
-  const staging = await mkdtemp(path.join(tmpdir(), "dsh-handoff-pack-"));
+  const stagingRoot = await mkdtemp(path.join(tmpdir(), "dsh-handoff-pack-"));
+  const staging = path.join(stagingRoot, "package");
   try {
+    await mkdir(staging, { recursive: true });
     await copyEntry("package.json", staging);
     for (const entry of manifest.files) {
       await copyEntry(entry, staging);
@@ -100,7 +102,7 @@ async function main() {
     await mkdir(output, { recursive: true });
     await run(
       "python3",
-      [path.join(root, "scripts/make-tar.py"), staging, tarball],
+      [path.join(root, "scripts/make-tar.py"), stagingRoot, tarball],
       { env: { ...process.env, COPYFILE_DISABLE: "1" } },
     );
     const files = [];
@@ -122,7 +124,7 @@ async function main() {
     );
     process.stdout.write(`${artifactHash}\n`);
   } finally {
-    await rm(staging, { recursive: true, force: true });
+    await rm(stagingRoot, { recursive: true, force: true });
   }
 }
 

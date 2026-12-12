@@ -55,3 +55,19 @@ is present in the tarball.
 
 The historical pre-vendoring package is not installable outside the monorepo;
 that limitation is recorded as an upgrade finding, not hidden.
+
+### Installable tarball
+
+The plugin tarball now uses the npm-compatible `package/` prefix. Without it,
+the plugin manager strips one path component and flattens `state/index.js` into
+`index.js`, breaking imports.
+
+Verified in the isolated `g1-test` profile:
+
+```text
+plugin add <absolute>/dsh-handoff-0.1.0.tar.gz
+dsh --profile g1-test --no-open --port 0
+```
+
+Host boot produced no `failed to import` or `ERR_MODULE_NOT_FOUND`.
+Artifact hash: `32425943e341d2ca9fb60678511e4668aa141811a863c8a32437a80c8c724d05`.
