@@ -1,7 +1,7 @@
 version: 1
 project: chatobuild-handoff
-current_stage: P2-complete
-status: Portable v0.1 complete; DSH Prepare v0.2 complete; Automated v1 pending
+current_stage: A3-complete
+status: Portable v0.1 complete; DSH Prepare v0.2 complete; Automated v1 complete
 license: Apache-2.0
 gates:
   G0:
@@ -25,6 +25,29 @@ gates:
     reviewer: project-owner
     reviewed_at: 2026-12-12T00:00:00+08:00
     evidence: docs/verification/g4p-human-review.md
+  G2A:
+    status: approved
+    reviewer: project-owner
+    reviewed_at: 2026-12-12T12:29:31+08:00
+    evidence: docs/verification/A2.md, docs/verification/A2-DOGFOOD.md
+  G3A:
+    status: approved
+    reviewer: project-owner
+    reviewed_at: 2026-12-12T12:29:31+08:00
+    evidence: docs/verification/A3.md
+  G4A:
+    status: approved
+    reviewer: project-owner
+    reviewed_at: 2026-12-12T12:29:31+08:00
+    evidence: docs/verification/g4p-human-review.md
+  G5:
+    status: approved
+    reviewer: project-owner
+    reviewed_at: 2026-12-12T12:29:31+08:00
+    evidence: docs/verification/market.md, docs/verification/A3.md
+    decisions:
+      npm_publish: not-authorized
+      git_index: published
 completed:
   - S0-specification
   - P0-scaffold
@@ -34,7 +57,7 @@ completed:
   - P0-work-order-evidence
   - P0-product-signoff
 open_items:
-next_action: request G4P skill install/review authorization
+next_action: none
 evidence:
   s0_review: docs/work-orders/S0-review.md
 
@@ -86,6 +109,12 @@ tasks:
   A3-PUBLISH: done
 
 milestones:
+  automated-v1:
+    status: approved
+    reviewer: project-owner
+    reviewed_at: 2026-12-12T12:29:31+08:00
+    evidence: docs/verification/A3.md, docs/verification/market.md
+
   dsh-prepare-v0.2:
     status: approved
     reviewer: project-owner

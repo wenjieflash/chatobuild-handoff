@@ -18,8 +18,8 @@
 - 可立即开始：`T0-PROBES`
 - 计划总估算：**68.5–100 AI 小时**；人工主动参与：**3.5–5.5 小时**
 - 关键路径：**57.5–84 AI 小时**
-- 当前阶段：**P2-complete**；Portable v0.1 complete; DSH Prepare v0.2 complete; Automated v1 pending
-- 下一动作：request G4P skill install/review authorization
+- 当前阶段：**A3-complete**；Portable v0.1 complete; DSH Prepare v0.2 complete; Automated v1 complete
+- 下一动作：none
 
 | Phase | 目标 | 完成 | AI 估算 | 人工 |
 |---|---|---:|---:|---:|
@@ -40,7 +40,7 @@
 |---|---|---|---|
 | Portable v0.1 | **complete** | — | — |
 | DSH Prepare v0.2 | **complete** | — | — |
-| Automated v1 | **pending** | — | `G2A`, `G3A`, `G4A`, `G5` |
+| Automated v1 | **complete** | — | — |
 
 ## 4. 阶段依赖
 
