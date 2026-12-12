@@ -122,7 +122,7 @@ async function main() {
     );
     await writeFile(
       path.join(output, "SBOM.json"),
-      `${JSON.stringify({ name: manifest.name, version: manifest.version, format: "dsh-plugin-tree/v1", license: manifest.license ?? "Apache-2.0", artifactSha256: artifactHash, files }, null, 2)}\n`,
+      `${JSON.stringify({ name: manifest.name, version: manifest.version, format: "dsh-plugin-tree/v1", license: manifest.license ?? "Apache-2.0", repository: manifest.repository?.url ?? null, dependencies: manifest.dependencies ?? {}, artifactSha256: artifactHash, files }, null, 2)}\n`,
     );
     process.stdout.write(`${artifactHash}\n`);
   } finally {

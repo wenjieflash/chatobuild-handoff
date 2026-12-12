@@ -77,3 +77,15 @@ plugin manifest. A packed install pulls them and boots without monorepo access.
 
 Rollback target policy: only self-contained tarballs. A synthetic N-1 `0.1.1`
 was upgraded and rolled back to `0.1.0` in `g1-test`; all three boots passed.
+
+### Artifact identity
+
+Plugin SBOM now records:
+
+- package name and version;
+- Apache-2.0 license;
+- repository URL;
+- runtime dependencies (`ajv`, `yaml`);
+- per-file size and SHA-256.
+
+The manifest also carries description, license, repository and Node engine.

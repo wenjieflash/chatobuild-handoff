@@ -32,6 +32,8 @@ await test("plugin package is deterministic and includes runtime modules", async
     assert.ok(paths.includes("journal/index.js"));
     assert.ok(paths.includes("client.js"));
     assert.ok(paths.includes("vendor/handoff-core/src/canonical/index.js"));
+    assert.equal(sbom.dependencies.ajv, "^8.20.0");
+    assert.equal(sbom.license, "Apache-2.0");
     assert.ok(
       !paths.some((/** @type {string} */ file) => file.startsWith("test/")),
     );
