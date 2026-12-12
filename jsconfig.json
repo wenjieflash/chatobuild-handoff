@@ -24,6 +24,7 @@
     ".dependency-cruiser.cjs",
     "build",
     "packages/dsh-probe",
-    "packages/dsh-handoff/vendor"
+    "packages/dsh-handoff/vendor",
+    "packages/dsh-handoff/client.js"
   ]
 }

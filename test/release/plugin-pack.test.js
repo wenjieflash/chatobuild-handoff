@@ -30,6 +30,7 @@ await test("plugin package is deterministic and includes runtime modules", async
     );
     assert.ok(paths.includes("continue-flow.js"));
     assert.ok(paths.includes("journal/index.js"));
+    assert.ok(paths.includes("client.js"));
     assert.ok(paths.includes("vendor/handoff-core/src/canonical/index.js"));
     assert.ok(paths.includes("vendor/protocol/v1/content.schema.json"));
     assert.equal(sbom.dependencies.ajv, "^8.20.0");

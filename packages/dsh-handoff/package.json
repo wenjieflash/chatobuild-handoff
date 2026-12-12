@@ -1,10 +1,11 @@
 {
   "name": "@chatobuild/dsh-handoff",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./index.js"
+    ".": "./index.js",
+    "./client": "./client.js"
   },
   "files": [
     "*.js",
@@ -19,6 +20,13 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
   },
   "dependencies": {
@@ -33,5 +41,8 @@
   },
   "engines": {
     "node": "^22.0.0 || ^24.0.0 || >=26.0.0"
+  },
+  "peerDependencies": {
+    "react": "*"
   }
 }
