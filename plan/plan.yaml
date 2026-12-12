@@ -591,10 +591,17 @@ tasks:
       - 0
     outputs:
       - docs/verification/A2.md
-    evidence: docs/verification/A2.md
+    evidence: docs/verification/A2-DOGFOOD.md
     human_estimate:
       - 1
       - 2
+    dod:
+      - Human runs D1-D4 in an isolated profile.
+      - Exactly one child and one prompt on happy path.
+      - Reject writes no approval and blocks continuation.
+      - Crash/restart produces no duplicate create/prompt.
+      - Stale lease rejects the second creator.
+      - Evidence and sign-off recorded in docs/verification/A2-DOGFOOD.md.
   - id: A3-ARTIFACTS
     phase: A3
     stream: release

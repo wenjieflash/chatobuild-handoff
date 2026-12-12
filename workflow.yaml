@@ -80,7 +80,7 @@ tasks:
   A1-CLIENT: active
   A1-RECOVERY: done
   A2-CRASH: active
-  A2-DOGFOOD: planned
+  A2-DOGFOOD: active
   A3-ARTIFACTS: planned
   A3-PUBLISH: planned
 

@@ -1,0 +1,63 @@
+# A2-DOGFOOD acceptance pack
+
+Status: prepared, not executed. Human owner must sign the result.
+
+## Preconditions
+
+- isolated DSH profile only; never the desktop/production profile;
+- test workspace with a disposable git repository;
+- no npm publish, skills.sh publish, index publish, or production install;
+- record DSH version, plugin commit, profile path, timezone and OS.
+
+## Scenarios
+
+### D1: happy path
+
+1. Prepare a handoff package from a real session.
+2. Run `handoff_review` and choose allow in the native approval UI.
+3. Run `handoff_continue` with a unique child session/request id.
+4. Verify journal stages reach `CONTINUATION_READY`.
+5. Verify exactly one child and one prompt.
+
+Evidence to capture: journal file, review file, child session id, timestamps.
+
+### D2: reject
+
+1. Prepare the same package.
+2. Run `handoff_review` and choose reject.
+3. Verify no review approval is written.
+4. Verify `handoff_continue` does not run or refuses.
+
+### D3: crash/restart
+
+1. Interrupt after child creation or after prompt.
+2. Restart the isolated Host.
+3. Resume and verify no duplicate create/prompt.
+4. Run recovery where the journal is unresolved.
+
+### D4: stale lease
+
+1. Start two continuations for the same handoff.
+2. Verify the second creator is rejected.
+3. Let the lease expire and verify the new token is higher and old token fenced.
+
+## Stop conditions
+
+Stop and report immediately if:
+
+- a second child is created;
+- a prompt is sent twice;
+- rejected approval still writes a review;
+- production profile or published artifacts are touched;
+- journal corruption causes a guess or silent reset.
+
+## Human sign-off
+
+- [ ] D1 passed
+- [ ] D2 passed
+- [ ] D3 passed
+- [ ] D4 passed
+- [ ] no production/publish side effects
+- Reviewer:
+- Date:
+- Notes:
