@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
@@ -55,4 +55,67 @@ export async function requestReview(ctx, agent, input) {
     reviewPath: written.reviewPath,
     record: written.record,
   };
+}
+
+/**
+ * Validate a review envelope.
+ *
+ * @param {Record<string, any>} record Review.
+ * @param {string} handoffId Handoff id.
+ * @returns {boolean} Valid.
+ */
+function validReview(record, handoffId) {
+  return (
+    record?.formatVersion === 1 &&
+    record?.handoffId === handoffId &&
+    typeof record?.packageHash === "string" &&
+    (record?.decision === "approved" || record?.decision === "rejected")
+  );
+}
+
+/**
+ * Read a review record.
+ *
+ * @param {string} cwd Workspace.
+ * @param {string} handoffId Handoff id.
+ * @returns {Promise<Record<string, any>>} Review.
+ */
+export async function readReview(cwd, handoffId) {
+  const reviewPath = path.join(cwd, ".handoff", `${handoffId}.review.json`);
+  let text;
+  try {
+    text = await readFile(reviewPath, "utf8");
+  } catch (error) {
+    if (/** @type {{ code?: string }} */ (error).code === "ENOENT") {
+      throw new Error("handoff review is missing", { cause: error });
+    }
+    throw error;
+  }
+  let record;
+  try {
+    record = JSON.parse(text);
+  } catch (error) {
+    throw new Error("handoff review is invalid", { cause: error });
+  }
+  if (!validReview(record, handoffId)) {
+    throw new Error("handoff review is invalid");
+  }
+  return record;
+}
+
+/**
+ * Require a matching approved review before Continue.
+ *
+ * @param {{ cwd: string, handoffId: string, packageHash: string }} input Input.
+ * @returns {Promise<Record<string, any>>} Review.
+ */
+export async function assertReviewApproved(input) {
+  const review = await readReview(input.cwd, input.handoffId);
+  if (review.decision !== "approved") {
+    throw new Error("handoff review is rejected");
+  }
+  if (review.packageHash !== input.packageHash) {
+    throw new Error("handoff review packageHash mismatch");
+  }
+  return review;
 }

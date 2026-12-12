@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import test from "node:test";
 import { apply } from "../../packages/dsh-handoff/index.js";
+import { writeReview } from "../../packages/dsh-handoff/review.js";
 
 await test("preview is bounded and read-only", async () => {
   /** @type {{ name: string, execute: (args: Record<string, unknown>, exec: Record<string, unknown>) => Promise<unknown> } | undefined} */
@@ -190,6 +194,7 @@ await test("continue tool is disabled by default and enabled by config", () => {
   ]);
 });
 
+// eslint-disable-next-line max-lines-per-function -- fixture setup is explicit
 await test("continue tool executes with the runtime core", async () => {
   /** @type {Record<string, any> | undefined} */
   let tool;
@@ -203,7 +208,8 @@ await test("continue tool executes with the runtime core", async () => {
     ],
     [Symbol.dispose]: () => {},
   };
-  const child = { id: "child", header: { cwd: "/tmp" } };
+  const cwd = await mkdtemp(path.join(tmpdir(), "preview-continue-"));
+  const child = { id: "child", header: { cwd } };
   const ctx = {
     tools: {
       /**
@@ -231,11 +237,17 @@ await test("continue tool executes with the runtime core", async () => {
   assert.ok(tool);
   const parent = {
     id: "parent",
-    session: { header: { cwd: "/tmp" } },
+    session: { header: { cwd } },
     model: {
       current: () => ({ provider: "deepseek", model: "deepseek-chat" }),
     },
   };
+  await writeReview({
+    cwd,
+    handoffId: "h",
+    packageHash: "p",
+    decision: "approved",
+  });
   const result = await tool.execute(
     {
       handoffId: "h",
@@ -246,6 +258,7 @@ await test("continue tool executes with the runtime core", async () => {
     },
     { agent: parent },
   );
+  await rm(cwd, { recursive: true, force: true });
   assert.equal(result.stage, "PROMPT_ACCEPTED");
   assert.match(tool.output.render({}, result)[0].text, /handoff continue/);
 });

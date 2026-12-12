@@ -5,7 +5,7 @@
 
 import { continueAgent } from "./continue-runtime.js";
 import { prepareHandoff } from "./handoff-prepare.js";
-import { requestReview } from "./review.js";
+import { assertReviewApproved, requestReview } from "./review.js";
 
 export const name = "dsh-handoff";
 export const inject = ["tools"];
@@ -201,6 +201,15 @@ function createContinueTool(ctx) {
         /** @type {{ handoffId: string, packageHash: string, prompt: string, childSessionId: string, requestId: string }} */ (
           args
         );
+      const cwd = exec.agent.session.header.cwd;
+      if (typeof cwd !== "string") {
+        throw new Error("session cwd is unavailable");
+      }
+      await assertReviewApproved({
+        cwd,
+        handoffId: input.handoffId,
+        packageHash: input.packageHash,
+      });
       const result = await continueAgent(ctx, exec.agent, input);
       return {
         stage: result.stage,
