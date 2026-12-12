@@ -34,3 +34,30 @@ boot the isolated profile
 
 The task stays `planned` until the user authorizes the target and the Discover
 result is observed.
+
+## Validated index examples
+
+Both examples were parsed by the installed `@deepseek-ai/dsh-plugin-market-index`
+validator:
+
+- `docs/verification/market-examples/index.npm.json` — npm source;
+- `docs/verification/market-examples/index.git.json` — commit-pinned Git source
+  (`https://github.com/wenjieflash/chatobuild-handoff.git`,
+  `packages/dsh-handoff`).
+
+Format 1 supports only:
+
+```text
+source.type: "npm"  → optional registry
+source.type: "git"  → url + 40-hex commit + optional package path
+```
+
+## Minimal user decisions
+
+1. Choose npm or Git/index.
+2. For npm: publish the package and provide the registry.
+3. For Git: create a Release/tag or commit, host `index.json` over HTTPS.
+4. Add the index URL in Plugin Market (user-only).
+5. Run Discover and install in an isolated profile; record the URL/version.
+
+No publication happens until the user explicitly authorizes it.

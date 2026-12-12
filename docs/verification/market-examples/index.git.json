@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "title": { "en": "Chatobuild handoff", "zh": "Chatobuild 交接" },
+  "description": { "en": "Immutable handoff packages with human-reviewed continuation.", "zh": "不可变交接包与人工审核的受控续接。" },
+  "metadata": {
+    "categories": { "tools": { "title": { "en": "Tools", "zh": "工具" } } },
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "@chatobuild/dsh-handoff",
+      "title": "Session handoff",
+      "description": "Immutable handoff packages with reviewed successor continuation.",
+      "author": "chatobuild",
+      "homepage": "https://github.com/wenjieflash/chatobuild-handoff",
+      "repository": { "url": "https://github.com/wenjieflash/chatobuild-handoff", "directory": "packages/dsh-handoff" },
+      "metadata": { "category": "tools", "keywords": ["handoff", "session"], "labels": [], "sortKeys": {} },
+      "versions": [
+        { "version": "0.1.12", "publishTimestamp": 1797000000, "source": { "type": "git", "url": "https://github.com/wenjieflash/chatobuild-handoff.git", "commit": "48bf916f0f2f8b9453a4819938d6202f6612dad1", "path": "packages/dsh-handoff" }, "engines": { "dsh": ">=0.2.2-rc.5" } }
+      ]
+    }
+  ]
+}
