@@ -1,12 +1,22 @@
 {
   "format": 1,
-  "title": { "en": "Chatobuild handoff", "zh": "Chatobuild 交接" },
+  "title": {
+    "en": "Chatobuild handoff",
+    "zh": "Chatobuild 交接"
+  },
   "description": {
     "en": "Immutable handoff packages with human-reviewed continuation.",
     "zh": "不可变交接包与人工审核的受控续接。"
   },
   "metadata": {
-    "categories": { "tools": { "title": { "en": "Tools", "zh": "工具" } } },
+    "categories": {
+      "tools": {
+        "title": {
+          "en": "Tools",
+          "zh": "工具"
+        }
+      }
+    },
     "labels": {},
     "sortKeys": {}
   },
@@ -34,10 +44,12 @@
           "source": {
             "type": "git",
             "url": "https://github.com/wenjieflash/chatobuild-handoff.git",
-            "commit": "48bf916f0f2f8b9453a4819938d6202f6612dad1",
+            "commit": "5c39958ff9a788f1b69aa2e341dfab69b2e36b8a",
             "path": "packages/dsh-handoff"
           },
-          "engines": { "dsh": ">=0.2.2-rc.5" }
+          "engines": {
+            "dsh": ">=0.2.2-rc.5"
+          }
         }
       ]
     }

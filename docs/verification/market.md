@@ -93,3 +93,14 @@ The first attempt failed only because the profile still pointed at a deleted
 old tarball; removing the prior package fixed it. This is install-target
 evidence, not market Discover evidence: the user still needs to host an index
 and add the source.
+
+## Published Git index
+
+- Public index URL:
+  `https://gist.githubusercontent.com/wenjieflash/679e613dc447dbebe88f92a7dc2fcfbb/raw/index.git.json`
+- Git source commit: `5c39958ff9a788f1b69aa2e341dfab69b2e36b8a`
+- HTTP fetch: 200, `text/plain`
+- DSH `parseMarketIndex`: passed
+
+The user still needs to add this URL as an index source in Plugin Market. Only
+that UI action remains before Discover can be observed.
