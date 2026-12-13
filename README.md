@@ -46,6 +46,14 @@ pnpm release:dry-run
 
 要求 Node `22.x` 或 `24.x`（当前依赖的架构检查器不支持 Node 25）与 pnpm `11.28.5`。
 
+**未验证环境**（已声明但未实测；按宪法 A2，未验证项必须展示给读者）：
+
+- Linux / Windows：未在 CI 之外实际运行过
+- Node `25.x`：依赖的架构检查器不支持，预期失败
+- pnpm ≠ `11.28.5`：锁文件与本机版本绑定，未验证其他版本
+
+已验证：macOS 26 · Node `22.x` / `24.x`。环境矩阵最后验证日 2026-12-13，有效期 180 天。
+
 ```bash
 pnpm install --frozen-lockfile
 pnpm test
