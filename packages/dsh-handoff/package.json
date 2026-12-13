@@ -1,6 +1,6 @@
 {
   "name": "@chatobuild/dsh-handoff",
-  "version": "0.1.15",
+  "version": "0.1.18",
   "private": true,
   "type": "module",
   "exports": {
@@ -25,6 +25,7 @@
       "platform": "web",
       "immediately": true,
       "inject": [
+        "@deepseek-ai/dsh-client-connection",
         "@deepseek-ai/dsh-client-ui-conversation"
       ]
     }

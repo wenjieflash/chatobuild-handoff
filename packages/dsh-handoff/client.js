@@ -1,38 +1,38 @@
 /* global window */
-const styles = {
-  button: {
-    marginLeft: "8px",
-    padding: "0 10px",
-    height: "22px",
-    minWidth: "56px",
-    boxSizing: "border-box",
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    flex: "0 0 auto",
-    whiteSpace: "nowrap",
-    border: "1px solid var(--dsw-alias-border-subtle, #d8d8d8)",
-    borderRadius: "999px",
-    background: "var(--dsw-alias-bg-raised, #fff)",
-    color: "var(--dsw-alias-text-primary, #222)",
-    font: "12px/20px system-ui, sans-serif",
-    cursor: "pointer",
-  },
-  error: {
-    marginLeft: "8px",
-    color: "var(--dsw-alias-text-danger, #b42318)",
-    font: "12px/1.6 system-ui, sans-serif",
-  },
-};
-
 window.__ModuleLoader__.load({
   id: "@chatobuild/dsh-handoff",
   factory(require) {
     const React = require("react");
     const h = React.createElement;
+    const styles = {
+      button: {
+        marginLeft: "8px",
+        padding: "0 10px",
+        height: "22px",
+        minWidth: "56px",
+        boxSizing: "border-box",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flex: "0 0 auto",
+        whiteSpace: "nowrap",
+        border: "1px solid var(--dsw-alias-border-subtle, #d8d8d8)",
+        borderRadius: "999px",
+        background: "var(--dsw-alias-bg-raised, #fff)",
+        color: "var(--dsw-alias-text-primary, #222)",
+        font: "12px/20px system-ui, sans-serif",
+        cursor: "pointer",
+      },
+      error: {
+        marginLeft: "8px",
+        color: "var(--dsw-alias-text-danger, #b42318)",
+        font: "12px/1.6 system-ui, sans-serif",
+      },
+    };
 
     function HandoffEntry(props) {
       const [state, setState] = React.useState("idle");
+      const [error, setError] = React.useState("");
       const start = async () => {
         setState("sending");
         try {
@@ -40,7 +40,11 @@ window.__ModuleLoader__.load({
             "请用 handoff_prepare 把当前会话整理成交接包，maxMessages=10。生成后告诉我 handoffId、packageHash 和审核卡路径，并等待我审核。";
           const result = await props.startHandoff(text);
           setState(result === false ? "error" : "sent");
-        } catch {
+        } catch (failure) {
+          const message =
+            failure instanceof Error ? failure.message : String(failure);
+          console.error("handoff entry:", failure);
+          setError(message);
           setState("error");
         }
       };
