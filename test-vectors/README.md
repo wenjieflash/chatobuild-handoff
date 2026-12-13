@@ -89,7 +89,7 @@ test-vectors/
 当前仓库不含实现；以下为离线命令示例。
 
 ```bash
-cd /Users/zuowenjie/Projects/dsh-session-handoff
+cd /path/to/dsh-session-handoff
 
 # 1) 所有 JSON 可解析（标准库）
 for f in protocol/v1/*.json test-vectors/*.json test-vectors/*/*.json; do

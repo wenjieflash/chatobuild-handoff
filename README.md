@@ -73,6 +73,18 @@ python3 test-vectors/source-fingerprint/verify.py
 - 自动 Continue 必须基于 `L1-source-verified` 包；
 - 导入/发布包按潜在敏感数据处理，不自动提交或上传。
 
+## 卸载 / 清理
+
+本仓库不从 npm 安装（`private: true`，未发布），因此"卸载"即清理本地安装与产物：
+
+```bash
+pnpm store prune                     # 清理 pnpm 全局 store 中不再被引用的包
+rm -rf node_modules coverage build reports .handoff   # 清理本仓库产物
+```
+
+DSH 适配器若已安装到某个 profile，按该 profile 的安装记录移除；本仓库不写入用户级状态，
+不注册全局命令，不在 `~` 下留下配置。
+
 ## 当前不包含
 
 - npm 发布、skills.sh 索引、DSH 市场索引；
