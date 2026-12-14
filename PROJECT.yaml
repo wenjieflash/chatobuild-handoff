@@ -1,0 +1,83 @@
+apiVersion: chatobuild/block/v1
+kind: Block
+id: chatobuild-handoff
+version: 0.1.18
+layer: L2B-生命周期
+scope: any-project
+owner: wenjie
+license: Apache-2.0
+lawContractRevision: "0.3.0"   # 依附的宪法版本（快照；跨块新鲜度无门校验，属已知债）
+spokesperson: wenjie           # S15：对外唯一发言主体（必须是人）
+capabilities: []               # A3/OS17：当前不声明任何「权限能力」
+authorizations: []             # 故无授权记录。理由见下
+maturity: L0-runnable-locally
+openSourceStatus: ready        # 源码已公开；npm / skills.sh / DSH 插件均未发布（未授权）
+driver: continuity             # 独立变更驱动力：会话连续性（D5）
+eol: []
+
+depsPolicy: >-
+  全部为公开 npm 依赖；Node 下界由 package.json#engines 给出（22.x / 24.x）；
+  安全政策见 SECURITY.md。无私有 registry，无 git 依赖。
+
+contractBudget: 7
+contractBudgetReason: >-
+  7 = 6 份 JSON Schema + 1 份协议说明。协议 schema 按「一个文件一份契约」组织，
+  已经是原子的；余量 0 是刻意的——真需要新增契约时应当先讨论拆分，而不是先占额度。
+
+environment:
+  lastVerified: "2026-12-13"
+  validDays: 180
+  verified: ["macOS 26 (darwin) · Node 22.x", "macOS 26 (darwin) · Node 24.x"]
+  unverified:
+    - "Linux"
+    - "Windows"
+    - "Node 25.x（依赖架构检查器不支持，README 已声明）"
+    - "pnpm ≠ 11.28.5"
+
+purpose: >-
+  可信、不可变、可人工审核的会话交接包，以及 DSH 的续接适配器。
+  让「一次会话的结论」能带着证据交给下一次，而不是靠人复述。
+
+capabilitiesNote: >-
+  为什么 capabilities 为空：适配器确实「能创建续接会话」，但那属于**潜在**能力；
+  按 workflow.yaml 现状（dsh_install: not-authorized、npm_publish: not-authorized），
+  本块当前不以可安装形态交付，故不声明权限能力，也就不需要授权记录。
+  一旦要开放 DSH 安装，必须先补 capabilities + authorizations（S13 依据须锚宪法）。
+
+standalone:
+  status: delivered
+  entry: test-vectors/verify_canonical.py
+  commands: ["python3 test-vectors/verify_canonical.py"]
+  note: 离线校验器，不装任何其他块即可运行；无需 Node 依赖。
+
+provides:
+  - { id: handoff.manifest,    contract: protocol/v1/manifest.schema.json,      kind: schema }
+  - { id: handoff.content,     contract: protocol/v1/content.schema.json,       kind: schema }
+  - { id: handoff.evidence,    contract: protocol/v1/evidence.schema.json,      kind: schema }
+  - { id: handoff.committed,   contract: protocol/v1/committed.schema.json,     kind: schema }
+  - { id: handoff.state,       contract: protocol/v1/handoff-state.schema.json, kind: schema }
+  - { id: handoff.journal,     contract: protocol/v1/journal.schema.json,       kind: schema }
+  - { id: handoff.protocol-v1, contract: protocol/v1/README.md,                 kind: protocol }
+
+requires: []                   # 契约耦合，不依赖任何块的实现
+
+publish:
+  primary:
+    url: https://github.com/wenjieflash/chatobuild-handoff.git
+    role: source          # 唯一已发布渠道：源码仓库
+  installCommand: "git clone <url> && cd <dir> && pnpm install --frozen-lockfile"   # 与 law/release 同一写法：渠道变化不改命令
+  unverifiedChannels:     # CH4：未验证渠道必须显式
+    - "npm registry（未授权发布，见 workflow.yaml#npm_publish）"
+    - "skills.sh 索引（未提交）"
+    - "DSH 插件市场（未发布，见 workflow.yaml#dsh_install）"
+
+# ── 块身份的位置声明（多包仓库：插件在 packages/dsh-handoff）──────────
+# 本块是 4 个包的工作区（dsh-handoff / dsh-probe / dsh-skill-handoff / handoff-core），
+# 插件包不是根，所以三处身份位置必须显式声明——判据按声明解析，不按约定猜。
+distribution:
+  packageName: "@chatobuild/dsh-handoff"
+  packageJson: packages/dsh-handoff/package.json
+  cordisPatch: packages/dsh-handoff/cordis.patch.yml
+  skillManifest: skills/chatobuild-handoff/skill.yaml
+  entry: packages/dsh-handoff/index.js
+  permissions: [fs.read, fs.write, process.local-cli]

@@ -183,7 +183,7 @@ JSON Schema 无法完整表达状态相关约束，校验器 MUST 额外检查�
 ### 8.1 语法检查（仅标准库）
 
 ```bash
-cd /Users/zuowenjie/Projects/dsh-session-handoff
+cd /path/to/dsh-session-handoff
 
 # 单个文件（失败即非零退出）
 python3 -m json.tool protocol/v1/content.schema.json > /dev/null

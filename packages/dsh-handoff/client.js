@@ -1,118 +1,78 @@
 /* global window */
-const styles = {
-  card: {
-    margin: "8px 12px",
-    padding: "12px 14px",
-    border: "1px solid var(--dsw-alias-border-subtle, #d8d8d8)",
-    borderRadius: "10px",
-    background: "var(--dsw-alias-bg-raised, #fff)",
-    color: "var(--dsw-alias-text-primary, #222)",
-    font: "13px/1.5 system-ui, sans-serif",
-  },
-  title: { margin: "0 0 6px", fontSize: "14px", fontWeight: 600 },
-  muted: { color: "var(--dsw-alias-text-secondary, #666)", margin: "0 0 8px" },
-  row: {
-    display: "flex",
-    gap: "10px",
-    alignItems: "flex-start",
-    margin: "4px 0",
-  },
-  status: { fontWeight: 600 },
-  button: { marginTop: "8px", padding: "4px 10px", cursor: "pointer" },
-};
-
-/**
- * Build the copy action component.
- *
- * @param {Record<string, any>} React React.
- * @returns {Function} Component.
- */
-function createCopyButton(React) {
-  const h = React.createElement;
-  return function CopyButton({ sessionId }) {
-    const [copied, setCopied] = React.useState(false);
-    const copy = async () => {
-      try {
-        await navigator.clipboard.writeText(
-          `handoff ${sessionId}: 请确认目标、验收、约束、下一步，然后调用 handoff_review。`,
-        );
-        setCopied(true);
-      } catch {
-        setCopied(false);
-      }
-    };
-    return h(
-      React.Fragment,
-      null,
-      h(
-        "button",
-        { type: "button", style: styles.button, onClick: copy },
-        "复制审核清单",
-      ),
-      h(
-        "p",
-        { role: "status", "aria-live": "polite", style: styles.muted },
-        copied ? "已复制。" : " ",
-      ),
-    );
-  };
-}
-
-/**
- * Build the card components with the host React runtime.
- *
- * @param {Record<string, any>} React React.
- * @returns {{ ReviewCard: Function }} Components.
- */
-function components(React) {
-  const h = React.createElement;
-  const CopyButton = createCopyButton(React);
-
-  function ReviewCard(props) {
-    const [checked, setChecked] = React.useState(false);
-    const sessionId = props.sessionId ?? "unknown";
-    return h(
-      "section",
-      { style: styles.card, "aria-labelledby": "handoff-review-title" },
-      h("h2", { id: "handoff-review-title", style: styles.title }, "交接审核"),
-      h("p", { style: styles.muted }, `会话 ${sessionId}`),
-      h(
-        "p",
-        { style: styles.muted },
-        "此卡片只做本地核对。批准请调用 handoff_review，由 Host 原生审批确认。",
-      ),
-      h(
-        "label",
-        { style: styles.row },
-        h("input", {
-          type: "checkbox",
-          checked,
-          "aria-describedby": "handoff-review-hint",
-          onChange: (event) => setChecked(event.target.checked),
-        }),
-        h(
-          "span",
-          { id: "handoff-review-hint" },
-          "我已核对目标、验收、约束和下一步",
-        ),
-      ),
-      h(
-        "p",
-        { role: "status", "aria-live": "polite", style: styles.status },
-        checked ? "本地核对完成；仍需 Host 审核记录批准。" : "尚未核对。",
-      ),
-      h(CopyButton, { sessionId }),
-    );
-  }
-
-  return { ReviewCard };
-}
-
 window.__ModuleLoader__.load({
   id: "@chatobuild/dsh-handoff",
   factory(require) {
     const React = require("react");
-    const { ReviewCard } = components(React);
+    const h = React.createElement;
+    const styles = {
+      button: {
+        marginLeft: "8px",
+        padding: "0 10px",
+        height: "22px",
+        minWidth: "56px",
+        boxSizing: "border-box",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flex: "0 0 auto",
+        whiteSpace: "nowrap",
+        border: "1px solid var(--dsw-alias-border-subtle, #d8d8d8)",
+        borderRadius: "999px",
+        background: "var(--dsw-alias-bg-raised, #fff)",
+        color: "var(--dsw-alias-text-primary, #222)",
+        font: "12px/20px system-ui, sans-serif",
+        cursor: "pointer",
+      },
+      error: {
+        marginLeft: "8px",
+        color: "var(--dsw-alias-text-danger, #b42318)",
+        font: "12px/1.6 system-ui, sans-serif",
+      },
+    };
+
+    function HandoffEntry(props) {
+      const [state, setState] = React.useState("idle");
+      const [error, setError] = React.useState("");
+      const start = async () => {
+        setState("sending");
+        try {
+          const text =
+            "请用 handoff_prepare 把当前会话整理成交接包，maxMessages=10。生成后告诉我 handoffId、packageHash 和审核卡路径，并等待我审核。";
+          const result = await props.startHandoff(text);
+          setState(result === false ? "error" : "sent");
+        } catch (failure) {
+          const message =
+            failure instanceof Error ? failure.message : String(failure);
+          console.error("handoff entry:", failure);
+          setError(message);
+          setState("error");
+        }
+      };
+      return h(
+        "span",
+        null,
+        h(
+          "button",
+          {
+            type: "button",
+            style: styles.button,
+            disabled: state === "sending",
+            title: "准备当前会话的交接包",
+            "aria-label": "交接",
+            onClick: start,
+          },
+          state === "sending"
+            ? "准备中…"
+            : state === "sent"
+              ? "已发起"
+              : "交接",
+        ),
+        state === "error"
+          ? h("span", { style: styles.error }, "发起失败")
+          : null,
+      );
+    }
+
     return {
       inject: ["slots"],
       apply(ctx) {
@@ -120,10 +80,28 @@ window.__ModuleLoader__.load({
           ctx.slots.register(
             {
               name: "conversation.composer.dock",
-              id: "handoff-review-card",
-              order: 40,
+              // Replace the old PM command-bar cell; the handoff entry sits after context usage.
+              id: "wb-panel-host",
+              order: 30,
+              inject: (sessionId) => ({
+                startHandoff: async (text) => {
+                  try {
+                    const result = await ctx.remote.session.prompt({
+                      requestId: crypto.randomUUID(),
+                      sessionId,
+                      mode: "queue",
+                      content: [{ type: "text", text }],
+                      clientTimeZone:
+                        Intl.DateTimeFormat().resolvedOptions().timeZone,
+                    });
+                    return result?.ok === true;
+                  } catch {
+                    return false;
+                  }
+                },
+              }),
             },
-            ReviewCard,
+            HandoffEntry,
           ),
         );
       },

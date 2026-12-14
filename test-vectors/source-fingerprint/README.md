@@ -109,7 +109,7 @@ All absolute paths are synthetic (`/w/example`); no host path, user name or prof
 ## 4. Reproduce
 
 ```bash
-cd /Users/zuowenjie/Projects/dsh-session-handoff
+cd /path/to/dsh-session-handoff
 python3 test-vectors/source-fingerprint/verify.py
 ```
 

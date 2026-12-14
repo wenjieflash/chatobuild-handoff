@@ -8,7 +8,7 @@ gates:
     status: approved
     decisions:
       repository: chatobuild-handoff
-      path: /Users/zuowenjie/Projects/chatobuild-handoff
+      path: ./            # 仓库根（相对，不钉死本机位置）
       license: Apache-2.0
       visibility: public
       remote: https://github.com/wenjieflash/chatobuild-handoff
