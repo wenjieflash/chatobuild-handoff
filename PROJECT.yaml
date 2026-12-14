@@ -1,7 +1,7 @@
 apiVersion: chatobuild/block/v1
 kind: Block
 id: chatobuild-handoff
-version: 0.1.0
+version: 0.1.18
 layer: L2B-生命周期
 scope: any-project
 owner: wenjie
@@ -70,3 +70,14 @@ publish:
     - "npm registry（未授权发布，见 workflow.yaml#npm_publish）"
     - "skills.sh 索引（未提交）"
     - "DSH 插件市场（未发布，见 workflow.yaml#dsh_install）"
+
+# ── 块身份的位置声明（多包仓库：插件在 packages/dsh-handoff）──────────
+# 本块是 4 个包的工作区（dsh-handoff / dsh-probe / dsh-skill-handoff / handoff-core），
+# 插件包不是根，所以三处身份位置必须显式声明——判据按声明解析，不按约定猜。
+distribution:
+  packageName: "@chatobuild/dsh-handoff"
+  packageJson: packages/dsh-handoff/package.json
+  cordisPatch: packages/dsh-handoff/cordis.patch.yml
+  skillManifest: skills/chatobuild-handoff/skill.yaml
+  entry: packages/dsh-handoff/index.js
+  permissions: [fs.read, fs.write, process.local-cli]

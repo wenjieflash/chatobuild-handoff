@@ -1,3 +1,30 @@
+## [0.1.18] - 2026-12-14
+
+### 变更
+
+**声明块身份位置（对齐 law v0.12.0）**
+
+本仓库是 4 个包的工作区（`dsh-handoff` / `dsh-probe` / `dsh-skill-handoff` / `handoff-core`），
+插件包不在根。law 的 check-block 现在从 `PROJECT.yaml#distribution` 读三处位置，
+所以本块声明：
+
+```yaml
+distribution:
+  packageJson: packages/dsh-handoff/package.json
+  cordisPatch: packages/dsh-handoff/cordis.patch.yml
+  skillManifest: skills/chatobuild-handoff/skill.yaml
+  entry: packages/dsh-handoff/index.js
+```
+
+- 新增 `skills/chatobuild-handoff/{skill.yaml, SKILL.md}`（此前只有内容包 `handoff-package`，
+  没有与块 id 一致的技能清单）
+- 版本统一到 0.1.18（此前 PROJECT.yaml 0.1.0 ≠ 插件包 0.1.18）
+
+### 验证
+
+law 的 check-block **9/9 通过**，其中 B9「插件入口真能加载」注册出 3 个 tools
+（handoff_preview / handoff_prepare / handoff_review）。
+
 # Changelog
 
 本文件记录对外可见的变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；
