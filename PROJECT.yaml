@@ -6,13 +6,13 @@ layer: L2B-生命周期
 scope: any-project
 owner: wenjie
 license: Apache-2.0
-lawContractRevision: "0.3.0"   # 依附的宪法版本（快照；跨块新鲜度无门校验，属已知债）
-spokesperson: wenjie           # S15：对外唯一发言主体（必须是人）
-capabilities: []               # A3/OS17：当前不声明任何「权限能力」
-authorizations: []             # 故无授权记录。理由见下
+lawContractRevision: "0.3.0" # 依附的宪法版本（快照；跨块新鲜度无门校验，属已知债）
+spokesperson: wenjie # S15：对外唯一发言主体（必须是人）
+capabilities: [] # A3/OS17：当前不声明任何「权限能力」
+authorizations: [] # 故无授权记录。理由见下
 maturity: L0-runnable-locally
-openSourceStatus: ready        # 源码已公开；npm / skills.sh / DSH 插件均未发布（未授权）
-driver: continuity             # 独立变更驱动力：会话连续性（D5）
+openSourceStatus: ready # 源码已公开；npm / skills.sh / DSH 插件均未发布（未授权）
+driver: continuity # 独立变更驱动力：会话连续性（D5）
 eol: []
 
 depsPolicy: >-
@@ -51,22 +51,36 @@ standalone:
   note: 离线校验器，不装任何其他块即可运行；无需 Node 依赖。
 
 provides:
-  - { id: handoff.manifest,    contract: protocol/v1/manifest.schema.json,      kind: schema }
-  - { id: handoff.content,     contract: protocol/v1/content.schema.json,       kind: schema }
-  - { id: handoff.evidence,    contract: protocol/v1/evidence.schema.json,      kind: schema }
-  - { id: handoff.committed,   contract: protocol/v1/committed.schema.json,     kind: schema }
-  - { id: handoff.state,       contract: protocol/v1/handoff-state.schema.json, kind: schema }
-  - { id: handoff.journal,     contract: protocol/v1/journal.schema.json,       kind: schema }
-  - { id: handoff.protocol-v1, contract: protocol/v1/README.md,                 kind: protocol }
+  - id: handoff.manifest
+    contract: protocol/v1/manifest.schema.json
+    kind: schema
+  - id: handoff.content
+    contract: protocol/v1/content.schema.json
+    kind: schema
+  - id: handoff.evidence
+    contract: protocol/v1/evidence.schema.json
+    kind: schema
+  - id: handoff.committed
+    contract: protocol/v1/committed.schema.json
+    kind: schema
+  - id: handoff.state
+    contract: protocol/v1/handoff-state.schema.json
+    kind: schema
+  - id: handoff.journal
+    contract: protocol/v1/journal.schema.json
+    kind: schema
+  - id: handoff.protocol-v1
+    contract: protocol/v1/README.md
+    kind: protocol
 
-requires: []                   # 契约耦合，不依赖任何块的实现
+requires: [] # 契约耦合，不依赖任何块的实现
 
 publish:
   primary:
     url: https://github.com/wenjieflash/chatobuild-handoff.git
-    role: source          # 唯一已发布渠道：源码仓库
-  installCommand: "git clone <url> && cd <dir> && pnpm install --frozen-lockfile"   # 与 law/release 同一写法：渠道变化不改命令
-  unverifiedChannels:     # CH4：未验证渠道必须显式
+    role: source # 唯一已发布渠道：源码仓库
+  installCommand: "git clone <url> && cd <dir> && pnpm install --frozen-lockfile" # 与 law/release 同一写法：渠道变化不改命令
+  unverifiedChannels: # CH4：未验证渠道必须显式
     - "npm registry（未授权发布，见 workflow.yaml#npm_publish）"
     - "skills.sh 索引（未提交）"
     - "DSH 插件市场（未发布，见 workflow.yaml#dsh_install）"
