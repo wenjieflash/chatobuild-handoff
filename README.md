@@ -46,6 +46,14 @@ pnpm release:dry-run
 
 要求 Node `22.x` 或 `24.x`（当前依赖的架构检查器不支持 Node 25）与 pnpm `11.28.5`。
 
+**未验证环境**（已声明但未实测；按宪法 A2，未验证项必须展示给读者）：
+
+- Linux / Windows：未在 CI 之外实际运行过
+- Node `25.x`：依赖的架构检查器不支持，预期失败
+- pnpm ≠ `11.28.5`：锁文件与本机版本绑定，未验证其他版本
+
+已验证：macOS 26 · Node `22.x` / `24.x`。环境矩阵最后验证日 2026-12-13，有效期 180 天。
+
 ```bash
 pnpm install --frozen-lockfile
 pnpm test
@@ -72,6 +80,18 @@ python3 test-vectors/source-fingerprint/verify.py
 - 未知协议 major、未知枚举、未知 journal 版本均失败关闭；
 - 自动 Continue 必须基于 `L1-source-verified` 包；
 - 导入/发布包按潜在敏感数据处理，不自动提交或上传。
+
+## 卸载 / 清理
+
+本仓库不从 npm 安装（`private: true`，未发布），因此"卸载"即清理本地安装与产物：
+
+```bash
+pnpm store prune                     # 清理 pnpm 全局 store 中不再被引用的包
+rm -rf node_modules coverage build reports .handoff   # 清理本仓库产物
+```
+
+DSH 适配器若已安装到某个 profile，按该 profile 的安装记录移除；本仓库不写入用户级状态，
+不注册全局命令，不在 `~` 下留下配置。
 
 ## 当前不包含
 

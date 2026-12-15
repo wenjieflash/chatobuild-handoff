@@ -1,0 +1,13 @@
+# DSH skill 分发元数据（与 PROJECT.yaml / packages/dsh-handoff/package.json 必须一致）
+id: chatobuild-handoff
+version: 0.1.18
+name: Chatobuild Handoff
+description: 把会话交接成不可变、可移植的交接包；并校验既有交接包。不创建 Session、不安装插件、不发布。
+author: wenjie
+requires:
+  runtime: node >=22
+  skills: []
+permissions:
+  - fs.read
+  - fs.write
+  - process.local-cli
